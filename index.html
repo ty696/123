@@ -19,7 +19,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .header-nav{background:var(--p);text-align:center;font-size:12.5px;color:#d4d9c0;padding:9px 16px}
 .header-nav b{color:var(--a)}
 .container{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
-.banner{background:#fff8e1;color:#8a6d00;padding:11px 16px;border-radius:10px;font-size:12.5px;text-align:center;margin-bottom:18px;border:1px solid #f5e0a8}
+.banner{background:#fff8e1;color:#8a6d00;padding:11px 16px;border-radius:10px;font-size:12.5px;text-align:center;margin-bottom:18px;border:1px solid #f5e0a8;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px}
+.banner a{background:#8a6d00;color:#fff;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:bold;display:inline-flex;align-items:center;gap:4px}
+.banner a:hover{background:var(--p)}
 .main-tabs{display:flex;gap:6px;margin-bottom:18px;background:#fff;padding:6px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.04);overflow-x:auto}
 .main-tabs::-webkit-scrollbar{display:none}
 .main-tab{padding:10px 20px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ts);cursor:pointer;transition:.2s;white-space:nowrap;display:flex;align-items:center;gap:6px}
@@ -211,12 +213,17 @@ footer{background:var(--p);color:#fff;padding:54px 22px 26px;margin-top:50px}
   </div>
 
   <div id="page-home" class="page active">
-    <div class="banner">本店为线下实体店专供批发 · 咨询请拨打上方电话</div>
+    <!-- 新增：导航和公告 -->
+    <div class="banner">
+      <span>本店为线下实体店专供批发 · 咨询请拨打上方电话</span>
+      <a href="https://uri.amap.com/search?keyword=曲靖市麒麟区君子兰美容美发用品销售部&city=曲靖" target="_blank"><i class="fas fa-map-marker-alt"></i> 高德导航到店</a>
+    </div>
     <div class="stats-bar">
       <div class="stat-item"><div class="stat-value" id="statProducts">0</div><div class="stat-label">商品总数</div></div>
       <div class="stat-item"><div class="stat-value" id="statBrands">0</div><div class="stat-label">合作品牌</div></div>
       <div class="stat-item"><div class="stat-value" id="statGames">0</div><div class="stat-label">小游戏</div></div>
-      <div class="stat-item"><div class="stat-value" id="statArticles">0</div><div class="stat-label">品牌文章</div></div>
+      <!-- 新增：浏览统计 -->
+      <div class="stat-item"><div class="stat-value" id="statVisits" style="color:#d4a96a">0</div><div class="stat-label">您的访问次数</div></div>
     </div>
     <div class="entry-card shop-entry" onclick="switchTab('shop')">
       <div><h3>美发用品</h3><p>帝辇 · 滇草源 · 云草舒 · 新靓琪 · 全系批发</p></div>
@@ -251,7 +258,10 @@ footer{background:var(--p);color:#fff;padding:54px 22px 26px;margin-top:50px}
   </div>
 
   <div id="page-shop" class="page">
-    <div class="banner">本店为线下实体店专供批发 · 咨询请拨打上方电话</div>
+    <div class="banner">
+      <span>本店为线下实体店专供批发 · 咨询请拨打上方电话</span>
+      <a href="https://uri.amap.com/search?keyword=曲靖市麒麟区君子兰美容美发用品销售部&city=曲靖" target="_blank"><i class="fas fa-map-marker-alt"></i> 高德导航到店</a>
+    </div>
     <div id="homeView">
       <div class="brand-head" id="brandHead">
         <button class="back-btn" onclick="goHome()"><i class="fas fa-arrow-left"></i> 返回</button>
@@ -459,6 +469,8 @@ footer{background:var(--p);color:#fff;padding:54px 22px 26px;margin-top:50px}
       <p><i class="fas fa-map-marker-alt"></i> 云南省曲靖市麒麟区</p>
       <p><i class="fas fa-phone"></i> <span id="footerPhone">—</span></p>
       <p><i class="fas fa-clock"></i> 周一至周日 9:00 - 20:00</p>
+      <!-- 新增：高德导航 -->
+      <p style="margin-top:8px"><a href="https://uri.amap.com/search?keyword=曲靖市麒麟区君子兰美容美发用品销售部&city=曲靖" target="_blank" style="display:inline-flex;align-items:center;gap:5px;background:var(--a);color:#fff;padding:6px 14px;border-radius:8px;font-size:12.5px;font-weight:bold;"><i class="fas fa-location-arrow"></i> 一键导航到店</a></p>
     </div>
     <div class="footer-section">
       <h3>郑重声明</h3>
@@ -651,7 +663,11 @@ function updateStats(){
   $('statProducts').textContent=PRODUCTS.length;
   $('statBrands').textContent=b.size;
   $('statGames').textContent=GAMES.length+CUSTOM_GAMES.length;
-  $('statArticles').textContent=ARTICLES.length;
+  // 浏览统计更新
+  var vc = parseInt(localStorage.getItem('site_visit_count')||'0') + 1;
+  localStorage.setItem('site_visit_count', vc);
+  var sVisits = $('statVisits');
+  if(sVisits) sVisits.textContent = vc;
 }
 function renderCate(){
   $('cateList').innerHTML=CATEGORIES.map(function(c){return '<button class="cate-btn '+(c===currentCate?'active':'')+'" data-cate="'+c+'">'+c+'</button>';}).join('');
