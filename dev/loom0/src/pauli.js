@@ -114,10 +114,23 @@ export const CONJ = {
 
 export const MATRICES = { H: H2, S: S2GATE, SDG: SDG2, CNOT: CNOT4, PAULI2, POW_I };
 
-/* n-qubit Pauli 乘法：返回 i^e · P(x1^x2, z1^z2) */
+/* n-qubit Pauli 乘法：返回 i^e · P(x1^x2, z1^z2)
+ * ≤31 qubit 走原生 Number 位运算快路径，语义与 BigInt 路径逐比特一致；大 n 退回 BigInt。
+ */
+const FAST_MASK_LIMIT = 0x7fffffffn;
 export function pauliMul(x1, z1, e1, x2, z2, e2) {
   let e = (e1 + e2) & 3;
   let x = x1 ^ x2, z = z1 ^ z2;
+  if (x1 <= FAST_MASK_LIMIT && z1 <= FAST_MASK_LIMIT &&
+      x2 <= FAST_MASK_LIMIT && z2 <= FAST_MASK_LIMIT) {
+    let a = Number(x1), b = Number(z1), c = Number(x2), d = Number(z2);
+    while (a || b || c || d) {
+      const A = a & 1, B = b & 1, Cc = c & 1, D = d & 1;
+      e = (e + A * B + Cc * D - ((A ^ Cc) * (B ^ D)) + 2 * B * Cc) & 3;
+      a >>>= 1; b >>>= 1; c >>>= 1; d >>>= 1;
+    }
+    return { x, z, e };
+  }
   let a = x1, b = z1, c = x2, d = z2;
   while (a || b || c || d) {
     const A = Number(a & 1n), B = Number(b & 1n), Cc = Number(c & 1n), D = Number(d & 1n);

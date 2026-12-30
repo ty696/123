@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { generateCampaign, generateLevel, TIERS } from '../src/designer.js';
 import { validateLevel, judgeSolution, levelHash } from '../src/level.js';
 import { lowerBound, verifyLowerBound } from '../src/invariant.js';
@@ -12,7 +13,7 @@ import { LoomVM, replay } from '../src/vm.js';
 import { exactBFS, gateMetrics } from '../src/solver.js';
 import { handle } from '../worker/solver-worker.js';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MASTER = 20261230;
 const fails = [];
 const check = (cond, msg) => { if (!cond) fails.push(msg); };

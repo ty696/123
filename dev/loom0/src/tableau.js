@@ -134,11 +134,44 @@ export class StabilizerTableau {
     return result;
   }
 
-  /* 行最简形，作为「态等价判定」的唯一规范键（含符号） */
-  canonicalKey() {
+  /* 行最简形：态等价判定的唯一规范键（含符号）。
+   * n ≤ 31 时用 Number 位运算快路径，与主路径逐比特逐符号等价；返回 {key, rows} 供搜索复用。
+   */
+  canonicalRREF() {
     const n = this.n;
+    let r = 0, keyRows;
+    if (n <= 31) {
+      const rows = this.S.map(s => ({ x: Number(s.x), z: Number(s.z), e: s.e }));
+      for (let col = 0; col < 2 * n; col++) {
+        const shift = col < n ? col : col - n;
+        let p = -1;
+        for (let i = r; i < n; i++)
+          if (((col < n ? rows[i].x : rows[i].z) >>> shift) & 1) { p = i; break; }
+        if (p < 0) continue;
+        [rows[r], rows[p]] = [rows[p], rows[r]];
+        const br = rows[r], px = br.x, pz = br.z;
+        for (let i = 0; i < n; i++) {
+          if (i === r) continue;
+          const bi = rows[i];
+          if (!(((col < n ? bi.x : bi.z) >>> shift) & 1)) continue;
+          let e = (bi.e + br.e) & 3;
+          let a = bi.x, b = bi.z, c = px, d = pz;
+          while (a || b || c || d) {
+            const A = a & 1, B = b & 1, C = c & 1, D = d & 1;
+            e = (e + A * B + C * D - ((A ^ C) * (B ^ D)) + 2 * B * C) & 3;
+            a >>>= 1; b >>>= 1; c >>>= 1; d >>>= 1;
+          }
+          bi.x ^= px; bi.z ^= pz; bi.e = e;
+        }
+        r++;
+      }
+      keyRows = rows.slice(0, r);
+      return {
+        key: keyRows.map(s => `${s.x.toString(16)},${s.z.toString(16)},${s.e}`).join(';'),
+        rows: keyRows.map(s => ({ x: BigInt(s.x), z: BigInt(s.z), e: s.e }))
+      };
+    }
     const rows = this.S.map(s => ({ x: s.x, z: s.z, e: s.e }));
-    let r = 0;
     for (let col = 0; col < 2 * n; col++) {
       let p = -1;
       for (let i = r; i < n; i++) if (bitOf(rows[i], col, n)) { p = i; break; }
@@ -149,7 +182,20 @@ export class StabilizerTableau {
           rows[i] = pauliMul(rows[i].x, rows[i].z, rows[i].e, rows[r].x, rows[r].z, rows[r].e);
       r++;
     }
-    return rows.slice(0, r).map(s => `${s.x.toString(16)},${s.z.toString(16)},${s.e}`).join(';');
+    keyRows = rows.slice(0, r);
+    return {
+      key: keyRows.map(s => `${s.x.toString(16)},${s.z.toString(16)},${s.e}`).join(';'),
+      rows: keyRows.map(s => ({ x: s.x, z: s.z, e: s.e }))
+    };
+  }
+
+  canonicalKey() { return this.canonicalRREF().key; }
+
+  /* 由规范行直接还原台架，避免搜索时反复解析键字符串 */
+  static fromCanonicalRows(rows, n) {
+    const t = new StabilizerTableau(n);
+    t.S = rows.map(s => ({ x: s.x, z: s.z, e: s.e }));
+    return t;
   }
 
   /* 不变量自检：厄米、两两对易、秩为 n */

@@ -59,9 +59,10 @@ export function gateMetrics(instrs, n) {
 export function exactBFS({ n, targetKey, gateSet = DEFAULT_GATE_SET, maxStates = 120000, maxDepth = 14 }) {
   const gates = allGates(n, gateSet);
   const init = new StabilizerTableau(n);
-  const startKey = init.canonicalKey();
+  const start = init.canonicalRREF();
+  const startKey = start.key;
   const visited = new Map();
-  const nodes = [{ key: startKey, parent: -1, instr: null, depth: 0, idx: 0 }];
+  const nodes = [{ key: startKey, rows: start.rows, parent: -1, instr: null, depth: 0, idx: 0 }];
   visited.set(startKey, 0);
   let head = 0;
 
@@ -72,15 +73,15 @@ export function exactBFS({ n, targetKey, gateSet = DEFAULT_GATE_SET, maxStates =
   while (head < nodes.length && nodes[head].depth < maxDepth) {
     const cur = nodes[head++];
     const nextDepth = cur.depth + 1;
-    const base = StabilizerTableau.fromCanonicalKey(cur.key, n);
+    const base = StabilizerTableau.fromCanonicalRows(cur.rows, n);
     for (const instr of gates) {
       const t = base.clone();
       t.apply(instr);
-      const key = t.canonicalKey();
+      const { key, rows } = t.canonicalRREF();
       if (visited.has(key)) continue;
       const idx = nodes.length;
       visited.set(key, idx);
-      nodes.push({ key, parent: cur.idx, instr, depth: nextDepth, idx });
+      nodes.push({ key, rows, parent: cur.idx, instr, depth: nextDepth, idx });
       if (key === targetKey) {
         const solution = [];
         let p = idx;
@@ -100,12 +101,13 @@ export function exactBFS({ n, targetKey, gateSet = DEFAULT_GATE_SET, maxStates =
 export function beamSolve({ n, targetKey, gateSet = DEFAULT_GATE_SET, beamWidth = 400, maxGates = 16, lbCache = new Map() }) {
   const gates = allGates(n, gateSet);
   const init = new StabilizerTableau(n);
-  const startKey = init.canonicalKey();
+  const start = init.canonicalRREF();
+  const startKey = start.key;
   const hOf = key => {
     if (!lbCache.has(key)) lbCache.set(key, lowerBound(key, n).minGates);
     return lbCache.get(key);
   };
-  let beam = [{ key: startKey, parent: -1, instr: null, g: 0, f: hOf(startKey), idx: 0 }];
+  let beam = [{ key: startKey, rows: start.rows, parent: -1, instr: null, g: 0, f: hOf(startKey), idx: 0 }];
   const visited = new Map([[startKey, 0]]);
   const nodes = beam.slice();
   let explored = 0;
@@ -115,16 +117,16 @@ export function beamSolve({ n, targetKey, gateSet = DEFAULT_GATE_SET, beamWidth 
   for (let depth = 1; depth <= maxGates; depth++) {
     const candidates = [];
     for (const cur of beam) {
-      const base = StabilizerTableau.fromCanonicalKey(cur.key, n);
+      const base = StabilizerTableau.fromCanonicalRows(cur.rows, n);
       for (const instr of gates) {
         const t = base.clone();
         t.apply(instr);
-        const key = t.canonicalKey();
+        const { key, rows } = t.canonicalRREF();
         explored++;
         if (key === targetKey) {
           const solution = [];
           const idx = nodes.length;
-          nodes.push({ key, parent: cur.idx, instr, idx });
+          nodes.push({ key, rows, parent: cur.idx, instr, idx });
           let p = idx;
           while (p > 0) { solution.push(nodes[p].instr); p = nodes[p].parent; }
           solution.reverse();
@@ -133,7 +135,7 @@ export function beamSolve({ n, targetKey, gateSet = DEFAULT_GATE_SET, beamWidth 
         if (visited.has(key) && visited.get(key) <= depth) continue;
         visited.set(key, depth);
         const h = hOf(key);
-        candidates.push({ key, parent: cur.idx, instr, g: depth, f: depth + h });
+        candidates.push({ key, rows, parent: cur.idx, instr, g: depth, f: depth + h });
       }
     }
     candidates.sort((a, b) => a.f - b.f || a.key.localeCompare(b.key));

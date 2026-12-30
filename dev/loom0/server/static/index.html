@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOOM-0 · M4 真实接口联调台</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e4e7ee;--accent:#2f5bd7;--ok:#0f8a5f;--err:#c23934;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{background:#101a33;color:#fff;padding:20px 28px}header h1{margin:0;font-size:20px;letter-spacing:.02em}header p{margin:6px 0 0;color:#b9c6e3;font-size:12px}
+main{max-width:1180px;margin:22px auto;padding:0 18px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(16,26,51,.04)}
+.card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.tag{font:11px/1 var(--mono);padding:4px 7px;border-radius:5px;background:#eef2ff;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.field{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1}
+label{font-size:11px;color:var(--mut)}input,textarea,select{font:13px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:92px;resize:vertical}button{font:12px/1.2 system-ui,sans-serif;padding:8px 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button:hover{filter:brightness(.96)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.kv div{background:#f8f9fc;border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+.kv span{display:block;font-size:10px;color:var(--mut)}.kv b{font:12px var(--mono);word-break:break-all}
+pre{background:#f8f9fc;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0 0;font:11px/1.5 var(--mono);max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;border-radius:99px}.status.ok{background:#e7f6ef;color:var(--ok)}.status.err{background:#fdecea;color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:11px}td.mono{font-family:var(--mono);font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.hint{font-size:11px;color:var(--mut);margin:6px 0 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>LOOM-0 · M4 真实接口联调台</h1>
+  <p>本地 HTTP 服务 · 每日挑战确定性选关 · 排行榜服务端 M0 内核回放校验 · 社区分享码入库 · 不触碰 myjzl.com 根文件</p>
+</header>
+<main>
+  <section class="card">
+    <h2>服务状态 <span class="tag">GET /api/health</span> <span id="healthBadge" class="status">检测中…</span></h2>
+    <div id="healthInfo" class="kv"></div>
+    <div class="toolbar"><button id="healthBtn">刷新状态</button><button id="verifyBoardBtn">全榜重放复核</button><button id="verifyCommunityBtn">社区全库复核</button><button id="labInfoBtn">查看灰度清单</button></div>
+    <pre id="healthOut"></pre>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>每日挑战 <span class="tag">GET /api/daily</span></h2>
+      <div class="row">
+        <div class="field"><label>日期 YYYY-MM-DD</label><input id="dailyDate" placeholder="2026-12-30"></div>
+        <button class="primary" id="dailyBtn">获取挑战</button>
+      </div>
+      <div id="dailyInfo" class="kv"></div>
+      <div class="toolbar"><button id="fillRefBtn">本地验收辅助：填入该关参考解</button></div>
+    </div>
+    <div class="card">
+      <h2>提交回放成绩 <span class="tag">POST /api/board/submit</span></h2>
+      <div class="row">
+        <div class="field"><label>playerId</label><input id="playerId" value="local-tester"></div>
+        <div class="field"><label>levelId</label><input id="levelId" value="1"></div>
+        <div class="field"><label>date（每日榜可选）</label><input id="submitDate" placeholder="留空为战役榜"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label>instrs（指令数组 JSON）</label><textarea id="instrs" placeholder='[{"g":"H","q":0}]'></textarea></div>
+      <p class="hint">客户端声称的分数、指纹、指标一律不采信；服务端按同一 M0 内核重放并计算分数。</p>
+      <div class="toolbar"><button class="primary" id="submitBtn">提交并校验</button></div>
+      <pre id="submitOut"></pre>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>排行榜 Top <span class="tag">GET /api/board/top</span></h2>
+    <div class="row">
+      <div class="field"><label>日期过滤（可选）</label><input id="topDate" placeholder="YYYY-MM-DD"></div>
+      <div class="field" style="max-width:120px"><label>关卡过滤</label><input id="topLevel" placeholder="levelId"></div>
+      <button id="topBtn">查询榜单</button>
+    </div>
+    <table><thead><tr><th>#</th><th>玩家</th><th>分数</th><th>门数</th><th>深度</th><th>日期</th><th>指纹</th><th>seq</th></tr></thead><tbody id="topBody"></tbody></table>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>社区关卡发布 <span class="tag">POST /api/community/publish</span></h2>
+      <div class="row">
+        <div class="field"><label>作者</label><input id="author" value="lin"></div>
+        <div class="field"><label>标题（可留空取关卡名）</label><input id="title" placeholder="晨光织机"></div>
+      </div>
+      <div class="field" style="margin-top:10px"><label>分享码</label><textarea id="code" placeholder="base64url.checksum"></textarea></div>
+      <div class="field" style="margin-top:10px"><label>标签（逗号分隔，≤5 个）</label><input id="tags" placeholder="入门,H"></div>
+      <div class="toolbar"><button class="primary" id="publishBtn">发布入库</button></div>
+      <pre id="publishOut"></pre>
+    </div>
+    <div class="card">
+      <h2>社区浏览 <span class="tag">GET /api/community</span></h2>
+      <div class="row">
+        <div class="field"><label>标签过滤</label><input id="tagFilter" placeholder="入门"></div>
+        <button id="browseBtn">浏览</button>
+      </div>
+      <table><thead><tr><th>publishId</th><th>标题</th><th>作者</th><th>标签</th><th>操作</th></tr></thead><tbody id="communityBody"></tbody></table>
+      <pre id="communityOut"></pre>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, obj) => { $(id).textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2); };
+const kv = (id, pairs) => {
+  $(id).replaceChildren();
+  for (const [k, v] of pairs) {
+    const d = document.createElement('div');
+    const s = document.createElement('span'); s.textContent = k;
+    const b = document.createElement('b'); b.textContent = String(v);
+    d.append(s, b); $(id).append(d);
+  }
+};
+async function api(path, opts) {
+  const u = new URL(path, location.origin);
+  const sharecode = new URLSearchParams(location.search).get('sharecode');
+  if (sharecode) u.searchParams.set('sharecode', sharecode); // 线上代理要求透传分享码
+  const r = await fetch(u, opts && { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  const data = await r.json().catch(() => ({ ok: false, code: 'BAD_RESPONSE' }));
+  return { status: r.status, data };
+}
+$('dailyDate').value = new Date().toISOString().slice(0, 10);
+let currentDaily = null;
+async function loadHealth() {
+  const { data } = await api('/api/health');
+  const badge = $('healthBadge');
+  badge.textContent = data.ok ? '在线 · 完整性通过' : '异常';
+  badge.className = 'status ' + (data.ok ? 'ok' : 'err');
+  kv('healthInfo', [['apiVersion', data.apiVersion], ['ruleVersion', data.ruleVersion],
+    ['关卡数', data.campaign && data.campaign.levels], ['榜单记录', data.store && data.store.board.rows],
+    ['社区记录', data.store && data.store.community.records], ['损坏隔离', data.store && data.store.recovery.length]]);
+  show('healthOut', data);
+}
+async function loadDaily() {
+  const d = $('dailyDate').value.trim();
+  const { data } = await api('/api/daily?date=' + encodeURIComponent(d));
+  currentDaily = data.ok ? data : null;
+  kv('dailyInfo', data.ok ? [['challengeId', data.challengeId], ['checksum', data.checksum],
+    ['levelId', data.levelId], ['关卡名', data.levelName], ['parGates', data.parGates], ['dailySeed', data.dailySeed]]
+    : [['错误', data.reason || data.detail]]);
+  if (data.ok) { $('levelId').value = data.levelId; $('submitDate').value = data.date; }
+}
+$('healthBtn').onclick = loadHealth;
+$('dailyBtn').onclick = loadDaily;
+$('verifyBoardBtn').onclick = async () => show('healthOut', await api('/api/board/verify'));
+$('verifyCommunityBtn').onclick = async () => show('healthOut', await api('/api/community/verify'));
+$('labInfoBtn').onclick = async () => show('healthOut', await api('/api/lab/info'));
+$('fillRefBtn').onclick = async () => {
+  if (!currentDaily) return show('submitOut', '请先获取每日挑战');
+  const { data } = await api('/api/levels/' + currentDaily.levelId);
+  $('instrs').value = JSON.stringify(data.level.proof.reference.instrs, null, 2);
+  show('submitOut', '已填入关卡 ' + currentDaily.levelId + ' 的参考解（仅用于本地联调）');
+};
+$('submitBtn').onclick = async () => {
+  let instrs;
+  try { instrs = JSON.parse($('instrs').value); }
+  catch (e) { return show('submitOut', { ok: false, reason: 'BAD_INSTR_JSON', detail: e.message }); }
+  const body = { playerId: $('playerId').value.trim(), levelId: Number($('levelId').value), instrs };
+  const date = $('submitDate').value.trim();
+  if (date) body.date = date;
+  const { status, data } = await api('/api/board/submit', { method: 'POST', body: JSON.stringify(body) });
+  show('submitOut', { httpStatus: status, ...data });
+  if (data.ok) loadTop();
+};
+async function loadTop() {
+  const q = new URLSearchParams();
+  if ($('topDate').value.trim()) q.set('date', $('topDate').value.trim());
+  if ($('topLevel').value.trim()) q.set('levelId', $('topLevel').value.trim());
+  const { data } = await api('/api/board/top?' + q.toString());
+  $('topBody').replaceChildren();
+  for (const [i, r] of (data.items || []).entries()) {
+    const tr = document.createElement('tr');
+    for (const v of [i + 1, r.playerId, r.score, r.metrics.gates, r.metrics.depth, r.date || '-', r.fingerprint.slice(0, 12), r.seq]) {
+      const td = document.createElement('td'); td.className = typeof v === 'number' ? 'mono' : '';
+      td.textContent = String(v); tr.append(td);
+    }
+    $('topBody').append(tr);
+  }
+}
+$('topBtn').onclick = loadTop;
+$('publishBtn').onclick = async () => {
+  const tags = $('tags').value.split(',').map(s => s.trim()).filter(Boolean);
+  const body = { code: $('code').value.trim(), author: $('author').value.trim(), title: $('title').value.trim() };
+  if (tags.length) body.tags = tags;
+  const { status, data } = await api('/api/community/publish', { method: 'POST', body: JSON.stringify(body) });
+  show('publishOut', { httpStatus: status, ...data });
+  if (data.ok) loadCommunity();
+};
+async function loadCommunity() {
+  const q = new URLSearchParams();
+  if ($('tagFilter').value.trim()) q.set('tag', $('tagFilter').value.trim());
+  const { data } = await api('/api/community?' + q.toString());
+  $('communityBody').replaceChildren();
+  for (const r of (data.items || [])) {
+    const tr = document.createElement('tr');
+    for (const v of [r.publishId, r.title, r.author, (r.tags || []).join(',') || '-']) {
+      const td = document.createElement('td'); td.textContent = String(v); tr.append(td);
+    }
+    const td = document.createElement('td');
+    const btn = document.createElement('button'); btn.textContent = '详情';
+    btn.onclick = async () => show('communityOut', await api('/api/community/' + encodeURIComponent(r.publishId)));
+    td.append(btn); tr.append(td); $('communityBody').append(tr);
+  }
+  show('communityOut', { total: data.total });
+}
+$('browseBtn').onclick = loadCommunity;
+loadHealth(); loadDaily(); loadTop(); loadCommunity();
+</script>
+</body>
+</html>

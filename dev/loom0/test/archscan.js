@@ -4,8 +4,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KERNEL = ['prng.js', 'fingerprint.js', 'pauli.js', 'tableau.js', 'vm.js',
   'invariant.js', 'solver.js', 'level.js', 'designer.js'];
 
