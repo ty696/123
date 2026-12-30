@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # LOOM-0 + NOVA 无人值守同步：本地研发资产 -> ty696/123 的 dev/ 目录
-# 流程：变更检测 -> 全量验收门禁(LOOM-0 M0-M12 + NOVA M0-M12) -> JS 语法校验 -> dev/ 硬边界检查 -> 推送 -> 结果摘要
+# 流程：变更检测 -> 全量验收门禁(LOOM-0 M0-M13 + NOVA M0-M13) -> JS 语法校验 -> dev/ 硬边界检查 -> 推送 -> 结果摘要
 # 硬边界：只写 dev/**，绝不触碰 myjzl.com 线上站点根文件（CNAME / index.html / upload 等）
 # 交接：脚本自身、交接说明、bootstrap.sh 同步到 dev/handoff/，新账号可凭公开仓库恢复
 set -euo pipefail
@@ -72,14 +72,14 @@ FINGERPRINT=$(
     (cd "$SRC" && find src test bench worker data server -type f 2>/dev/null | sort |
       while IFS= read -r f; do printf '%s ' "$f"; sha256sum "$SRC/$f" | cut -d' ' -f1; done)
     printf '%s ' package.json; sha256sum "$SRC/package.json" | cut -d' ' -f1
-    for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M3-验收报告.md M3-难度曲线报告.md M4-验收报告.md M5-验收报告.md M6-验收报告.md M7-验收报告.md M8-验收报告.md M9-验收报告.md M10-验收报告.md M11-验收报告.md M12-验收报告.md; do
+    for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M3-验收报告.md M3-难度曲线报告.md M4-验收报告.md M5-验收报告.md M6-验收报告.md M7-验收报告.md M8-验收报告.md M9-验收报告.md M10-验收报告.md M11-验收报告.md M12-验收报告.md M13-验收报告.md; do
       printf '%s ' "$r"; sha256sum "$SRC/$r" | cut -d' ' -f1
     done
     (cd "$NOVA_SRC" && find src test data eval server -type f 2>/dev/null | sort |
       while IFS= read -r f; do printf 'nova/%s ' "$f"; sha256sum "$NOVA_SRC/$f" | cut -d' ' -f1; done)
     printf 'nova/package.json '; sha256sum "$NOVA_SRC/package.json" | cut -d' ' -f1
     printf 'nova/eval.config.json '; sha256sum "$NOVA_SRC/eval.config.json" | cut -d' ' -f1
-    for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M2-连续性评分报告.md M3-验收报告.md M4-验收报告.md M5-验收报告.md M6-验收报告.md M7-验收报告.md M8-验收报告.md M9-验收报告.md M10-验收报告.md M11-验收报告.md M12-验收报告.md; do
+    for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M2-连续性评分报告.md M3-验收报告.md M4-验收报告.md M5-验收报告.md M6-验收报告.md M7-验收报告.md M8-验收报告.md M9-验收报告.md M10-验收报告.md M11-验收报告.md M12-验收报告.md M13-验收报告.md; do
       printf 'nova/%s ' "$r"; sha256sum "$NOVA_SRC/$r" | cut -d' ' -f1
     done
     for f in "${DOCS[@]}"; do
@@ -102,13 +102,13 @@ fi
 log "→ 检测到变更（指纹 ${FINGERPRINT:0:12}），开始同步流程"
 
 if [ "$SKIP_TEST" -eq 0 ]; then
-  log "→ 运行 LOOM-0 M0–M12 全量验收门禁 ..."
+  log "→ 运行 LOOM-0 M0–M13 全量验收门禁 ..."
   if ! (cd "$SRC" && npm test >"$TMP/test-loom0.log" 2>&1); then
     tail -n 20 "$TMP/test-loom0.log" | tee -a "$LOG_FILE"
     summary "FAIL_GATE" "LOOM-0 验收门禁未通过，已中止推送（详见日志末尾）"
     exit 1
   fi
-  log "→ 运行 NOVA M0–M12 全量验收门禁 ..."
+  log "→ 运行 NOVA M0–M13 全量验收门禁 ..."
   if ! (cd "$NOVA_SRC" && npm test >"$TMP/test-nova.log" 2>&1); then
     tail -n 20 "$TMP/test-nova.log" | tee -a "$LOG_FILE"
     summary "FAIL_GATE" "NOVA 验收门禁未通过，已中止推送（详见日志末尾）"
@@ -142,10 +142,10 @@ mkdir -p dev/loom0 dev/nova
 find dev/loom0 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 find dev/nova  -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 cp -r "$SRC"/src "$SRC"/test "$SRC"/bench "$SRC"/worker "$SRC"/data "$SRC"/server dev/loom0/
-cp "$SRC"/package.json "$SRC"/M0-验收报告.md "$SRC"/M1-验收报告.md "$SRC"/M2-验收报告.md "$SRC"/M3-验收报告.md "$SRC"/M4-验收报告.md "$SRC"/M5-验收报告.md "$SRC"/M6-验收报告.md "$SRC"/M7-验收报告.md "$SRC"/M8-验收报告.md "$SRC"/M9-验收报告.md "$SRC"/M10-验收报告.md "$SRC"/M11-验收报告.md "$SRC"/M12-验收报告.md dev/loom0/
+cp "$SRC"/package.json "$SRC"/M0-验收报告.md "$SRC"/M1-验收报告.md "$SRC"/M2-验收报告.md "$SRC"/M3-验收报告.md "$SRC"/M4-验收报告.md "$SRC"/M5-验收报告.md "$SRC"/M6-验收报告.md "$SRC"/M7-验收报告.md "$SRC"/M8-验收报告.md "$SRC"/M9-验收报告.md "$SRC"/M10-验收报告.md "$SRC"/M11-验收报告.md "$SRC"/M12-验收报告.md "$SRC"/M13-验收报告.md dev/loom0/
 [ -f "$SRC/M3-难度曲线报告.md" ] && cp "$SRC/M3-难度曲线报告.md" dev/loom0/
 cp -r "$NOVA_SRC"/src "$NOVA_SRC"/test "$NOVA_SRC"/data "$NOVA_SRC"/eval "$NOVA_SRC"/server dev/nova/
-cp "$NOVA_SRC"/package.json "$NOVA_SRC"/eval.config.json "$NOVA_SRC"/M0-验收报告.md "$NOVA_SRC"/M1-验收报告.md "$NOVA_SRC"/M2-验收报告.md "$NOVA_SRC"/M2-连续性评分报告.md "$NOVA_SRC"/M3-验收报告.md "$NOVA_SRC"/M4-验收报告.md "$NOVA_SRC"/M5-验收报告.md "$NOVA_SRC"/M6-验收报告.md "$NOVA_SRC"/M7-验收报告.md "$NOVA_SRC"/M8-验收报告.md "$NOVA_SRC"/M9-验收报告.md "$NOVA_SRC"/M10-验收报告.md "$NOVA_SRC"/M11-验收报告.md "$NOVA_SRC"/M12-验收报告.md dev/nova/
+cp "$NOVA_SRC"/package.json "$NOVA_SRC"/eval.config.json "$NOVA_SRC"/M0-验收报告.md "$NOVA_SRC"/M1-验收报告.md "$NOVA_SRC"/M2-验收报告.md "$NOVA_SRC"/M2-连续性评分报告.md "$NOVA_SRC"/M3-验收报告.md "$NOVA_SRC"/M4-验收报告.md "$NOVA_SRC"/M5-验收报告.md "$NOVA_SRC"/M6-验收报告.md "$NOVA_SRC"/M7-验收报告.md "$NOVA_SRC"/M8-验收报告.md "$NOVA_SRC"/M9-验收报告.md "$NOVA_SRC"/M10-验收报告.md "$NOVA_SRC"/M11-验收报告.md "$NOVA_SRC"/M12-验收报告.md "$NOVA_SRC"/M13-验收报告.md dev/nova/
 for f in "${DOCS[@]}"; do
   [ -f "$f" ] && cp "$f" dev/
 done
