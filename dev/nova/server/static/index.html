@@ -73,6 +73,12 @@ label{color:var(--muted);font-size:12px}
   <div class="row"><button onclick="run('snapshot')">导出快照</button><button class="alt" onclick="run('verify')">会话重演复核</button><span id="snap-info"></span></div>
   <pre id="out-ops">等待操作</pre>
 </section>
+<section>
+  <h2>6. LLM Judge <span>GET /api/judge/status · POST /api/judge/assess</span></h2>
+  <div class="row"><button onclick="run('judge-status')">接入状态</button><button class="alt" onclick="run('judge-assess')">评分一段文本</button><span id="judge-badge"></span></div>
+  <div class="row" style="margin-top:8px"><input id="judge-text" value="她仍记得星港灯塔的约定。" style="flex:1"></div>
+  <pre id="out-judge">等待操作</pre>
+</section>
 </main>
 <script>
 const qs=new URLSearchParams(location.search);
@@ -110,6 +116,11 @@ async function run(kind){
     else if(kind==='boundary'){show('out-privacy',(await api('/api/lab/check-boundary',{method:'POST',body:JSON.stringify({files:['dev/nova/src/memory.js'],gates:[{ok:true,name:'offline-gate'}]})})).data);}
     else if(kind==='snapshot'){const r=await api('/api/ops/export');show('out-ops',r.data);document.getElementById('snap-info').textContent='校验和 '+(r.data.snapshot&&r.data.snapshot.checksum||'');}
     else if(kind==='verify'){show('out-ops',(await api('/api/sessions/'+encodeURIComponent(sid())+'/verify')).data);}
+    else if(kind==='judge-status'){const r=await api('/api/judge/status');show('out-judge',r.data);
+      document.getElementById('judge-badge').textContent=r.data.realLLMConfigured?'已配置固定版本模型':'未配置凭据 · 离线代理';}
+    else if(kind==='judge-assess'){const r=await api('/api/judge/assess',{method:'POST',body:JSON.stringify({caseId:'web-1',text:document.getElementById('judge-text').value})});
+      show('out-judge',r.data);
+      document.getElementById('judge-badge').textContent=r.data.realLLM?'真实模型评分':(r.data.provenance==='offline-proxy-fallback'?'模型调用失败 · 已降级':'离线代理评分（非真实 LLM）');}
   }catch(e){show('out-ops',{error:String(e&&e.message||e)});}
 }
 run('health');

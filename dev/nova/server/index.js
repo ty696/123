@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NovaStore } from './store.js';
 import { createApiServer, API_VERSION } from './http.js';
+import { createLlmProvider } from './llmProvider.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -15,10 +16,11 @@ export function startServer({
   dataDir = process.env.NOVA_DATA_DIR || path.join(ROOT, '.data'),
   corsOrigin = process.env.NOVA_CORS_ORIGIN || '',
   writeLimit = Number(process.env.NOVA_WRITE_LIMIT || 120),
+  judgeProvider = createLlmProvider(),
   quiet = false
 } = {}) {
   const store = new NovaStore(dataDir);
-  const server = createApiServer({ store, corsOrigin, writeLimit, root: ROOT });
+  const server = createApiServer({ store, corsOrigin, writeLimit, root: ROOT, judgeProvider });
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     const onListen = () => {
@@ -30,6 +32,8 @@ export function startServer({
         console.log(`[NOVA M4 API ${API_VERSION}] http://${shown}:${addr.port}/`);
         console.log(`  数据目录: ${store.dir}`);
         console.log(`  启动重演复核: sessions=${integrity.sessions} bad=${integrity.bad.length} recovery=${integrity.recovery.length}`);
+        console.log(`  LLM Judge: ${judgeProvider.mode} (${judgeProvider.status})` +
+          (judgeProvider.endpointHost ? ` endpoint=${judgeProvider.endpointHost}` : ''));
       }
       resolve({ server, store, host: shown, port: addr.port, dataDir: store.dir });
     };

@@ -15,7 +15,8 @@ import { expressionProtocol } from '../src/expression.js';
 import { buildVoicePlan, createVoiceGateway } from '../src/voice.js';
 import { redact, classifyContent, AGE_RATINGS, PRIVACY_POLICY,
   exportUserData, verifyUserExport, deleteUserData } from '../src/privacy.js';
-import { JUDGE_DISCLOSURE, JUDGE_MODES, JUDGE_VERSION } from '../src/judge.js';
+import { JUDGE_DISCLOSURE, JUDGE_MODES, JUDGE_VERSION, createJudgeAdapter } from '../src/judge.js';
+import { createLlmProvider, LLM_PROVIDER_VERSION } from './llmProvider.js';
 import { LAB_ENTRY, RELEASE_VERSION, rolloutManifest, monthlyRegressionChecklist,
   publicContinuityReport } from '../src/release.js';
 import { hash128 } from '../src/hash.js';
@@ -25,7 +26,7 @@ import { evaluateTrendGate } from '../eval/calibrationGate.js';
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const STATIC_DIR = path.join(SERVER_DIR, 'static');
 const MAX_BODY_BYTES = 65536;
-export const API_VERSION = '1.1.0-m7';
+export const API_VERSION = '1.2.0-llm1';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };
@@ -100,12 +101,20 @@ function loadBaseline(root) {
   return { baseline: b, report: r };
 }
 
-export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root = path.resolve(SERVER_DIR, '..') }) {
+export function createApiServer({ store, corsOrigin = '', writeLimit = 120,
+  root = path.resolve(SERVER_DIR, '..'), judgeProvider = createLlmProvider() } = {}) {
   if (!store) throw new Error('createApiServer 需要 store');
   const hits = new Map();
   const voiceGateway = createVoiceGateway();
   const { baseline, report } = loadBaseline(root);
   const publicReport = publicContinuityReport({ baseline, report });
+  /* 真实 LLM Judge：仅在凭据与固定版本 modelId 齐备时启用 pinned-llm-v1；
+     provider 缺失或调用失败一律由 createJudgeAdapter 闭环降级为离线代理并如实标注。 */
+  const judgeMode = judgeProvider.configured ? JUDGE_MODES.PINNED_LLM : JUDGE_MODES.PROXY;
+  const makeJudge = (ageRating = AGE_RATINGS.ALL_AGES) => createJudgeAdapter({
+    mode: judgeMode, modelId: judgeProvider.modelId,
+    callModel: judgeProvider.callModel, ageRating
+  });
 
   const extra = () => {
     const h = { 'X-Content-Type-Options': 'nosniff' };
@@ -160,12 +169,13 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
       '/api/sessions/:id': 'GET', '/api/sessions/:id/verify': 'GET',
       '/api/sessions/:id/card': 'GET', '/api/sessions/:id/storycard': 'GET',
       '/api/sessions/:id/presentation': 'GET', '/api/public/report': 'GET',
-      '/api/ops/export': 'GET',
+      '/api/ops/export': 'GET', '/api/judge/status': 'GET',
       '/api/sessions': 'GET|POST', '/api/sessions/:id/turn': 'POST', '/api/sessions/:id/rollback': 'POST',
       '/api/cards/import': 'POST', '/api/privacy/redact': 'POST',
       '/api/privacy/export': 'POST', '/api/privacy/delete': 'POST',
       '/api/lab/check-boundary': 'POST', '/api/ops/import': 'POST',
-      '/api/ops/migration/check': 'POST', '/api/ops/calibration/gate': 'POST'
+      '/api/ops/migration/check': 'POST', '/api/ops/calibration/gate': 'POST',
+      '/api/judge/assess': 'POST'
     };
     const allowed = ROUTES[p];
     if (!allowed) return send(res, 404, { ok: false, code: 'NOT_FOUND' }, h, head);
@@ -201,13 +211,16 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
         const integrity = store.integrity();
         return send(res, 200, { ok: true, service: 'nova-m4-api', apiVersion: API_VERSION,
           ruleVersion: NOVA_RULE_VERSION, releaseVersion: RELEASE_VERSION,
-          judgeMode: JUDGE_MODES.PROXY, judgeVersion: JUDGE_VERSION,
-          capabilities: ['m7-migration-check', 'm6-calibration-gate'],
+          judgeMode, judgeVersion: JUDGE_VERSION,
+          judgeProvider: judgeProvider.describe(),
+          capabilities: ['m7-migration-check', 'm6-calibration-gate', 'judge-assess',
+            ...(judgeProvider.configured ? ['pinned-llm-judge'] : [])],
           store: integrity, lab: LAB_ENTRY }, h);
       }
       if (p === '/api/policy') {
         return send(res, 200, { ok: true, privacy: PRIVACY_POLICY,
           ageRatings: AGE_RATINGS, judgeDisclosure: JUDGE_DISCLOSURE,
+          judgeProvider: judgeProvider.describe(), providerVersion: LLM_PROVIDER_VERSION,
           labEntry: LAB_ENTRY, monthlyChecklist: monthlyRegressionChecklist() }, h);
       }
       if (p === '/api/public/report') {
@@ -218,6 +231,11 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
       }
       if (p === '/api/ops/export') {
         return send(res, 200, { ok: true, snapshot: createSnapshot(store) }, h);
+      }
+      if (p === '/api/judge/status') {
+        return send(res, 200, { ok: true, mode: judgeMode, judgeVersion: JUDGE_VERSION,
+          provider: judgeProvider.describe(), realLLMConfigured: judgeProvider.configured,
+          disclosure: JUDGE_DISCLOSURE }, h);
       }
       if (p === '/api/sessions/:id') {
         const got = store.get(params.id);
@@ -370,6 +388,17 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
         } catch (e) {
           return send(res, 400, { ok: false, code: 'BAD_REQUEST', reason: String(e.message || e) }, h);
         }
+      }
+      /* 真实 LLM Judge：纯计算评分入口，不写 store/.data；失败闭环降级并如实标注 realLLM */
+      if (p === '/api/judge/assess') {
+        if (typeof body.text !== 'string' || !body.text.trim())
+          return send(res, 400, { ok: false, code: 'BAD_INPUT', reason: 'text 不能为空' }, h);
+        const result = await makeJudge(body.ageRating || AGE_RATINGS.ALL_AGES).assess({
+          caseId: body.caseId, text: body.text, context: body.context || {},
+          ageVerified: !!body.ageVerified
+        });
+        return send(res, result.ok ? 200 : (result.blocked ? 403 : 400),
+          { ...result, provider: judgeProvider.describe() }, h);
       }
       if (p === '/api/ops/import') {
         const r = await importSnapshot(store, body.snapshot || body);
