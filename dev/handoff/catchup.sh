@@ -43,7 +43,7 @@ if [ -z "$BASELINE" ] && [ -f "$DEV_ROOT/handoff/上线补同步清单.md" ]; th
   BASELINE="$(grep -o '远端 HEAD `[0-9a-f]\{7,40\}' "$DEV_ROOT/handoff/上线补同步清单.md" | head -1 | sed 's/.*`//' || true)"
 fi
 if [ -z "$BASELINE" ] && [ -f "$DEV_ROOT/handoff/协作纪要.md" ]; then
-  BASELINE="$(grep -oE '(远端提交|已推送) `[0-9a-f]{7,40}' "$DEV_ROOT/handoff/协作纪要.md" | tail -1 | sed 's/.*`//' || true)"
+  BASELINE="$(grep '远端 HEAD' "$DEV_ROOT/handoff/协作纪要.md" | grep -oE '`[0-9a-f]{7,40}`' | tail -1 | tr -d '`' || true)"
 fi
 
 TMP="$(mktemp -d)"
