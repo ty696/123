@@ -25,6 +25,7 @@ HANDOFF_ROLES="/workspace/handoff/roles.json"
 HANDOFF_AUDIT="/workspace/audit"
 HANDOFF_ISSUES="/workspace/handoff/issues.json"
 HANDOFF_CATCHUP="/workspace/handoff/catchup.sh"
+HANDOFF_D_CATCHUP="/workspace/handoff/D-上线补同步指引.md"
 
 SKIP_TEST=0
 DRY_RUN=0
@@ -92,7 +93,7 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" \
              /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
       [ -f "$f" ] || continue
@@ -174,6 +175,7 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_ROLES" ] && cp "$HANDOFF_ROLES" dev/handoff/roles.json
 [ -f "$HANDOFF_ISSUES" ] && cp "$HANDOFF_ISSUES" dev/handoff/issues.json
 [ -f "$HANDOFF_CATCHUP" ] && cp "$HANDOFF_CATCHUP" dev/handoff/catchup.sh
+[ -f "$HANDOFF_D_CATCHUP" ] && cp "$HANDOFF_D_CATCHUP" dev/handoff/D-上线补同步指引.md
 [ -f "/workspace/handoff/C-衔接包.md" ] && cp "/workspace/handoff/C-衔接包.md" dev/handoff/
 [ -f "/workspace/handoff/D-衔接包.md" ] && cp "/workspace/handoff/D-衔接包.md" dev/handoff/
 mkdir -p dev/audit
