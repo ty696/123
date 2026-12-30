@@ -28,26 +28,26 @@ console.log('LOOM-0 M8 · 双端 HTTP 契约一致性审计');
 check('1. 契约版本与摘要确定性', () => {
   assert.equal(CONTRACT_VERSION, 'loom0-contract-1.0.0');
   assert.equal(digestOf(HTTP_CONTRACT), digestOf(HTTP_CONTRACT));
-  assert.equal(Object.keys(HTTP_CONTRACT.routes).length, 13);
+  assert.equal(Object.keys(HTTP_CONTRACT.routes).length, 15);
   assert.equal(HTTP_CONTRACT.patterns.length, 3);
 });
 
 check('2. 只读观察真实 server 源码', () => {
-  assert.equal(observed.apiVersion, '1.0.0-m4');
+  assert.equal(observed.apiVersion, '1.1.0-m7');
   assert.equal(observed.storeVersion, 1);
   assert.equal(observed.snapshotVersion, 1);
-  assert.equal(Object.keys(observed.routes).length, 13);
+  assert.equal(Object.keys(observed.routes).length, 15);
   assert.equal(observed.patterns.length, 3);
   assert.deepEqual(observed.healthAliases, ['/health', '/healthz']);
-  assert.deepEqual(observed.routes['/api/health'].response, ['ok', 'service', 'apiVersion', 'ruleVersion', 'versions', 'campaign', 'lab', 'store']);
+  assert.deepEqual(observed.routes['/api/health'].response, ['ok', 'service', 'apiVersion', 'ruleVersion', 'versions', 'capabilities', 'campaign', 'lab', 'store']);
 });
 
 check('3. 真实契约审计 PASS 且报告可复核', () => {
   assert.equal(report.status, 'PASS', JSON.stringify(report.reasons));
   assert.deepEqual(report.reasons, []);
   assert.deepEqual(report.warnings, []);
-  assert.equal(report.expectedRoutes, 13);
-  assert.equal(report.observedRoutes, 13);
+  assert.equal(report.expectedRoutes, 15);
+  assert.equal(report.observedRoutes, 15);
   assert.equal(verifyContractReport(report).ok, true);
   assert.equal(verifyContractReport({ ...report, status: 'BLOCK' }).ok, false);
 });
@@ -122,7 +122,7 @@ check('9. 与 M7 协作发布闸门联动', () => {
 
 check('10. Markdown 渲染与静态合规扫描', () => {
   const md = renderContractMarkdown(report);
-  assert.ok(md.includes('**PASS**') && md.includes(report.reportDigest) && md.includes('1.0.0-m4'));
+  assert.ok(md.includes('**PASS**') && md.includes(report.reportDigest) && md.includes('1.1.0-m7'));
   assert.throws(() => renderContractMarkdown({ ...report, status: 'BLOCK' }));
   const banned = [/Math\.random/, /Date\.now/, /\bfetch\s*\(/, /process\.env/, /node:fs/, /node:crypto/];
   const src = fs.readFileSync(path.join('src', 'contract.js'), 'utf8');

@@ -9,11 +9,11 @@ export const CONTRACT_VERSION = 'loom0-contract-1.0.0';
 
 export const HTTP_CONTRACT = Object.freeze({
   version: CONTRACT_VERSION,
-  apiVersion: '1.0.0-m4',
+  apiVersion: '1.1.0-m7',
   storeVersion: 1,
   snapshotVersion: 1,
   routes: Object.freeze({
-    '/api/health':             { method: 'GET',  response: ['ok', 'apiVersion', 'ruleVersion', 'versions', 'campaign', 'store'] },
+    '/api/health':             { method: 'GET',  response: ['ok', 'apiVersion', 'ruleVersion', 'versions', 'capabilities', 'campaign', 'store'] },
     '/api/daily':              { method: 'GET',  response: ['ok'] },
     '/api/levels':             { method: 'GET',  response: ['ok', 'total', 'items'] },
     '/api/board/top':          { method: 'GET',  response: ['ok', 'count', 'items'] },
@@ -25,7 +25,9 @@ export const HTTP_CONTRACT = Object.freeze({
     '/api/lab/info':           { method: 'GET',  response: ['ok', 'entry', 'protectedRoot', 'checklist'] },
     '/api/lab/check-boundary': { method: 'POST', response: ['ok', 'boundary', 'manifest', 'pushed'] },
     '/api/ops/export':         { method: 'GET',  response: ['ok', 'snapshot'] },
-    '/api/ops/import':         { method: 'POST', response: ['ok'] }
+    '/api/ops/import':         { method: 'POST', response: ['ok'] },
+    '/api/ops/verify-snapshot':{ method: 'POST', response: ['ok', 'boardRows', 'communityRecords', 'checksum'] },
+    '/api/ops/parity':         { method: 'POST', response: ['ok', 'report', 'verify'] }
   }),
   patterns: Object.freeze([
     { pattern: '/^\\/api\\/levels\\/\\d+$/', method: 'GET', response: ['ok', 'level', 'levelHash'] },
