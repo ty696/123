@@ -1,0 +1,54 @@
+[
+  {
+    "seq": 1,
+    "prev": "27f88d302ed49c3b2641790dfc5d9989",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "A-M8-CONTRACT",
+    "actor": "A",
+    "action": "CLAIM",
+    "note": "账号 A 领取协议层契约审计",
+    "evidence": [],
+    "hash": "693492ff196ac93fecf67a25cad7a54d"
+  },
+  {
+    "seq": 2,
+    "prev": "693492ff196ac93fecf67a25cad7a54d",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "A-M8-CONTRACT",
+    "actor": "A",
+    "action": "DELIVER",
+    "note": "契约审计已交付并推送 dev/",
+    "evidence": [
+      "test/m8.js 10/10 全绿",
+      "真实 server 源码审计 PASS",
+      "远端提交 4615ca5"
+    ],
+    "hash": "c659f90e5b8a75fbd238d1566503fd92"
+  },
+  {
+    "seq": 3,
+    "prev": "c659f90e5b8a75fbd238d1566503fd92",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "A-M9-COLLAB",
+    "actor": "A",
+    "action": "CLAIM",
+    "note": "账号 A 领取协作任务单协议",
+    "evidence": [],
+    "hash": "8f39d5decb2ec90754488ca3a82e7043"
+  },
+  {
+    "seq": 4,
+    "prev": "8f39d5decb2ec90754488ca3a82e7043",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "A-M9-COLLAB",
+    "actor": "A",
+    "action": "DELIVER",
+    "note": "机读任务单与回执链已交付，待账号 B 拉取执行并回执",
+    "evidence": [
+      "src/collab.js 纯函数门禁全绿",
+      "handoff/tasks.json 含 3 项 B 端任务",
+      "未伪造任何 B 端回执"
+    ],
+    "hash": "8da0939fb57e002fb943f24d30f7ba5f"
+  }
+]

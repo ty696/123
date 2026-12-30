@@ -1,0 +1,100 @@
+{
+  "version": "loom0-collab-1.0.0",
+  "label": "LOOM-0 / NOVA 双端协作任务单（M9）",
+  "updatedAt": "2026-12-30",
+  "tasks": [
+    {
+      "id": "A-M8-CONTRACT",
+      "owner": "A",
+      "title": "双端 HTTP 契约一致性审计",
+      "status": "DELIVERED",
+      "scope": [
+        "src/contract.js",
+        "test/m8.js",
+        "M8-验收报告.md"
+      ],
+      "acceptance": [
+        "全量门禁双绿",
+        "真实 server 源码契约审计 PASS（13 路由/3 模式/3 版本常量）"
+      ],
+      "dependsOn": [],
+      "evidence": []
+    },
+    {
+      "id": "A-M9-COLLAB",
+      "owner": "A",
+      "title": "双端协作任务单与回执协议",
+      "status": "DELIVERED",
+      "scope": [
+        "src/collab.js",
+        "test/m9.js",
+        "handoff/tasks.json",
+        "handoff/receipts.json",
+        "M9-验收报告.md"
+      ],
+      "acceptance": [
+        "归属边界/依赖/回执权限/链完整性门禁全绿",
+        "不伪造对端回执，默认 PENDING"
+      ],
+      "dependsOn": [
+        "A-M8-CONTRACT"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "B-LIVE-VERIFY",
+      "owner": "B",
+      "title": "线上 loom0-m4-api 联调实测与契约回填",
+      "status": "OPEN",
+      "scope": [
+        "server/http.js",
+        ".data/"
+      ],
+      "acceptance": [
+        "线上 /health?sharecode=RKTNIURQ7G 返回 200 且版本为 1.0.0-m4",
+        "对照 M8 HTTP_CONTRACT 复核 13 条路由与响应字段，结果以 DELIVER 回执证据回填"
+      ],
+      "dependsOn": [
+        "A-M8-CONTRACT"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "B-SNAPSHOT-INTEROP",
+      "owner": "B",
+      "title": "线上快照与 M6 协议层双向互通实测",
+      "status": "OPEN",
+      "scope": [
+        "server/snapshot.js",
+        ".data/"
+      ],
+      "acceptance": [
+        "线上导出快照通过 src/snapshot.js 校验并反向导入",
+        "seq 续号与同 seq 冲突审计一致，无静默覆盖"
+      ],
+      "dependsOn": [
+        "B-LIVE-VERIFY"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "B-WINDOWS-COMPAT",
+      "owner": "B",
+      "title": "Windows 路径与 JSON 持久化兼容验证",
+      "status": "OPEN",
+      "scope": [
+        "server/store.js",
+        ".data/"
+      ],
+      "acceptance": [
+        "Windows 下路径分隔与原子写实测通过",
+        "全量 npm test 双绿且不影响 myjzl.com 根文件"
+      ],
+      "dependsOn": [
+        "B-LIVE-VERIFY"
+      ],
+      "evidence": []
+    }
+  ],
+  "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2"
+}
