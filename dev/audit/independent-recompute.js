@@ -173,7 +173,10 @@ for (const f of files) {
     const isFixture = /test|m15|m16|judgeAdmission|独立复算/.test(rel);
     (isFixture ? fixtures : realLeak).push(`${rel}: ${m[0].slice(0, 12)}…`);
   }
-  if (/NOVA_LLM_API_KEY\s*=\s*['"][^'"]+['"]/.test(txt)) realLeak.push(`${rel}: 硬编码 NOVA_LLM_API_KEY`);
+  /* 仅当引号内为真实形态密钥（≥8 位 ASCII 凭据字符）时判硬编码；占位符如 <真实密钥> 不算 */
+  const hardCoded = [...txt.matchAll(/NOVA_LLM_API_KEY\s*=\s*['"]([^'"]+)['"]/g)].map(m => m[1])
+    .filter(v => /^[A-Za-z0-9._-]{8,}$/.test(v) && !/^(YOUR_|PLACEHOLDER|TODO|XXXX)/i.test(v));
+  if (hardCoded.length) realLeak.push(`${rel}: 硬编码 NOVA_LLM_API_KEY`);
 }
 const envLLM = ['NOVA_LLM_API_KEY', 'NOVA_LLM_BASE_URL', 'NOVA_LLM_MODEL'].filter(k => process.env[k]);
 add('A08', '凭据泄露与环境变量准入扫描', realLeak.length === 0,
