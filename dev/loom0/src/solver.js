@@ -8,6 +8,7 @@
 
 import { StabilizerTableau } from './tableau.js';
 import { lowerBound } from './invariant.js';
+import { CONJ } from './pauli.js';
 
 export const DEFAULT_GATE_SET = ['H', 'S', 'SDG', 'CNOT'];
 export const COST = { H: 1, S: 1, SDG: 1, CNOT: 2 };
@@ -55,11 +56,96 @@ export function gateMetrics(instrs, n) {
   return { gates, h, s, cnot, cost, coherence, depth, n };
 }
 
+/* ≤30 qubit 的纯 Number 行共轭与行最简形：与 StabilizerTableau 逐比特逐符号等价，
+ * 供搜索热路径复用，消除 BigInt 与字符串反复解析。
+ */
+function fastGateRows(rows, instr, n) {
+  const out = new Array(n);
+  if (instr.g === 'CNOT') {
+    const tab = CONJ.CNOT;
+    const mc = 1 << instr.c, mt = 1 << instr.t;
+    const clear = ~(mc | mt);
+    for (let i = 0; i < n; i++) {
+      const s = rows[i], x = s.x, z = s.z;
+      const idx = ((x >>> instr.c) & 1) << 3 | ((z >>> instr.c) & 1) << 2 |
+                  ((x >>> instr.t) & 1) << 1 | ((z >>> instr.t) & 1);
+      const r = tab[idx];
+      out[i] = {
+        x: (x & clear) | (r.xc ? mc : 0) | (r.xt ? mt : 0),
+        z: (z & clear) | (r.zc ? mc : 0) | (r.zt ? mt : 0),
+        e: (s.e + r.e) & 3
+      };
+    }
+    return out;
+  }
+  const tab = CONJ[instr.g];
+  const q = instr.q, mq = 1 << q, clear = ~mq;
+  for (let i = 0; i < n; i++) {
+    const s = rows[i], x = s.x, z = s.z;
+    const idx = ((x >>> q) & 1) << 1 | ((z >>> q) & 1);
+    const r = tab[idx];
+    out[i] = {
+      x: (x & clear) | (r.a ? mq : 0),
+      z: (z & clear) | (r.b ? mq : 0),
+      e: (s.e + r.e) & 3
+    };
+  }
+  return out;
+}
+
+function fastRREF(rows, n) {
+  let r = 0;
+  for (let col = 0; col < 2 * n; col++) {
+    const shift = col < n ? col : col - n;
+    let p = -1;
+    for (let i = r; i < n; i++)
+      if (((col < n ? rows[i].x : rows[i].z) >>> shift) & 1) { p = i; break; }
+    if (p < 0) continue;
+    [rows[r], rows[p]] = [rows[p], rows[r]];
+    const br = rows[r], px = br.x, pz = br.z;
+    for (let i = 0; i < n; i++) {
+      if (i === r) continue;
+      const bi = rows[i];
+      if (!(((col < n ? bi.x : bi.z) >>> shift) & 1)) continue;
+      let e = (bi.e + br.e) & 3;
+      let a = bi.x, b = bi.z, c = px, d = pz;
+      while (a || b || c || d) {
+        const A = a & 1, B = b & 1, C = c & 1, D = d & 1;
+        e = (e + A * B + C * D - ((A ^ C) * (B ^ D)) + 2 * B * C) & 3;
+        a >>>= 1; b >>>= 1; c >>>= 1; d >>>= 1;
+      }
+      bi.x ^= px; bi.z ^= pz; bi.e = e;
+    }
+    r++;
+  }
+  const keyRows = rows.slice(0, r);
+  return {
+    key: keyRows.map(s => `${s.x.toString(16)},${s.z.toString(16)},${s.e}`).join(';'),
+    rows: keyRows
+  };
+}
+
+function fastStep(n, rows, instr) {
+  return fastRREF(fastGateRows(rows, instr, n), n);
+}
+
+function tableauStep(n, rows, instr) {
+  const base = rows === null ? new StabilizerTableau(n)
+    : StabilizerTableau.fromCanonicalRows(rows, n);
+  const t = base.clone();
+  t.apply(instr);
+  return t.canonicalRREF();
+}
+
 /* 精确 BFS：在稳定子态的规范等价类图上求最短门序列 */
 export function exactBFS({ n, targetKey, gateSet = DEFAULT_GATE_SET, maxStates = 120000, maxDepth = 14 }) {
   const gates = allGates(n, gateSet);
-  const init = new StabilizerTableau(n);
-  const start = init.canonicalRREF();
+  const fast = n <= 30;
+  const step = fast ? (rows, instr) => fastStep(n, rows, instr)
+                    : (rows, instr) => tableauStep(n, rows, instr);
+  const start = fast
+    ? fastRREF(Array.from({ length: n }, (_, i) => ({ x: 0, z: 1 << i, e: 0 })), n)
+    : new StabilizerTableau(n).canonicalRREF();
   const startKey = start.key;
   const visited = new Map();
   const nodes = [{ key: startKey, rows: start.rows, parent: -1, instr: null, depth: 0, idx: 0 }];
@@ -73,11 +159,8 @@ export function exactBFS({ n, targetKey, gateSet = DEFAULT_GATE_SET, maxStates =
   while (head < nodes.length && nodes[head].depth < maxDepth) {
     const cur = nodes[head++];
     const nextDepth = cur.depth + 1;
-    const base = StabilizerTableau.fromCanonicalRows(cur.rows, n);
     for (const instr of gates) {
-      const t = base.clone();
-      t.apply(instr);
-      const { key, rows } = t.canonicalRREF();
+      const { key, rows } = step(cur.rows, instr);
       if (visited.has(key)) continue;
       const idx = nodes.length;
       visited.set(key, idx);
