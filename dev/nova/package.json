@@ -1,9 +1,9 @@
 {
   "name": "nova-persona-kernel",
-  "version": "0.17.0-m16",
+  "version": "0.17.0-m17",
   "private": true,
   "type": "module",
-  "description": "NOVA 星澜 · 可审计人格与记忆内核 + 五智能体受控叙事 + 连续性评测套件 + 动漫表现与资产互通 + 隐私分级与灰度维护（内部验证，不对外发布） + M5 长期维护增量（内部验证） + M7 跨版本迁移与评测适用性审计（内部验证） + M8 分层标注抽样与覆盖审计（内部验证） + M9 真实人工标注导入与校准闭环（内部验证） + M10 双人盲测分发与盲态回收（内部验证） + M11 双端评测协作交接包与批次合并（内部验证） + M12 评测证据封存与可复验审计轨迹（内部验证） + M13 评测证据链漂移检测与待办编排（内部验证） + M14 评测证据链分阶段重放与最小解锁路径（内部验证） + M15 真实 LLM Judge 准入审计与真实性核销（内部验证） + M16 对外评测结论发布门禁与诚实披露（内部验证）",
+  "description": "NOVA 星澜 · 可审计人格与记忆内核 + 五智能体受控叙事 + 连续性评测套件 + 动漫表现与资产互通 + 隐私分级与灰度维护（内部验证，不对外发布） + M5 长期维护增量（内部验证） + M7 跨版本迁移与评测适用性审计（内部验证） + M8 分层标注抽样与覆盖审计（内部验证） + M9 真实人工标注导入与校准闭环（内部验证） + M10 双人盲测分发与盲态回收（内部验证） + M11 双端评测协作交接包与批次合并（内部验证） + M12 评测证据封存与可复验审计轨迹（内部验证） + M13 评测证据链漂移检测与待办编排（内部验证） + M14 评测证据链分阶段重放与最小解锁路径（内部验证） + M15 真实 LLM Judge 准入审计与真实性核销（内部验证） + M16 对外评测结论发布门禁与诚实披露（内部验证） + M17 对外评测披露一致性持续巡检（内部验证）",
   "scripts": {
     "test:m0": "node test/m0.js",
     "test:m1": "node test/m1.js",
@@ -12,7 +12,7 @@
     "test:m4": "node test/m4.js",
     "test:api": "node test/api.js",
     "serve": "node server/index.js",
-    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js && node test/api.js && node test/m5.js && node test/m6.js && node test/m7.js && node test/m8.js && node test/m9.js && node test/m10.js && node test/m11.js && node test/m12.js && node test/m13.js && node test/m14.js && node test/m15.js && node --test server/llmProvider.test.js && node test/m16.js",
+    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js && node test/api.js && node test/m5.js && node test/m6.js && node test/m7.js && node test/m8.js && node test/m9.js && node test/m10.js && node test/m11.js && node test/m12.js && node test/m13.js && node test/m14.js && node test/m15.js && node --test server/llmProvider.test.js && node test/m16.js && node test/m17.js",
     "test:m5": "node test/m5.js",
     "test:m6": "node test/m6.js",
     "test:m7": "node test/m7.js",
@@ -24,6 +24,7 @@
     "test:m13": "node test/m13.js",
     "test:m14": "node test/m14.js",
     "test:m15": "node test/m15.js",
-    "test:m16": "node test/m16.js"
+    "test:m16": "node test/m16.js",
+    "test:m17": "node test/m17.js"
   }
 }
