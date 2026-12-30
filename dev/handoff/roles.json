@@ -1,5 +1,5 @@
 {
-  "version": "loom0-roles-2.0.0",
+  "version": "loom0-roles-3.0.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
   "receiptActors": [
@@ -18,7 +18,7 @@
         "dev/nova/eval/**",
         "dev/nova/test/**",
         "dev/nova/M*-验收报告.md",
-        "dev/audit/**",
+        "dev/audit/**（不覆盖 D 署名文件）",
         "dev/handoff/**",
         "/workspace/sync-loom0-dev.sh"
       ],
@@ -55,6 +55,42 @@
         "dev/audit/**",
         "代签 A 回执"
       ]
+    },
+    "D": {
+      "title": "第三方独立验收 / 线上只读取证 / 真实标注采集规范（新增）",
+      "writable": [
+        "dev/audit/D-*.md",
+        "dev/audit/D-*.js",
+        "dev/audit/D-tooling/**",
+        "dev/handoff/issues.json（仅追加 D- 前缀条目，不改写既有条目）"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上只读端点"
+      ],
+      "forbidden": [
+        "dev/loom0/src/**",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/*/test/**",
+        "dev/*/server/**",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "dev/handoff/tasks.json",
+        "dev/handoff/receipts.json",
+        "dev/handoff/协作看板.md",
+        "dev/handoff/协作纪要.md",
+        "dev/handoff/roles.json",
+        "dev/handoff/三方分工协议.md",
+        "dev/handoff/D-衔接包.md",
+        "myjzl.com 根文件",
+        "覆盖 A 署名审计文件",
+        "代签 A/B 回执",
+        "伪造真实人工标注或真实 LLM 评分"
+      ],
+      "onboarding": "dev/handoff/D-衔接包.md",
+      "firstDelivery": "dev/audit/D-首轮独立验收.md",
+      "noWriteCredentialRequired": true
     }
   },
   "retiredRoles": {
@@ -62,7 +98,7 @@
       "previousTitle": "独立验收 / 对抗审计",
       "status": "RETIRED_NO_OUTPUT",
       "retiredAt": "2026-12-30",
-      "reason": "账号 C 自 2026-12-30 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在，远端 HEAD 未出现 C 的提交）；用户决定不再派任务给 C，由 A 补上其职责，保持 A/B 两位协作",
+      "reason": "账号 C 自 2026-12-30 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在，远端 HEAD 未出现 C 的提交）；用户决定不再派任务给 C，由 A 补上其职责，保持 A/B 两位协作，随后用户另行补入账号 D",
       "previousRolesDigest": "d158007c793ce05c1068a6186a547408"
     }
   },
@@ -82,5 +118,5 @@
     "NO_ROOT_FILE_TOUCH",
     "NO_SELF_CERTIFIED_THIRD_PARTY_AUDIT"
   ],
-  "rolesDigest": "437a0b44f6f02c459304e4ac4a71842ce8d2f496e5462c9589c2ac202b656d3c"
+  "rolesDigest": "586aadcf7c5c0326e4fa48a7978f7a2130a82a7dcd834ae78ffbf4e667f6cac9"
 }

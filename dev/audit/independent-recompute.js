@@ -205,11 +205,15 @@ const boundaryOk = read(path.join(HANDOFF, 'roles.json'))?.includes('"rootBounda
 add('A11', 'dev/** 硬边界与根文件红线声明', boundaryOk,
   `边界条款已写入协议与 roles.json；本工作区根文件 ${rootBoundary.length} 个（未改动）`);
 
-/* A12 同步基线一致性（离线） */
-const baseline = (read('/root/.codebuddy/loom0-last-remote.sha') || '').trim();
-const result = read('/workspace/sync-loom0-result.txt') || '';
-add('A12', '同步基线与最近一次推送摘要', Boolean(baseline) && result.includes(baseline),
-  `baseline=${baseline || 'none'}；最近结果=${result.trim().split('\n')[0] || 'none'}`);
+/* A12 协作看板与真实回执链一致性（跨环境可复算，不依赖 A 本机状态文件） */
+const boardMd = read(path.join(HANDOFF, '协作看板.md')) || '';
+const boardTip = receipts && receipts.length ? receipts[receipts.length - 1].hash : '';
+const boardOk = boardMd.includes(`回执条数：${receipts.length}`) && boardMd.includes(boardTip) &&
+  boardMd.includes('READY');
+add('A12', '协作看板与真实回执链一致性', boardOk,
+  boardOk ? `看板记录 ${receipts.length} 条回执、末端 ${boardTip}、结论 READY，与真实链一致`
+          : '协作看板与回执链不一致',
+  [`baseline=${(read('/root/.codebuddy/loom0-last-remote.sha') || '').trim() || 'n/a'}`]);
 
 /* 可选：真实线上只读探测，绝不伪造 */
 if (LIVE) {
