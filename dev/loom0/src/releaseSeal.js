@@ -24,7 +24,7 @@ export function digestOf(obj) {
   return hash128(SEAL_VERSION + '|' + stable(obj));
 }
 
-function digestOfManifest(manifest) {
+export function digestOfManifest(manifest) {
   const entries = Object.entries(manifest || {}).map(([p, sha]) => [normalizePath(p), String(sha).toLowerCase()]);
   entries.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
   return digestOf(entries);
