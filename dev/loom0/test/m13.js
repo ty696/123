@@ -93,15 +93,16 @@ check('1. 版本与摘要确定性', () => {
   assert.equal(digestOf({ a: 1, b: 2 }), digestOf({ b: 2, a: 1 }));
 });
 
-check('2. 真实协作态 → AWAITING，待办仅 A 端两项等待 B 签收', () => {
-  assert.equal(collabReport.status, 'PENDING');
-  assert.equal(releaseReport.status, 'HOLD');
-  assert.equal(seal.attestation, 'HOLD_NOT_ATTESTED');
+check('2. 真实协作态 → 由真实回执推导漂移结论与待办（不伪造签收）', () => {
+  const synced = collabReport.status === 'READY' && seal.attestation === 'ATTESTED';
+  assert.equal(collabReport.status, synced ? 'READY' : 'PENDING');
+  assert.equal(releaseReport.status, synced ? 'RELEASE' : 'HOLD');
+  assert.equal(seal.attestation, synced ? 'ATTESTED' : 'HOLD_NOT_ATTESTED');
   const r = detectDrift(base);
-  assert.equal(r.status, 'AWAITING', JSON.stringify(r.blockers.concat(r.drifts)));
+  assert.equal(r.status, synced ? 'IN_SYNC' : 'AWAITING', JSON.stringify(r.blockers.concat(r.drifts)));
   assert.deepEqual(r.drifts, []);
   assert.deepEqual(r.blockers, []);
-  assert.equal(r.todos.length, 2);
+  assert.equal(r.todos.length, synced ? 0 : 2);
   assert.equal(r.todos.every(t => t.owner === 'A' && t.actor === 'B' && t.action === 'ACCEPT'), true);
   assert.equal(verifyDriftReport(r).ok, true);
 });
@@ -129,8 +130,19 @@ check('4. 封条过期 → STALE / STALE_SEAL', () => {
 });
 
 check('5. 发布报告与协作态滞后 → RELEASE_STALE / STALE_SEAL', () => {
+  // 以未签收前缀构造滞后的发布报告与封条，保持「报告落后于协作态」不变式不依赖当前真实态
   const ready = readyBoard();
-  const r = detectDrift({ ...base, board: ready.board, receipts: ready.receipts, collabReport: ready.collab });
+  const pendingCollab = auditCollaboration({ board, receipts: receipts.slice(0, 13) });
+  const staleRel = evaluateRelease({
+    snapshot, campaign, localFiles: files, remoteFiles: files,
+    contractReport, collabReport: pendingCollab, opsResponses: okOps
+  });
+  const laggingSeal = createReleaseSeal({
+    releaseReport: staleRel, collabReport: pendingCollab,
+    contractReport, snapshot, campaign, fileManifest: files, remoteSha: '439bc28'
+  });
+  const r = detectDrift({ ...base, board: ready.board, receipts: ready.receipts,
+    collabReport: ready.collab, releaseReport: staleRel, seal: laggingSeal });
   assert.equal(r.status, 'STALE');
   assert.ok(r.drifts.includes('RELEASE_STALE'), JSON.stringify(r.drifts));
   assert.ok(r.drifts.includes('STALE_SEAL'), JSON.stringify(r.drifts));
@@ -181,7 +193,7 @@ check('7. 远端前进与契约漂移一律检出', () => {
 
 check('8. 报告篡改与非法回执链阻断', () => {
   const r = detectDrift(base);
-  assert.equal(verifyDriftReport({ ...r, status: 'IN_SYNC' }).ok, false);
+  assert.equal(verifyDriftReport({ ...r, status: r.status === 'IN_SYNC' ? 'AWAITING' : 'IN_SYNC' }).ok, false);
   assert.equal(verifyDriftReport(null).ok, false);
   const broken = detectDrift({ ...base, receipts: receipts.map((x, i) => i === 0 ? { ...x, hash: '0'.repeat(32) } : x) });
   assert.equal(broken.status, 'DRIFT_BLOCK');
@@ -191,7 +203,8 @@ check('8. 报告篡改与非法回执链阻断', () => {
 check('9. Markdown 渲染与待办合规', () => {
   const r = detectDrift(base);
   const md = renderDriftMarkdown(r);
-  assert.ok(md.includes('**AWAITING**') && md.includes(r.driftDigest) && md.includes('不得由 A 代签'));
+  assert.ok(md.includes('**' + r.status + '**') && md.includes(r.driftDigest));
+  if (r.status === 'AWAITING') assert.ok(md.includes('不得由 A 代签'));
   assert.throws(() => renderDriftMarkdown({ ...r, driftDigest: '0'.repeat(32) }));
 });
 

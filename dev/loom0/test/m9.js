@@ -166,13 +166,15 @@ check('9. 真实 handoff 任务单与回执链（不伪造对端回执）', () =
       realBoard.tasks.find(t => t.id === r.taskId)?.owner === 'B')),
     '本端不得代签账号 B 回执');
   const r = auditCollaboration({ board: realBoard, receipts: realReceipts });
-  assert.equal(r.status, 'PENDING', JSON.stringify(r.reasons));
+  const aStates = r.tasks.filter(t => t.owner === 'A').map(t => t.state);
   const bStates = r.tasks.filter(t => t.owner === 'B').map(t => t.state);
+  assert.ok(aStates.every(s => ['OPEN', 'CLAIMED', 'DELIVERED', 'ACCEPTED'].includes(s)), 'A 端状态须由真实回执推导');
   assert.ok(bStates.every(s => ['OPEN', 'CLAIMED', 'DELIVERED', 'ACCEPTED'].includes(s)), 'B 端状态须由真实回执推导');
-  assert.equal(r.byStatus.DELIVERED, 2 + bStates.filter(s => s === 'DELIVERED').length);
-  assert.equal(r.byStatus.OPEN, 3 - bStates.filter(s => s !== 'OPEN').length);
+  assert.equal(r.byStatus.DELIVERED, aStates.filter(s => s === 'DELIVERED').length + bStates.filter(s => s === 'DELIVERED').length);
+  assert.equal(r.byStatus.OPEN, 5 - [...aStates, ...bStates].filter(s => s !== 'OPEN').length);
   assert.equal(r.tasks.filter(t => t.owner === 'B').length, 3);
-  assert.ok(r.warnings.includes('PENDING_RECEIPTS'));
+  assert.equal(r.status, r.byStatus.ACCEPTED === 5 && r.reasons.length === 0 ? 'READY' : 'PENDING', JSON.stringify(r.reasons));
+  assert.equal(r.warnings.includes('PENDING_RECEIPTS'), r.byStatus.ACCEPTED !== 5);
   assert.equal(verifyAuditReport(r).ok, true);
 });
 

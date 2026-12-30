@@ -170,5 +170,33 @@
       "合并后 LOOM-0 M0–M12 + NOVA M0–M12 全量 npm test 双绿"
     ],
     "hash": "f2c5d0091b03f8d79e27f0c24498b327"
+  },
+  {
+    "seq": 14,
+    "prev": "f2c5d0091b03f8d79e27f0c24498b327",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "A-M8-CONTRACT",
+    "actor": "B",
+    "action": "ACCEPT",
+    "note": "账号 B 复核通过：M8 HTTP 契约登记与真实服务端源码一致，契约闸门 PASS，未放宽门禁语义",
+    "evidence": [
+      "auditContract(observeContract(真实 server/http.js+store.js+snapshot.js)) PASS：expectedRoutes=15 observedRoutes=15 reasons=0，reportDigest 校验通过，HTTP_CONTRACT.apiVersion=1.1.0-m7 / patterns=3",
+      "node test/m8.js 10/10 全绿；M8-验收报告.md 存在；账号 B 此前对 src/contract.js / test/m8.js 的授权契约同步已由 A 端合并确认"
+    ],
+    "hash": "8e2d9feec6f061d0e3e2f6e8e8e99a51"
+  },
+  {
+    "seq": 15,
+    "prev": "8e2d9feec6f061d0e3e2f6e8e8e99a51",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "A-M9-COLLAB",
+    "actor": "B",
+    "action": "ACCEPT",
+    "note": "账号 B 复核通过：M9 任务单与真实回执链完整、权限与依赖校验通过，A 端三项 ACCEPT 未代签 B 端 CLAIM/DELIVER",
+    "evidence": [
+      "verifyTaskBoard(boardDigest=f99b23f6196a092fd735a4ea5e066ce2) ok；verifyReceiptChain 13/13 ok (tip=f2c5d0091b03f8d79e27f0c24498b327)；auditCollaboration PENDING reasons=[] digestOK=true",
+      "replayCollaboration 13/13 OK、最小放行路径仅余 B 端两项 ACCEPT；node test/m9.js 10/10 全绿；M9-验收报告.md 存在"
+    ],
+    "hash": "fdc1fc34e3fde3db6048305a25254926"
   }
 ]

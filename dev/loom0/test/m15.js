@@ -7,7 +7,7 @@ import {
   verifyCapabilityLedgerReport, renderCapabilityLedgerMarkdown
 } from '../src/capabilityLedger.js';
 import { observeContract, auditContract, digestOf as contractDigestOf } from '../src/contract.js';
-import { auditCollaboration, digestOf as collabDigestOf } from '../src/collab.js';
+import { auditCollaboration, verifyAuditReport, digestOf as collabDigestOf } from '../src/collab.js';
 
 let passed = 0;
 function check(name, fn) {
@@ -56,7 +56,8 @@ const base = { capabilities, contractReport, collabReport, syncedPaths, observed
 
 check('1. 真实双端能力核销 → IN_SYNC，明确未配置真实模型凭据', () => {
   assert.equal(contractReport.status, 'PASS', JSON.stringify(contractReport.reasons));
-  assert.equal(collabReport.status, 'PENDING');
+  assert.ok(['PENDING', 'READY'].includes(collabReport.status), JSON.stringify(collabReport.reasons));
+  assert.equal(verifyAuditReport(collabReport).ok, true);
   assert.ok(observedRoutes.includes('/api/judge/status') && observedRoutes.includes('/api/judge/assess'));
   assert.equal(syncedPaths.length, 7);
   const r = auditCapabilityLedger(base);

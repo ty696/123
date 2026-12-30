@@ -96,18 +96,19 @@ check('1. 版本与摘要确定性', () => {
   assert.equal(digestOf({ a: 1, b: 2 }), digestOf({ b: 2, a: 1 }));
 });
 
-check('2. 真实协作态封存 → SEALED / HOLD_NOT_ATTESTED', () => {
+check('2. 真实协作态封存 → SEALED / 签发态由真实回执推导', () => {
   const seal = createReleaseSeal({
     releaseReport: realRelease, mergeReport: realMerge,
     collabReport: realCollab, contractReport, snapshot, campaign,
-    fileManifest: manifest, remoteSha: 'd2c6336', note: '交接证据，不签发发布'
+    fileManifest: manifest, remoteSha: 'd2c6336',
+    note: realCollab.status === 'READY' ? '协作全签收证据封存' : '交接证据，不签发发布'
   });
   assert.equal(seal.status, 'SEALED');
-  assert.equal(seal.attestation, 'HOLD_NOT_ATTESTED');
-  assert.equal(seal.releaseStatus, 'HOLD');
+  assert.equal(seal.attestation, realCollab.status === 'READY' ? 'ATTESTED' : 'HOLD_NOT_ATTESTED');
+  assert.equal(seal.releaseStatus, realRelease.status);
   assert.equal(seal.manifestCount, 2);
   assert.equal(seal.evidence.length, 6);
-  assert.equal(seal.evidence.find(e => e.chain === 'M9-collab').status, 'PENDING');
+  assert.equal(seal.evidence.find(e => e.chain === 'M9-collab').status, realCollab.status);
   assert.equal(verifyReleaseSeal(seal).ok, true);
 });
 
@@ -130,7 +131,17 @@ check('4. BLOCK 态封存只留证，不签发', () => {
 });
 
 check('5. 封条篡改与伪造签发拦截', () => {
-  const seal = createReleaseSeal({ releaseReport: realRelease, collabReport: realCollab });
+  // 以未签收前缀构造合法封条基线，保持「伪造签发」不变式不依赖当前真实协作态
+  const pendingCollab = auditCollaboration({ board: realBoard, receipts: realReceipts.slice(0, 13) });
+  const pendingRelease = evaluateRelease({
+    snapshot, campaign, localFiles: localManifest, remoteFiles: localManifest,
+    contractReport, collabReport: pendingCollab, opsResponses: okOps
+  });
+  const seal = createReleaseSeal({
+    releaseReport: pendingRelease, collabReport: pendingCollab,
+    contractReport, snapshot, campaign
+  });
+  assert.equal(seal.attestation, 'HOLD_NOT_ATTESTED');
   assert.equal(verifyReleaseSeal({ ...seal, attestation: 'ATTESTED' }).ok, false);
   assert.equal(verifyReleaseSeal({ ...seal, note: '改写' }).ok, false);
   assert.equal(verifyReleaseSeal({ ...seal, evidence: seal.evidence.slice(0, 1) }).ok, false);
@@ -172,7 +183,8 @@ check('8. 拒绝封存非法输入', () => {
   assert.throws(() => createReleaseSeal({ releaseReport: realRelease, mergeReport: { ...realMerge, status: 'BLOCK' } }));
   assert.throws(() => createReleaseSeal({ releaseReport: realRelease, snapshot }));
   assert.throws(() => createReleaseSeal({ releaseReport: realRelease, fileManifest: ['src/a.js'] }));
-  assert.throws(() => createReleaseSeal({ releaseReport: readyRelease, collabReport: realCollab }), /M9-collab 与 M10 发布报告内记录不一致/);
+  const pendingCollab = auditCollaboration({ board: realBoard, receipts: realReceipts.slice(0, 13) });
+  assert.throws(() => createReleaseSeal({ releaseReport: readyRelease, collabReport: pendingCollab }), /M9-collab 与 M10 发布报告内记录不一致/);
 });
 
 check('9. Markdown 渲染与路径规范化', () => {
@@ -182,7 +194,8 @@ check('9. Markdown 渲染与路径规范化', () => {
   });
   assert.equal(seal.manifestCount, 1);
   const md = renderSealMarkdown(seal);
-  assert.ok(md.includes('**HOLD_NOT_ATTESTED**') && md.includes(seal.sealDigest) && md.includes('未签发发布证明'));
+  assert.ok(md.includes('**' + seal.attestation + '**') && md.includes(seal.sealDigest));
+  if (seal.attestation === 'HOLD_NOT_ATTESTED') assert.ok(md.includes('未签发发布证明'));
   assert.throws(() => renderSealMarkdown({ ...seal, sealDigest: '0'.repeat(32) }));
 });
 

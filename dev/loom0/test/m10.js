@@ -130,16 +130,19 @@ check('6. M8 HTTP 契约审计联动', () => {
     .blockers.includes('M8:CONTRACT_REPORT_TAMPER'), true);
 });
 
-check('7. 真实协作状态 → HOLD（不伪造对端回执）', () => {
-  assert.equal(realCollab.status, 'PENDING');
+check('7. 真实协作状态 → 由真实回执推导发布结论（不伪造对端回执）', () => {
+  assert.equal(realCollab.status, realCollab.byStatus.ACCEPTED === 5 ? 'READY' : 'PENDING');
   const r = evaluateRelease({
     snapshot, campaign, localFiles: localManifest, remoteFiles: localManifest,
     contractReport, collabReport: realCollab, opsResponses: okOps
   });
-  assert.equal(r.status, 'HOLD', JSON.stringify(r.blockers));
+  assert.equal(r.status, realCollab.status === 'READY' ? 'RELEASE' : 'HOLD', JSON.stringify(r.blockers.concat(r.warnings)));
   assert.equal(r.blockers.length, 0);
-  assert.ok(r.warnings.some(x => x.startsWith('M9:DEPENDENCY_PENDING:')));
-  assert.ok(r.warnings.includes('M9:PENDING_RECEIPTS'));
+  if (realCollab.status === 'READY') assert.deepEqual(r.warnings, []);
+  else {
+    assert.ok(r.warnings.some(x => x.startsWith('M9:DEPENDENCY_PENDING:')));
+    assert.ok(r.warnings.includes('M9:PENDING_RECEIPTS'));
+  }
   assert.equal(r.evidence.length, 7);
 });
 
@@ -157,10 +160,10 @@ check('8. 五链全绿 + 协作验收 → RELEASE', () => {
 
 check('9. 报告篡改拦截与 Markdown 渲染', () => {
   const r = evaluateRelease({ contractReport, collabReport: realCollab, opsResponses: okOps });
-  assert.equal(verifyReleaseReport({ ...r, status: 'RELEASE' }).ok, false);
+  assert.equal(verifyReleaseReport({ ...r, status: r.status === 'RELEASE' ? 'HOLD' : 'RELEASE' }).ok, false);
   assert.equal(verifyReleaseReport(null).ok, false);
   const md = renderReleaseMarkdown(r);
-  assert.ok(md.includes('**HOLD**') && md.includes(r.releaseDigest) && md.includes('/api/ops/parity'));
+  assert.ok(md.includes('**' + r.status + '**') && md.includes(r.releaseDigest) && md.includes('/api/ops/parity'));
   assert.throws(() => renderReleaseMarkdown({ ...r, releaseDigest: '0'.repeat(32) }));
 });
 
