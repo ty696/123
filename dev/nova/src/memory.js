@@ -45,6 +45,20 @@ export function applyMemoryEvent(state, ev) {
       s.facts.push(entry);
       break;
     }
+    case 'FACT_PROPOSE': {
+      // 矛盾时新旧并存待裁决：不改写旧有效条目，仅追加一条 disputed 提案
+      const key = p.subject + '|' + p.predicate;
+      const activeSame = s.facts.find(f => f.key === key && f.invalid_at === null && !f.disputed);
+      const entry = {
+        id: nextId('F', seq), seq, key,
+        subject: p.subject, predicate: p.predicate, value: p.value,
+        source: p.source || 'extraction', confidence: p.confidence ?? 0.5,
+        valid_at: seq, invalid_at: null, supersedes: activeSame ? activeSame.id : null,
+        disputed: !!activeSame
+      };
+      s.facts.push(entry);
+      break;
+    }
     case 'FACT_CORRECT': {
       const target = s.facts.find(f => f.id === p.targetId);
       if (!target) throw new Error('纠错目标不存在: ' + p.targetId);
@@ -101,7 +115,7 @@ export function applyMemoryEvent(state, ev) {
 }
 
 export function activeFacts(state, seq = Infinity) {
-  return state.facts.filter(f => f.valid_at <= seq && f.invalid_at === null);
+  return state.facts.filter(f => f.valid_at <= seq && f.invalid_at === null && !f.disputed);
 }
 
 export function activeEpisodes(state, seq = Infinity) {
