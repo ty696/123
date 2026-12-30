@@ -20,6 +20,8 @@ SELF="$(realpath "${BASH_SOURCE[0]}")"
 HANDOFF_DOC="/workspace/交接说明.md"
 HANDOFF_BOOTSTRAP="/workspace/handoff/bootstrap.sh"
 HANDOFF_COOP="/workspace/handoff/协作纪要.md"
+HANDOFF_TRIPARTITE="/workspace/handoff/三方分工协议.md"
+HANDOFF_ROLES="/workspace/handoff/roles.json"
 
 SKIP_TEST=0
 DRY_RUN=0
@@ -87,6 +89,7 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
       [ -f "$f" ] || continue
       printf 'handoff/%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
@@ -155,6 +158,8 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_DOC" ] && cp "$HANDOFF_DOC" dev/handoff/交接说明.md
 [ -f "$HANDOFF_BOOTSTRAP" ] && cp "$HANDOFF_BOOTSTRAP" dev/handoff/bootstrap.sh
 [ -f "$HANDOFF_COOP" ] && cp "$HANDOFF_COOP" dev/handoff/协作纪要.md
+[ -f "$HANDOFF_TRIPARTITE" ] && cp "$HANDOFF_TRIPARTITE" dev/handoff/三方分工协议.md
+[ -f "$HANDOFF_ROLES" ] && cp "$HANDOFF_ROLES" dev/handoff/roles.json
 for f in tasks.json receipts.json 协作看板.md; do
   [ -f "/workspace/handoff/$f" ] && cp "/workspace/handoff/$f" dev/handoff/
 done

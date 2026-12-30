@@ -1,0 +1,98 @@
+{
+  "version": "loom0-roles-1.0.0",
+  "authority": "ty696/123:main dev/",
+  "rootBoundary": "dev/**",
+  "receiptActors": [
+    "A",
+    "B"
+  ],
+  "roles": {
+    "A": {
+      "title": "协议层 / 评测层 / 同步与门禁",
+      "writable": [
+        "dev/loom0/src/**",
+        "dev/loom0/test/**",
+        "dev/loom0/M*-验收报告.md",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/nova/test/**",
+        "dev/nova/M*-验收报告.md",
+        "dev/handoff/**",
+        "/workspace/sync-loom0-dev.sh"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上只读端点"
+      ],
+      "forbidden": [
+        "dev/*/server/** 实现",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "线上写操作",
+        "代签 B/C 回执"
+      ]
+    },
+    "B": {
+      "title": "服务 / 数据 / 线上运维",
+      "writable": [
+        "dev/*/server/**",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "dev/*/M4-验收报告.md"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上服务"
+      ],
+      "forbidden": [
+        "dev/loom0/src/**",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/*/test/** 核心实现",
+        "代签 A/C 回执"
+      ]
+    },
+    "C": {
+      "title": "独立验收 / 对抗审计",
+      "writable": [
+        "dev/audit/**",
+        "dev/handoff/issues.json"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上只读端点"
+      ],
+      "forbidden": [
+        "dev/loom0/src/**",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/*/test/**",
+        "dev/*/server/**",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "dev/handoff/tasks.json",
+        "dev/handoff/receipts.json",
+        "dev/handoff/协作看板.md",
+        "dev/handoff/协作纪要.md",
+        "myjzl.com 根文件",
+        "代签 A/B 回执"
+      ]
+    }
+  },
+  "issueStatus": [
+    "OPEN",
+    "CONFIRMED",
+    "FIXED",
+    "DISPUTED"
+  ],
+  "immutableReceipts": [
+    "dev/handoff/tasks.json",
+    "dev/handoff/receipts.json"
+  ],
+  "truthfulness": [
+    "NO_FAKE_HUMAN_ANNOTATION",
+    "NO_FAKE_REAL_LLM",
+    "NO_ROOT_FILE_TOUCH"
+  ],
+  "rolesDigest": "d158007c793ce05c1068a6186a547408"
+}
