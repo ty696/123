@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/* LOOM-0 / NOVA · M19 全链只读核验入口
+ * 供 A/B/D 任一端在上线补同步或发布前一键核对真实文件证据：
+ * M0–M18 双端报告、roles.json 摘要、M9 回执链、issues.json、D 署名交付、NOVA 诚实披露。
+ * 红线：纯只读、不推送、不发网络请求、不写凭据；--gates-pass 须由调用方在全部测试通过后显式传入。
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { pathToFileURL } = require('node:url');
+
+const argv = process.argv.slice(2);
+const rootArg = argv.includes('--root') ? argv[argv.indexOf('--root') + 1] : null;
+const gatesPass = argv.includes('--gates-pass');
+const start = rootArg || process.cwd();
+const ROOT = fs.existsSync(path.join(start, 'dev', 'loom0')) ? path.join(start, 'dev')
+  : fs.existsSync(path.join(start, 'loom0')) ? start : null;
+
+function sha256(p) {
+  return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0, 12);
+}
+function readJson(p, fallback = null) {
+  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; }
+}
+function readText(p) {
+  try { return fs.readFileSync(p, 'utf8'); } catch { return ''; }
+}
+
+(async () => {
+  if (!ROOT) {
+    console.error('FAIL_ROOT: 未找到 loom0/ 与 dev/loom0/，请用 --root 指向 dev 目录或其父目录');
+    process.exit(2);
+  }
+  const loom = path.join(ROOT, 'loom0');
+  const nova = path.join(ROOT, 'nova');
+  const handoff = path.join(ROOT, 'handoff');
+  const rows = [];
+  const blockers = [];
+  const add = (id, ok, detail) => {
+    rows.push({ id, ok, detail });
+    if (!ok) blockers.push(id + ':' + detail);
+  };
+
+  const M = Array.from({ length: 19 }, (_, i) => 'M' + i);
+  const loomReports = M.map(id => ({ id, file: path.join(loom, id + '-验收报告.md') }));
+  const novaReports = M.map(id => ({ id, file: path.join(nova, id + '-验收报告.md') }));
+  const missLoom = loomReports.filter(r => !fs.existsSync(r.file)).map(r => r.id);
+  const missNova = novaReports.filter(r => !fs.existsSync(r.file)).map(r => r.id);
+  add('V01_LOOM_MILESTONES', missLoom.length === 0,
+    `M0–M18 报告 ${19 - missLoom.length}/19 缺失=${missLoom.join(',') || '无'}`);
+  add('V02_NOVA_MILESTONES', missNova.length === 0,
+    `M0–M18 报告 ${19 - missNova.length}/19 缺失=${missNova.join(',') || '无'}`);
+
+  const roles = readJson(path.join(handoff, 'roles.json'));
+  const receipts = readJson(path.join(handoff, 'receipts.json'), []);
+  const issues = readJson(path.join(handoff, 'issues.json'), []);
+  const loomLedger = await import(pathToFileURL(path.join(loom, 'src', 'collabLedger.js')).href);
+  const novaLedger = await import(pathToFileURL(path.join(nova, 'eval', 'evalLedger.js')).href);
+  const { verifyReceiptChain } = await import(pathToFileURL(path.join(loom, 'src', 'collab.js')).href);
+
+  const loomRolesDigest = roles ? loomLedger.rolesDigestOf(roles) : null;
+  const novaRolesDigest = roles ? novaLedger.rolesDigestOf(roles) : null;
+  const rolesOk = Boolean(roles) && roles.rolesDigest === loomRolesDigest && loomRolesDigest === novaRolesDigest;
+  add('V03_ROLES_DIGEST', rolesOk,
+    `version=${roles ? roles.version : '-'} digest=${loomRolesDigest ? loomRolesDigest.slice(0, 12) + '…' : '-'} 双端一致=${loomRolesDigest === novaRolesDigest}`);
+
+  const tip = receipts.length ? receipts[receipts.length - 1].hash : null;
+  const chainOk = receipts.length === 15 &&
+    verifyReceiptChain(receipts, receipts[0] && receipts[0].boardDigest).ok &&
+    receipts.every(r => r && (r.actor === 'A' || r.actor === 'B'));
+  add('V04_RECEIPT_CHAIN', chainOk, `count=${receipts.length} tip=${tip || '-'}`);
+  add('V05_ISSUES', Array.isArray(issues), `issues=${issues.length}`);
+
+  const dAudit = path.join(ROOT, 'audit', 'M0-M15-独立复算报告.md');
+  const dCatchup = path.join(handoff, '上线补同步清单.md');
+  const dCatchupText = readText(dCatchup);
+  const dReport = fs.existsSync(dAudit);
+  const dSigned = /署名[：:]\s*D\b|`D`\s*签收|catchupSignedBy.*"D"/.test(dCatchupText);
+  const pending = [];
+  if (!dReport) pending.push('dev/audit/M0-M15-独立复算报告.md');
+  if (!dSigned) pending.push('dev/handoff/上线补同步清单.md:D');
+  const dAuditText = readText(dAudit);
+  const dAuthOk = (!dReport || /\bD\b/.test(dAuditText)) && (!dSigned || /\bD\b/.test(dCatchupText));
+  add('V06_D_DELIVERABLES', dAuthOk,
+    `D 署名合规=${dAuthOk} 独立复算报告=${dReport} D 补同步签收=${dSigned} 缺口=${pending.join(' | ') || '无'}`);
+
+  const gates = {
+    loomTests: gatesPass, novaTests: gatesPass,
+    llmProviderTests: gatesPass, independentRecompute: gatesPass
+  };
+  const milestones = M.map(id => ({
+    id,
+    status: fs.existsSync(path.join(loom, id + '-验收报告.md')) &&
+      fs.existsSync(path.join(nova, id + '-验收报告.md')) ? 'PASS' : 'MISSING'
+  }));
+  const ledgerOpts = {
+    rolesConfig: roles || {}, milestones, receiptChain: receipts,
+    baselineReceiptTip: tip, issues, baselineIssueIds: [],
+    gateResults: gates, onlineActors: ['A'],
+    dDeliverables: dReport ? ['dev/audit/M0-M15-独立复算报告.md'] : [],
+    catchupSignedBy: []
+  };
+  const loomLedgerReport = loomLedger.evaluateCollabLedger(ledgerOpts);
+  const loomVerify = loomLedger.verifyCollabLedger(loomLedgerReport);
+  add('V07_LEDGER_SELF_VERIFY', loomVerify.ok, `verify=${loomVerify.ok} reason=${loomVerify.reason || '-'}`);
+  add('V08_LEDGER_STATUS', loomLedgerReport.status !== 'LEDGER_BLOCK',
+    `status=${loomLedgerReport.status} blockers=${loomLedgerReport.blockers.join(',') || '无'}`);
+
+  const m16Text = readText(path.join(nova, 'M16-验收报告.md'));
+  const m17Text = readText(path.join(nova, 'M17-验收报告.md'));
+  const m18Text = readText(path.join(nova, 'M18-验收报告.md'));
+  const disclosureOk = (m16Text + m17Text + m18Text).includes('PROXY_ONLY_DISCLOSED') &&
+    m16Text.includes('当前生产态为 `PROXY_ONLY_DISCLOSED`') &&
+    !m16Text.includes('当前生产态为 `CALIBRATED_REAL_LLM`');
+  add('V09_NOVA_DISCLOSURE', disclosureOk,
+    '生产态如实披露 PROXY_ONLY_DISCLOSED，未冒充真实 LLM 校准结论');
+
+  const secretRe = /(Bearer\s+[A-Za-z0-9._-]+|NOVA_LLM_API_KEY\s*=\s*\S+)/i;
+  const handoffTexts = fs.readdirSync(handoff).filter(f => f.endsWith('.json') || f.endsWith('.md'))
+    .map(f => readText(path.join(handoff, f))).join('\n');
+  add('V10_NO_SECRETS', !secretRe.test(handoffTexts), '交接目录无明文凭据');
+
+  console.log('=== LOOM-0 / NOVA M19 全链只读核验 ===');
+  console.log('ROOT=' + ROOT + ' gatesPass=' + gatesPass);
+  for (const r of rows) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.id + ' | ' + r.detail);
+  console.log('--- 总账状态 ---');
+  console.log('LOOM_LEDGER=' + loomLedgerReport.status + ' digest=' + loomLedgerReport.ledgerDigest);
+  console.log('PENDING_D=' + (pending.join(' | ') || '无'));
+  console.log('WARNINGS=' + (loomLedgerReport.warnings.join(' | ') || '无'));
+  if (gateResultsPassiveHint()) console.log('HINT=先跑双端 npm test 与独立复算，再传 --gates-pass');
+  console.log(blockers.length ? 'LEDGER_SUMMARY=BLOCK' : pending.length ? 'LEDGER_SUMMARY=OK_WITH_PENDING' : 'LEDGER_SUMMARY=OK');
+  process.exit(blockers.length ? 1 : 0);
+
+  function gateResultsPassiveHint() { return !gatesPass; }
+})().catch(e => {
+  console.error('FAIL_RUNTIME: ' + e.message);
+  process.exit(2);
+});
