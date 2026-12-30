@@ -1,5 +1,5 @@
 {
-  "version": "loom0-roles-3.0.0",
+  "version": "loom0-roles-3.1.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
   "receiptActors": [
@@ -57,12 +57,11 @@
       ]
     },
     "D": {
-      "title": "第三方独立验收 / 线上只读取证 / 真实标注采集规范（新增）",
+      "title": "独立验收 / 对抗审计（完整承接原 C 角色）",
+      "inheritedFrom": "C",
       "writable": [
-        "dev/audit/D-*.md",
-        "dev/audit/D-*.js",
-        "dev/audit/D-tooling/**",
-        "dev/handoff/issues.json（仅追加 D- 前缀条目，不改写既有条目）"
+        "dev/audit/**（不覆盖 A 署名文件）",
+        "dev/handoff/issues.json（仅追加，不改写既有条目）"
       ],
       "readonly": [
         "dev/**",
@@ -89,7 +88,8 @@
         "伪造真实人工标注或真实 LLM 评分"
       ],
       "onboarding": "dev/handoff/D-衔接包.md",
-      "firstDelivery": "dev/audit/D-首轮独立验收.md",
+      "inheritedHandoff": "原给账号 C 的交接单（三方分工协议.md 原 §6 / 协作纪要.md §22 / 交接说明.md）由 D 完整承接，文中「账号 C」按「账号 D」理解，署名 D，不冒充 C",
+      "firstDelivery": "dev/audit/M0-M15-独立复算报告.md",
       "noWriteCredentialRequired": true
     }
   },
@@ -98,7 +98,7 @@
       "previousTitle": "独立验收 / 对抗审计",
       "status": "RETIRED_NO_OUTPUT",
       "retiredAt": "2026-12-30",
-      "reason": "账号 C 自 2026-12-30 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在，远端 HEAD 未出现 C 的提交）；用户决定不再派任务给 C，由 A 补上其职责，保持 A/B 两位协作，随后用户另行补入账号 D",
+      "reason": "账号 C 自 2026-12-30 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在，远端 HEAD 未出现 C 的提交）；用户决定不再派任务给 C，由 A 补上其职责，随后将 C 端角色与原交接单完整转交给新账号 D，由 A/B/D 协作",
       "previousRolesDigest": "d158007c793ce05c1068a6186a547408"
     }
   },
@@ -118,5 +118,5 @@
     "NO_ROOT_FILE_TOUCH",
     "NO_SELF_CERTIFIED_THIRD_PARTY_AUDIT"
   ],
-  "rolesDigest": "586aadcf7c5c0326e4fa48a7978f7a2130a82a7dcd834ae78ffbf4e667f6cac9"
+  "rolesDigest": "92d42e1c63622534e63bf752957004386f7db695ab4b9c579deb9d3e18438da7"
 }

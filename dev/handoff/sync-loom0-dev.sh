@@ -138,8 +138,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 log "→ 克隆 $REPO ($BRANCH) ..."
-if ! timeout 60 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 clone -q --depth 1 --branch "$BRANCH" "$AUTH/$REPO.git" "$TMP/repo"; then
-  summary "FAIL_GIT" "克隆 $REPO 超时或失败（60s 上限），未推送"
+if ! timeout 90 git -c http.lowSpeedLimit=500 -c http.lowSpeedTime=30 clone -q --depth 1 --branch "$BRANCH" "$AUTH/$REPO.git" "$TMP/repo"; then
+  summary "FAIL_GIT" "克隆 $REPO 超时或失败（90s 上限），未推送"
   exit 1
 fi
 cd "$TMP/repo"
