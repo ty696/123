@@ -1,14 +1,15 @@
 {
-  "version": "loom0-roles-1.0.0",
+  "version": "loom0-roles-2.0.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
   "receiptActors": [
     "A",
     "B"
   ],
+  "rolesDigestAlgorithm": "sha256(canonical-json-sorted-keys-excluding-rolesDigest)",
   "roles": {
     "A": {
-      "title": "协议层 / 评测层 / 同步与门禁",
+      "title": "协议层 / 评测层 / 同步与门禁 / 独立验收与对抗审计（承接原 C 职责）",
       "writable": [
         "dev/loom0/src/**",
         "dev/loom0/test/**",
@@ -17,6 +18,7 @@
         "dev/nova/eval/**",
         "dev/nova/test/**",
         "dev/nova/M*-验收报告.md",
+        "dev/audit/**",
         "dev/handoff/**",
         "/workspace/sync-loom0-dev.sh"
       ],
@@ -29,8 +31,9 @@
         "dev/*/.data/**",
         "dev/loom0/data/campaign.json",
         "线上写操作",
-        "代签 B/C 回执"
-      ]
+        "代签 B 回执"
+      ],
+      "auditIndependence": "独立复算必须使用独立脚本与独立断言，不 import A 已交付的 src/eval/test 模块；不得以自身实现自证；真实性与盲态红线照旧"
     },
     "B": {
       "title": "服务 / 数据 / 线上运维",
@@ -49,34 +52,18 @@
         "dev/nova/src/**",
         "dev/nova/eval/**",
         "dev/*/test/** 核心实现",
-        "代签 A/C 回执"
-      ]
-    },
-    "C": {
-      "title": "独立验收 / 对抗审计",
-      "writable": [
         "dev/audit/**",
-        "dev/handoff/issues.json"
-      ],
-      "readonly": [
-        "dev/**",
-        "线上只读端点"
-      ],
-      "forbidden": [
-        "dev/loom0/src/**",
-        "dev/nova/src/**",
-        "dev/nova/eval/**",
-        "dev/*/test/**",
-        "dev/*/server/**",
-        "dev/*/.data/**",
-        "dev/loom0/data/campaign.json",
-        "dev/handoff/tasks.json",
-        "dev/handoff/receipts.json",
-        "dev/handoff/协作看板.md",
-        "dev/handoff/协作纪要.md",
-        "myjzl.com 根文件",
-        "代签 A/B 回执"
+        "代签 A 回执"
       ]
+    }
+  },
+  "retiredRoles": {
+    "C": {
+      "previousTitle": "独立验收 / 对抗审计",
+      "status": "RETIRED_NO_OUTPUT",
+      "retiredAt": "2026-12-30",
+      "reason": "账号 C 自 2026-12-30 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在，远端 HEAD 未出现 C 的提交）；用户决定不再派任务给 C，由 A 补上其职责，保持 A/B 两位协作",
+      "previousRolesDigest": "d158007c793ce05c1068a6186a547408"
     }
   },
   "issueStatus": [
@@ -92,7 +79,8 @@
   "truthfulness": [
     "NO_FAKE_HUMAN_ANNOTATION",
     "NO_FAKE_REAL_LLM",
-    "NO_ROOT_FILE_TOUCH"
+    "NO_ROOT_FILE_TOUCH",
+    "NO_SELF_CERTIFIED_THIRD_PARTY_AUDIT"
   ],
-  "rolesDigest": "d158007c793ce05c1068a6186a547408"
+  "rolesDigest": "437a0b44f6f02c459304e4ac4a71842ce8d2f496e5462c9589c2ac202b656d3c"
 }

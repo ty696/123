@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # LOOM-0 + NOVA 无人值守同步：本地研发资产 -> ty696/123 的 dev/ 目录
-# 流程：变更检测 -> 全量验收门禁(LOOM-0 M0-M16 + NOVA M0-M16) -> JS 语法校验 -> dev/ 硬边界检查 -> 推送 -> 结果摘要
+# 流程：变更检测 -> 全量验收门禁(LOOM-0 M0-M16 + NOVA M0-M16 + A 补位独立复算) -> JS 语法校验 -> dev/ 硬边界检查 -> 推送 -> 结果摘要
 # 硬边界：只写 dev/**，绝不触碰 myjzl.com 线上站点根文件（CNAME / index.html / upload 等）
 # 交接：脚本自身、交接说明、bootstrap.sh 同步到 dev/handoff/，新账号可凭公开仓库恢复
 set -euo pipefail
@@ -22,6 +22,8 @@ HANDOFF_BOOTSTRAP="/workspace/handoff/bootstrap.sh"
 HANDOFF_COOP="/workspace/handoff/协作纪要.md"
 HANDOFF_TRIPARTITE="/workspace/handoff/三方分工协议.md"
 HANDOFF_ROLES="/workspace/handoff/roles.json"
+HANDOFF_AUDIT="/workspace/audit"
+HANDOFF_ISSUES="/workspace/handoff/issues.json"
 
 SKIP_TEST=0
 DRY_RUN=0
@@ -89,11 +91,13 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
       [ -f "$f" ] || continue
       printf 'handoff/%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
+    (cd "$HANDOFF_AUDIT" && find . -maxdepth 2 -type f | sort |
+      while IFS= read -r f; do printf 'audit/%s ' "$f"; sha256sum "$HANDOFF_AUDIT/$f" | cut -d' ' -f1; done)
   } | sha256sum | cut -d' ' -f1
 )
 LAST=$(cat "$STATE_FILE" 2>/dev/null || true)
@@ -117,7 +121,13 @@ if [ "$SKIP_TEST" -eq 0 ]; then
     summary "FAIL_GATE" "NOVA 验收门禁未通过，已中止推送（详见日志末尾）"
     exit 1
   fi
-  log "✓ 两套验收门禁全绿"
+  log "→ 运行 A 补位独立复算门禁（dev/audit/independent-recompute.js）..."
+  if ! node "$HANDOFF_AUDIT/independent-recompute.js" >"$TMP/test-audit.log" 2>&1; then
+    tail -n 20 "$TMP/test-audit.log" | tee -a "$LOG_FILE"
+    summary "FAIL_AUDIT" "独立复算门禁未通过，已中止推送"
+    exit 1
+  fi
+  log "✓ 两套验收门禁 + 独立复算门禁全绿"
 else
   log "⚠ 按 --skip-test 跳过验收门禁"
 fi
@@ -160,12 +170,15 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_COOP" ] && cp "$HANDOFF_COOP" dev/handoff/协作纪要.md
 [ -f "$HANDOFF_TRIPARTITE" ] && cp "$HANDOFF_TRIPARTITE" dev/handoff/三方分工协议.md
 [ -f "$HANDOFF_ROLES" ] && cp "$HANDOFF_ROLES" dev/handoff/roles.json
+[ -f "$HANDOFF_ISSUES" ] && cp "$HANDOFF_ISSUES" dev/handoff/issues.json
+mkdir -p dev/audit
+cp -r "$HANDOFF_AUDIT"/. dev/audit/
 for f in tasks.json receipts.json 协作看板.md; do
   [ -f "/workspace/handoff/$f" ] && cp "/workspace/handoff/$f" dev/handoff/
 done
 
 log "→ 校验 JS 语法 ..."
-for f in $(find dev/loom0 dev/nova -name '*.js'); do node --check "$f"; done
+for f in $(find dev/loom0 dev/nova dev/audit -name '*.js'); do node --check "$f"; done
 
 if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
   printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
