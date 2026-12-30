@@ -1,8 +1,7 @@
 {
   "levels": 30,
   "frames": 189,
-  "replayAndFramesMs": 11,
-  "balanceMs": 620,
   "budgetMs": 1500,
-  "withinBudget": true
+  "withinBudget": true,
+  "note": "实测毫秒数不落盘以保证数据文件可复算；预算结论以 withinBudget 为准"
 }

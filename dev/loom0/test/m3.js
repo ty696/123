@@ -199,7 +199,7 @@ check('平衡报告可复算、可渲染并落盘', () => {
       difficulty: l.difficulty, randomWin: l.random.win, noviceWin: l.novice.win,
       skilledWin: l.skilled.win, expertWin: l.expert.win,
       noviceExplored: l.novice.explored, skilledExplored: l.skilled.explored
-    })), balanceMs
+    }))
   }, null, 2));
   fs.writeFileSync('M3-难度曲线报告.md', md);
   assert.ok(fs.existsSync('data/m3-balance.json'));
@@ -224,9 +224,10 @@ check('性能预算：30 关参考解回放 + 帧生成在单线程预算内（�
   }
   const ms = Date.now() - t0;
   fs.writeFileSync('data/m3-perf.json', JSON.stringify({
-    levels: campaign.length, frames, replayAndFramesMs: ms, balanceMs,
-    budgetMs: 1500, withinBudget: ms <= 1500
+    levels: campaign.length, frames, budgetMs: 1500, withinBudget: ms <= 1500,
+    note: '实测毫秒数不落盘以保证数据文件可复算；预算结论以 withinBudget 为准'
   }, null, 2));
+  console.log(`    （实测：30 关回放+帧生成 ${ms}ms / 预算 1500ms）`);
   assert.ok(ms <= 1500, `回放+帧生成超预算: ${ms}ms`);
   assert.ok(balanceMs <= 5000, `平衡报告超预算: ${balanceMs}ms`);
 });
