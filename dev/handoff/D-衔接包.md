@@ -1,7 +1,7 @@
-# 账号 D 衔接包（完整承接原 C 角色与交接单，2026-12-30 21:34）
+# 账号 D 衔接包（完整承接原 C 角色与交接单，A / B / D 三方协作）
 
-> 用户决定：**把 C 端角色给 D，并把此前给 C 的交接单直接转交 D**。
-> 本包与原 C 交接单等价；若两份文字有出入，以 `dev/handoff/三方分工协议.md` 与 `dev/handoff/roles.json`（`loom0-roles-3.1.0`，`rolesDigest=92d42e1c63622534e63bf752957004386f7db695ab4b9c579deb9d3e18438da7`）为准。
+> 用户决定：**把 C 端角色给 D，并把此前给 C 的交接单直接转交 D**；2026-12-30 21:47 用户确认**新增端已按 D 端协作**，故现行三方为 A / B / D，署名与缺陷 `reporter` 统一写 `D`。
+> 本包与原 C 交接单等价（`C-衔接包.md` 保留为等价入口，若两份文字有出入，一律以本包、`dev/handoff/三方分工协议.md` 与 `dev/handoff/roles.json`（`loom0-roles-5.0.0`，`rolesDigest=81a2a8f113600f61e0be0cfadd3bbd6f30cd48c07b385a8e274bacd71ebe0de5`）为准）。
 > 权威源：`https://github.com/ty696/123` 的 `main` 分支 `dev/`；**只写 `dev/**`，绝不触碰 `myjzl.com` 根文件**；无需 GitHub 写凭据即可开工。
 
 ## 1. 三分钟启动（复制即可跑）

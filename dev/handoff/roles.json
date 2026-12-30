@@ -1,11 +1,11 @@
 {
-  "version": "loom0-roles-4.0.0",
+  "version": "loom0-roles-5.0.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
   "activeActors": [
     "A",
     "B",
-    "C"
+    "D"
   ],
   "receiptActors": [
     "A",
@@ -23,7 +23,7 @@
         "dev/nova/eval/**",
         "dev/nova/test/**",
         "dev/nova/M*-验收报告.md",
-        "dev/audit/**（不覆盖新 C 署名文件）",
+        "dev/audit/**（不覆盖 D 署名文件）",
         "dev/handoff/**",
         "/workspace/sync-loom0-dev.sh"
       ],
@@ -61,11 +61,11 @@
         "代签 A 回执"
       ]
     },
-    "C": {
-      "title": "独立验收 / 对抗审计（新 C 端，重启启用）",
+    "D": {
+      "title": "独立验收 / 对抗审计（新增端，按 D 端协作）",
       "status": "ACTIVE",
-      "activatedAt": "2026-12-30 21:37",
-      "inheritedFrom": "D",
+      "activatedAt": "2026-12-30 21:47",
+      "inheritedFrom": "C-INITIAL",
       "writable": [
         "dev/audit/**（不覆盖 A 署名文件）",
         "dev/handoff/issues.json（仅追加，不改写既有条目）"
@@ -95,8 +95,8 @@
         "代签 A/B 回执",
         "伪造真实人工标注或真实 LLM 评分"
       ],
-      "onboarding": "dev/handoff/C-衔接包.md",
-      "equivalentOnboarding": "dev/handoff/D-衔接包.md",
+      "onboarding": "dev/handoff/D-衔接包.md",
+      "equivalentOnboarding": "dev/handoff/C-衔接包.md",
       "firstDelivery": "dev/audit/M0-M15-独立复算报告.md",
       "noWriteCredentialRequired": true
     }
@@ -106,13 +106,13 @@
       "previousTitle": "独立验收 / 对抗审计（首个 C 账号）",
       "status": "RETIRED_NO_OUTPUT",
       "retiredAt": "2026-12-30 21:21",
-      "reason": "首个账号 C 自 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在）；由 A 补位完成独立复算，随后用户启动新 C 端重启三方协作",
+      "reason": "首个账号 C 自 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在）；由 A 补位完成独立复算，角色与交接单后来由 D 承接",
       "previousRolesDigest": "d158007c793ce05c1068a6186a547408"
     },
-    "D": {
-      "previousTitle": "独立验收 / 对抗审计（承接原 C 角色的准备方案）",
-      "status": "HANDOFF_TRANSFERRED_TO_NEW_C",
-      "reason": "用户先将原 C 角色与交接单给 D，随后启动新 C 端并要求恢复 A/B/C 三方协作；D 的衔接包与规则整体转交新 C，未产生 D 署名提交"
+    "C-NEW": {
+      "previousTitle": "用户于 21:37 提到的「新 C 端」",
+      "status": "ALIAS_RESOLVED_AS_D",
+      "reason": "用户于 21:47 确认该新增端实际已按 D 端身份与交接单协作，故不另设 C 角色；C-衔接包.md 保留为等价入口，所有署名与缺陷 reporter 统一写 D"
     }
   },
   "issueStatus": [
@@ -131,5 +131,5 @@
     "NO_ROOT_FILE_TOUCH",
     "NO_SELF_CERTIFIED_THIRD_PARTY_AUDIT"
   ],
-  "rolesDigest": "10191f8d5ad84d01cfc210869324f2d46c941faa34e552ba19cb7b54d2e25cc8"
+  "rolesDigest": "81a2a8f113600f61e0be0cfadd3bbd6f30cd48c07b385a8e274bacd71ebe0de5"
 }
