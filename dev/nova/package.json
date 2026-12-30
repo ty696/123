@@ -1,9 +1,9 @@
 {
   "name": "nova-persona-kernel",
-  "version": "0.8.0-m7",
+  "version": "0.9.0-m8",
   "private": true,
   "type": "module",
-  "description": "NOVA 星澜 · 可审计人格与记忆内核 + 五智能体受控叙事 + 连续性评测套件 + 动漫表现与资产互通 + 隐私分级与灰度维护（内部验证，不对外发布） + M5 长期维护增量（内部验证） + M7 跨版本迁移与评测适用性审计（内部验证）",
+  "description": "NOVA 星澜 · 可审计人格与记忆内核 + 五智能体受控叙事 + 连续性评测套件 + 动漫表现与资产互通 + 隐私分级与灰度维护（内部验证，不对外发布） + M5 长期维护增量（内部验证） + M7 跨版本迁移与评测适用性审计（内部验证） + M8 分层标注抽样与覆盖审计（内部验证）",
   "scripts": {
     "test:m0": "node test/m0.js",
     "test:m1": "node test/m1.js",
@@ -12,9 +12,10 @@
     "test:m4": "node test/m4.js",
     "test:api": "node test/api.js",
     "serve": "node server/index.js",
-    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js && node test/api.js && node test/m5.js && node test/m6.js && node test/m7.js",
+    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js && node test/api.js && node test/m5.js && node test/m6.js && node test/m7.js && node test/m8.js",
     "test:m5": "node test/m5.js",
     "test:m6": "node test/m6.js",
-    "test:m7": "node test/m7.js"
+    "test:m7": "node test/m7.js",
+    "test:m8": "node test/m8.js"
   }
 }
