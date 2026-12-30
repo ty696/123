@@ -1,6 +1,6 @@
 {
   "name": "loom0-kernel",
-  "version": "0.6.0-m5",
+  "version": "0.7.0-m6",
   "private": true,
   "type": "module",
   "description": "LOOM-0 量子织机 · M0 稳定子内核 + M1 下界与关卡生成 + M2 Pareto/时间轴/分享码 + M3 教学/平衡/可视化/移动布局 + M4 每日挑战/服务端排行榜/社区关卡/灰度边界（内部验证） + M5 长期维护增量（内部验证）",
@@ -13,9 +13,10 @@
     "test:m3": "node test/m3.js",
     "test:m4": "node test/m4.js",
     "test:api": "node test/api.js",
-    "test": "npm run test:archscan && npm run test:crosscheck && npm run test:determinism && npm run test:m1 && npm run test:m2 && npm run test:m3 && npm run test:m4 && npm run test:api && node test/m5.js",
+    "test": "npm run test:archscan && npm run test:crosscheck && npm run test:determinism && npm run test:m1 && npm run test:m2 && npm run test:m3 && npm run test:m4 && npm run test:api && node test/m5.js && node test/m6.js",
     "serve": "node server/index.js",
     "bench": "node bench/perf.js",
-    "test:m5": "node test/m5.js"
+    "test:m5": "node test/m5.js",
+    "test:m6": "node test/m6.js"
   }
 }
