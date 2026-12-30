@@ -13,6 +13,7 @@ import { COMMUNITY_VERSION } from '../src/community.js';
 import { LAB_VERSION, LAB_ENTRY, PROTECTED_ROOT, checkBoundary, rolloutManifest,
   monthlyRegressionChecklist } from '../src/lab.js';
 import { canonicalBoardPayload } from './store.js';
+import { createSnapshot, importSnapshot } from './snapshot.js';
 
 export const API_VERSION = '1.0.0-m4';
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -150,7 +151,8 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
       '/api/health': 'GET', '/api/daily': 'GET', '/api/levels': 'GET',
       '/api/board/top': 'GET', '/api/board/verify': 'GET', '/api/board/submit': 'POST',
       '/api/community': 'GET', '/api/community/verify': 'GET', '/api/community/publish': 'POST',
-      '/api/lab/info': 'GET', '/api/lab/check-boundary': 'POST'
+      '/api/lab/info': 'GET', '/api/lab/check-boundary': 'POST',
+      '/api/ops/export': 'GET', '/api/ops/import': 'POST'
     };
     let allowed = ROUTES[p] || null;
     if (!allowed && (/^\/api\/levels\/\d+$/.test(p) || /^\/api\/board\/record\/\d+$/.test(p) ||
@@ -233,6 +235,9 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
         if (!r) return send(res, 404, { ok: false, code: 'NOT_FOUND' }, extra);
         return send(res, 200, { ok: true, record: r }, extra);
       }
+      if (p === '/api/ops/export') {
+        return send(res, 200, { ok: true, snapshot: createSnapshot(store) }, extra);
+      }
       if (p === '/api/lab/info') {
         return send(res, 200, {
           ok: true,
@@ -261,6 +266,10 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
           code: body.code, author: body.author, title: body.title, tags: body.tags
         });
         return send(res, r.ok ? 201 : (REASON_STATUS[r.reason] || 400), r, extra);
+      }
+      if (p === '/api/ops/import') {
+        const r = await importSnapshot(store, body.snapshot || body);
+        return send(res, r.ok ? 200 : 400, { ok: r.ok, ...r }, extra);
       }
       if (p === '/api/lab/check-boundary') {
         const boundary = checkBoundary(body.files);

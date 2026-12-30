@@ -206,6 +206,40 @@ try {
     assert.equal((await req(base, '/api/community/verify')).data.ok, true);
   });
 
+  await check('跨账号数据快照：导出/导入、去重与篡改拦截', async () => {
+    const exp = await req(base, '/api/ops/export');
+    assert.equal(exp.status, 200);
+    assert.equal(exp.data.snapshot.boardRows.length, 7);
+    assert.equal(exp.data.snapshot.communityRecords.length, 1);
+    const snap = exp.data.snapshot;
+
+    const freshDir = fs.mkdtempSync(path.join(os.tmpdir(), 'loom0-m4-snap-'));
+    let fresh = await startServer({ host: '127.0.0.1', port: 0, dataDir: freshDir, quiet: true });
+    const fb = 'http://127.0.0.1:' + fresh.port;
+    try {
+      const bad = await req(fb, '/api/ops/import', { method: 'POST',
+        body: JSON.stringify({ snapshot: { ...snap, checksum: '0'.repeat(32) } }) });
+      assert.equal(bad.status, 400);
+      assert.equal(bad.data.reason, 'FAIL_CHECKSUM');
+      assert.equal((await req(fb, '/api/health')).data.store.board.rows, 0);
+
+      const ok = await req(fb, '/api/ops/import', { method: 'POST', body: JSON.stringify({ snapshot: snap }) });
+      assert.equal(ok.status, 200);
+      assert.equal(ok.data.importedBoard, 7);
+      assert.equal(ok.data.importedCommunity, 1);
+      assert.equal((await req(fb, '/api/board/verify')).data.ok, true);
+      assert.equal((await req(fb, '/api/community/verify')).data.ok, true);
+
+      const again = await req(fb, '/api/ops/import', { method: 'POST', body: JSON.stringify({ snapshot: snap }) });
+      assert.equal(again.data.importedBoard, 0);
+      assert.equal(again.data.skippedBoard, 7);
+      assert.equal(again.data.boardRows, 7);
+    } finally {
+      await stop(fresh);
+      fs.rmSync(freshDir, { recursive: true, force: true });
+    }
+  });
+
   await check('落盘篡改在重启时被全量重放复核检出并隔离', async () => {
     const file = path.join(dataDir, 'board.json');
     const state = JSON.parse(fs.readFileSync(file, 'utf8'));

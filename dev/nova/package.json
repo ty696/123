@@ -1,14 +1,15 @@
 {
   "name": "nova-persona-kernel",
-  "version": "0.4.0-m3",
+  "version": "0.5.0-m4",
   "private": true,
   "type": "module",
-  "description": "NOVA 星澜 · 可审计人格与记忆内核 + 五智能体受控叙事 + 连续性评测套件 + 动漫表现与资产互通（内部验证，不对外发布）",
+  "description": "NOVA 星澜 · 可审计人格与记忆内核 + 五智能体受控叙事 + 连续性评测套件 + 动漫表现与资产互通 + 隐私分级与灰度维护（内部验证，不对外发布）",
   "scripts": {
     "test:m0": "node test/m0.js",
     "test:m1": "node test/m1.js",
     "test:m2": "node test/m2.js",
     "test:m3": "node test/m3.js",
-    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js"
+    "test:m4": "node test/m4.js",
+    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js"
   }
 }
