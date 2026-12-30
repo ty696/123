@@ -1,9 +1,9 @@
 {
   "name": "loom0-kernel",
-  "version": "0.12.0-m11",
+  "version": "0.13.0-m12",
   "private": true,
   "type": "module",
-  "description": "LOOM-0 量子织机 · M0 稳定子内核 + M1 下界与关卡生成 + M2 Pareto/时间轴/分享码 + M3 教学/平衡/可视化/移动布局 + M4 每日挑战/服务端排行榜/社区关卡/灰度边界（内部验证） + M5 长期维护增量（内部验证） + M7 双端产物清单对账与协作发布闸门（内部验证） + M8 双端 HTTP 契约一致性审计（内部验证） + M9 双端协作任务单与回执协议（内部验证） + M10 双端协作发布就绪综合闸门（内部验证） + M11 双端并发变更归属仲裁与契约同步义务（内部验证）",
+  "description": "LOOM-0 量子织机 · M0 稳定子内核 + M1 下界与关卡生成 + M2 Pareto/时间轴/分享码 + M3 教学/平衡/可视化/移动布局 + M4 每日挑战/服务端排行榜/社区关卡/灰度边界（内部验证） + M5 长期维护增量（内部验证） + M7 双端产物清单对账与协作发布闸门（内部验证） + M8 双端 HTTP 契约一致性审计（内部验证） + M9 双端协作任务单与回执协议（内部验证） + M10 双端协作发布就绪综合闸门（内部验证） + M11 双端并发变更归属仲裁与契约同步义务（内部验证） + M12 双端发布证据封存与离线复验链（内部验证）",
   "scripts": {
     "test:crosscheck": "node test/crosscheck.js",
     "test:determinism": "node test/determinism.js",
@@ -13,7 +13,7 @@
     "test:m3": "node test/m3.js",
     "test:m4": "node test/m4.js",
     "test:api": "node test/api.js",
-    "test": "npm run test:archscan && npm run test:crosscheck && npm run test:determinism && npm run test:m1 && npm run test:m2 && npm run test:m3 && npm run test:m4 && npm run test:api && node test/m5.js && node test/m6.js && node test/m7.js && node test/m8.js && node test/m9.js && node test/m10.js && node test/m11.js",
+    "test": "npm run test:archscan && npm run test:crosscheck && npm run test:determinism && npm run test:m1 && npm run test:m2 && npm run test:m3 && npm run test:m4 && npm run test:api && node test/m5.js && node test/m6.js && node test/m7.js && node test/m8.js && node test/m9.js && node test/m10.js && node test/m11.js && node test/m12.js",
     "serve": "node server/index.js",
     "bench": "node bench/perf.js",
     "test:m5": "node test/m5.js",
@@ -22,6 +22,7 @@
     "test:m8": "node test/m8.js",
     "test:m9": "node test/m9.js",
     "test:m10": "node test/m10.js",
-    "test:m11": "node test/m11.js"
+    "test:m11": "node test/m11.js",
+    "test:m12": "node test/m12.js"
   }
 }

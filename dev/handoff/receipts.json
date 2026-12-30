@@ -128,5 +128,47 @@
       "LOOM-0 与 NOVA 全量 npm test (M0-M10 + API) 双绿；未触碰 myjzl.com 根文件与 dev/handoff 之外的 A 端资产"
     ],
     "hash": "bde6faf51200da21492aba85469fed8c"
+  },
+  {
+    "seq": 11,
+    "prev": "bde6faf51200da21492aba85469fed8c",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-LIVE-VERIFY",
+    "actor": "A",
+    "action": "ACCEPT",
+    "note": "账号 A 复核通过：线上 health 1.1.0-m7/200，M8 契约审计 PASS（15 路由），线上只读实测证据齐全",
+    "evidence": [
+      "本地复算 auditContract(observeContract(真实 server 源码)) PASS 15/15 路由",
+      "线上 /api/health?sharecode=RKTNIURQ7G 200 且 apiVersion=1.1.0-m7、store.ok=true"
+    ],
+    "hash": "e90f3942a022db4de27d3fa0872cf800"
+  },
+  {
+    "seq": 12,
+    "prev": "e90f3942a022db4de27d3fa0872cf800",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-SNAPSHOT-INTEROP",
+    "actor": "A",
+    "action": "ACCEPT",
+    "note": "账号 A 复核通过：M6 快照协议校验与双向互通、seq 续号与 BOTH_KEPT 冲突审计一致，无静默覆盖",
+    "evidence": [
+      "本地 verifyProtocolSnapshot(createProtocolSnapshot(...)) ok",
+      "回执 seq=8 证据与 M6 mergeProtocolSnapshots / verifyProtocolSnapshot 规则一致"
+    ],
+    "hash": "68894c5f6801ab001e41ef3615d7c6f4"
+  },
+  {
+    "seq": 13,
+    "prev": "68894c5f6801ab001e41ef3615d7c6f4",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-WINDOWS-COMPAT",
+    "actor": "A",
+    "action": "ACCEPT",
+    "note": "账号 A 复核通过：Windows 路径归一与原子写隔离实测、重启复核通过，全量门禁双绿",
+    "evidence": [
+      "回执 seq=10 证据与 M5 边界/持久化要求一致",
+      "合并后 LOOM-0 M0–M12 + NOVA M0–M12 全量 npm test 双绿"
+    ],
+    "hash": "f2c5d0091b03f8d79e27f0c24498b327"
   }
 ]
