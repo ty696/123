@@ -1,0 +1,10 @@
+{
+  "name": "nova-persona-kernel",
+  "version": "0.1.0-m0",
+  "private": true,
+  "type": "module",
+  "description": "NOVA 星澜 · 可审计人格与记忆内核（M0 内部验证，不对外发布）",
+  "scripts": {
+    "test": "node test/m0.js"
+  }
+}
