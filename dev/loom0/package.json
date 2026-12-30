@@ -1,0 +1,15 @@
+{
+  "name": "loom0-kernel",
+  "version": "0.2.0-m1",
+  "private": true,
+  "type": "module",
+  "description": "LOOM-0 量子织机 · M0 稳定子内核 + M1 可证明下界与约束关卡生成（内部验证，不对外发布）",
+  "scripts": {
+    "test:crosscheck": "node test/crosscheck.js",
+    "test:determinism": "node test/determinism.js",
+    "test:archscan": "node test/archscan.js",
+    "test:m1": "node test/m1.js",
+    "test": "npm run test:archscan && npm run test:crosscheck && npm run test:determinism && npm run test:m1",
+    "bench": "node bench/perf.js"
+  }
+}
