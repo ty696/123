@@ -1,5 +1,5 @@
 {
-  "version": "loom0-roles-5.0.0",
+  "version": "loom0-roles-6.0.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
   "activeActors": [
@@ -131,5 +131,24 @@
     "NO_ROOT_FILE_TOUCH",
     "NO_SELF_CERTIFIED_THIRD_PARTY_AUDIT"
   ],
-  "rolesDigest": "81a2a8f113600f61e0be0cfadd3bbd6f30cd48c07b385a8e274bacd71ebe0de5"
+  "liveness": {
+    "policy": "ONLINE_CONTINUE_OFFLINE_CATCHUP",
+    "effectiveAt": "2026-12-31 06:29",
+    "authority": "用户授权：三人中任一端掉线，在线端按各自 writable 边界继续开发，不必等待指令；离线端上线后按补同步流程对齐再继续协作",
+    "noWaitForOffline": true,
+    "noProxySignature": true,
+    "noAuthorityExpansion": true,
+    "noGateRelaxation": true,
+    "remoteAheadProtection": "FAIL_REMOTE_AHEAD 保留：发现远端领先时先拉取合并再推送，禁止强推覆盖任何端成果",
+    "catchupCommand": "bash dev/handoff/catchup.sh --root <dev目录>",
+    "catchupRecord": "dev/handoff/上线补同步清单.md",
+    "catchupSteps": [
+      "拉取 ty696/123:main 的 dev/ 并记录离线区间远端 HEAD 变化",
+      "复跑双端 npm test、node --test server/llmProvider.test.js 与 node audit/independent-recompute.js --root . --live",
+      "核对 M9 回执链、roles.json、issues.json 与 D 署名审计文件未被覆盖",
+      "按本角色 writable 边界补做离线期间待办，署名追加到上线补同步清单.md，不改写历史记录",
+      "再进入正常三方协作"
+    ]
+  },
+  "rolesDigest": "e9fc338adda1c1fcecf4ec3482fbec952b1813e7f57c35b706e7e95c309af287"
 }
