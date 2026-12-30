@@ -11,6 +11,7 @@ SRC="/workspace/loom0"
 NOVA_SRC="/workspace/nova"
 TOKEN_FILE="/root/.codebuddy/loom0-github.env"
 STATE_FILE="/root/.codebuddy/loom0-last-sync.sha"
+REMOTE_STATE_FILE="/root/.codebuddy/loom0-last-remote.sha"
 LOG_FILE="/workspace/sync-loom0.log"
 RESULT_FILE="/workspace/sync-loom0-result.txt"
 LOCK_FILE="/tmp/sync-loom0.lock"
@@ -18,6 +19,7 @@ TMP="$(mktemp -d)"
 SELF="$(realpath "${BASH_SOURCE[0]}")"
 HANDOFF_DOC="/workspace/交接说明.md"
 HANDOFF_BOOTSTRAP="/workspace/handoff/bootstrap.sh"
+HANDOFF_COOP="/workspace/handoff/协作纪要.md"
 
 SKIP_TEST=0
 DRY_RUN=0
@@ -84,7 +86,7 @@ FINGERPRINT=$(
       [ -f "$f" ] || continue
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
-    for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP"; do
+    for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP"; do
       [ -f "$f" ] || continue
       printf 'handoff/%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
@@ -126,6 +128,13 @@ if ! timeout 60 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 clone -q 
   exit 1
 fi
 cd "$TMP/repo"
+REMOTE_HEAD="$(git rev-parse HEAD)"
+LAST_REMOTE="$(cat "$REMOTE_STATE_FILE" 2>/dev/null || true)"
+# 协作保护：双账号并行时，若远端出现非本脚本的上次推送之后的提交，立即中止，绝不覆盖对方成果
+if [ -n "$LAST_REMOTE" ] && [ "$REMOTE_HEAD" != "$LAST_REMOTE" ]; then
+  summary "FAIL_REMOTE_AHEAD" "远端已有新提交 ${REMOTE_HEAD:0:7}（本端上次同步 ${LAST_REMOTE:0:7}），疑似另一端已更新；请先拉取远端 dev/ 合并后再同步，已中止推送以防覆盖"
+  exit 1
+fi
 
 log "→ 同步 dev/loom0 与 dev/nova ..."
 mkdir -p dev/loom0 dev/nova
@@ -144,12 +153,14 @@ mkdir -p dev/handoff
 cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_DOC" ] && cp "$HANDOFF_DOC" dev/handoff/交接说明.md
 [ -f "$HANDOFF_BOOTSTRAP" ] && cp "$HANDOFF_BOOTSTRAP" dev/handoff/bootstrap.sh
+[ -f "$HANDOFF_COOP" ] && cp "$HANDOFF_COOP" dev/handoff/协作纪要.md
 
 log "→ 校验 JS 语法 ..."
 for f in $(find dev/loom0 dev/nova -name '*.js'); do node --check "$f"; done
 
 if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
   printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
+  printf '%s\n' "$REMOTE_HEAD" > "$REMOTE_STATE_FILE"
   summary "OK_UPTODATE" "远端 dev/ 已一致，无需提交（指纹 ${FINGERPRINT:0:12}）"
   exit 0
 fi
@@ -169,7 +180,8 @@ if ! timeout 60 git push -q "$AUTH/$REPO.git" "$BRANCH"; then
   summary "FAIL_GIT" "git push 超时或失败（60s 上限），本地提交已保留未上远端"
   exit 1
 fi
-printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
 REMOTE_SHA=$(git rev-parse --short HEAD)
+printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
+printf '%s\n' "$REMOTE_SHA" > "$REMOTE_STATE_FILE"
 FILE_COUNT=$(git show --pretty="" --name-only HEAD | wc -l)
 summary "OK_PUSHED" "已推送 $REPO:$BRANCH dev/ | 远端提交 $REMOTE_SHA | 变更 $FILE_COUNT 文件 | 两套验收全绿 | 线上站点根文件未动"
