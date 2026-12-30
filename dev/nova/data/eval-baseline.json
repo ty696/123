@@ -1,0 +1,26 @@
+{
+  "judgeMode": "offline-proxy-v1",
+  "caseSetVersion": "v1.0.0",
+  "IC": 0.9975,
+  "EC_lore": 0.9975,
+  "RC": 1,
+  "recall": 1,
+  "ooc": 1,
+  "charactereval": {
+    "KE": 0.9971,
+    "KA": 1,
+    "PB": 0.5358,
+    "CS": 1,
+    "ED": 0.9955,
+    "HL": 0.7185,
+    "styleAnchor": 1
+  },
+  "styleDriftAvg": 0.5802,
+  "selfBleu": 0.1314,
+  "decayByTurnBucket": {
+    "1-5": 0.8642,
+    "6-10": 0.86,
+    "11-20": 0.8572,
+    "20+": 0.8595
+  }
+}

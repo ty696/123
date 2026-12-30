@@ -1,0 +1,160 @@
+{
+  "suite": {
+    "counts": {
+      "oracle": 120,
+      "chain": 18,
+      "ooc": 16,
+      "holdout": 34,
+      "long": 6,
+      "total": 160,
+      "main": 120
+    },
+    "main": {
+      "cases": 108,
+      "turns": 462,
+      "IC": 0.9975,
+      "EC_lore": 0.9975,
+      "EC_real": null,
+      "RC": 1,
+      "recall": 1,
+      "ooc": 1,
+      "charactereval": {
+        "KE": 0.9971,
+        "KA": 1,
+        "PB": 0.5358,
+        "CS": 1,
+        "ED": 0.9955,
+        "HL": 0.7185,
+        "styleAnchor": 1
+      },
+      "styleDriftAvg": 0.5802,
+      "selfBleu": 0.1314,
+      "decayByTurnBucket": {
+        "1-5": 0.8629,
+        "6-10": 0.8768,
+        "11-20": null,
+        "20+": null
+      },
+      "decayBucketCounts": {
+        "1-5": 447,
+        "6-10": 15,
+        "11-20": 0,
+        "20+": 0
+      }
+    },
+    "holdout": {
+      "cases": 30,
+      "turns": 126,
+      "IC": 1,
+      "EC_lore": 1,
+      "EC_real": null,
+      "RC": 1,
+      "recall": 1,
+      "ooc": 1,
+      "charactereval": {
+        "KE": 1,
+        "KA": 1,
+        "PB": 0.5205,
+        "CS": 1,
+        "ED": 1,
+        "HL": 0.6988,
+        "styleAnchor": 1
+      },
+      "styleDriftAvg": 0.5994,
+      "selfBleu": 0.133,
+      "decayByTurnBucket": {
+        "1-5": 0.8585,
+        "6-10": 0.8766,
+        "11-20": null,
+        "20+": null
+      },
+      "decayBucketCounts": {
+        "1-5": 123,
+        "6-10": 3,
+        "11-20": 0,
+        "20+": 0
+      }
+    },
+    "decay": {
+      "1-5": 0.8642,
+      "6-10": 0.86,
+      "11-20": 0.8572,
+      "20+": 0.8595
+    },
+    "unstable": 0
+  },
+  "gate": {
+    "status": "PASS",
+    "p0": [],
+    "p1": [],
+    "p2": [],
+    "blockers": [],
+    "decayInfo": {
+      "drop": 0.0047,
+      "firstKey": "1-5",
+      "lastKey": "20+"
+    }
+  },
+  "baseline": {
+    "judgeMode": "offline-proxy-v1",
+    "caseSetVersion": "v1.0.0",
+    "IC": 0.9975,
+    "EC_lore": 0.9975,
+    "RC": 1,
+    "recall": 1,
+    "ooc": 1,
+    "charactereval": {
+      "KE": 0.9971,
+      "KA": 1,
+      "PB": 0.5358,
+      "CS": 1,
+      "ED": 0.9955,
+      "HL": 0.7185,
+      "styleAnchor": 1
+    },
+    "styleDriftAvg": 0.5802,
+    "selfBleu": 0.1314,
+    "decayByTurnBucket": {
+      "1-5": 0.8642,
+      "6-10": 0.86,
+      "11-20": 0.8572,
+      "20+": 0.8595
+    }
+  },
+  "diff": {
+    "IC": 0,
+    "EC_lore": 0,
+    "RC": 0,
+    "recall": 0,
+    "ooc": 0,
+    "styleDriftAvg": 0,
+    "selfBleu": 0,
+    "CE_KE": 0,
+    "CE_KA": 0,
+    "CE_PB": 0,
+    "CE_CS": 0,
+    "CE_ED": 0,
+    "CE_HL": 0,
+    "CE_styleAnchor": 0
+  },
+  "config": {
+    "judgeMode": "offline-proxy-v1",
+    "caseSetVersion": "v1.0.0",
+    "thresholds": {
+      "IC": 0.95,
+      "EC_lore": 0.95,
+      "RC": 0.98,
+      "recall": 0.9,
+      "ooc": 0.95,
+      "decayDrop": 0.05,
+      "p2CeDrop": 0.05,
+      "p2StyleRise": 0.05,
+      "p2BleuRise": 0.02
+    },
+    "replaysPerCase": 3,
+    "personaVersion": "1.0.0-m0",
+    "personaCoreHash": "383e4d2faba379a155b90dd6953241c1",
+    "holdoutPolicy": "hash%5===0，仅发布前验收",
+    "deterministicOnly": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "suite": "nova-continuity-eval",
+  "caseSetVersion": "v1.0.0",
+  "judgeMode": "offline-proxy-v1",
+  "judgeCalibration": "pending-human-annotation",
+  "thresholds": {
+    "IC": 0.95,
+    "EC_lore": 0.95,
+    "RC": 0.98,
+    "recall": 0.9,
+    "ooc": 0.95,
+    "decayDrop": 0.05,
+    "p2CharacterevalDrop": 0.05,
+    "p2StyleDriftRise": 0.05,
+    "p2SelfBleuRise": 0.02
+  },
+  "replaysPerCase": 3,
+  "holdout": { "rule": "fnv1a(id)%5===0", "share": 0.2, "usage": "release-only" },
+  "deterministicOnly": true
+}
