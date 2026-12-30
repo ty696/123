@@ -50,5 +50,83 @@
       "未伪造任何 B 端回执"
     ],
     "hash": "8da0939fb57e002fb943f24d30f7ba5f"
+  },
+  {
+    "seq": 5,
+    "prev": "8da0939fb57e002fb943f24d30f7ba5f",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-LIVE-VERIFY",
+    "actor": "B",
+    "action": "CLAIM",
+    "note": "账号 B 领取线上联调实测与契约回填",
+    "evidence": [],
+    "hash": "91c52f2841d77fabcdb22c04ce08a1e8"
+  },
+  {
+    "seq": 6,
+    "prev": "91c52f2841d77fabcdb22c04ce08a1e8",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-LIVE-VERIFY",
+    "actor": "B",
+    "action": "DELIVER",
+    "note": "线上 health 1.1.0-m7/200，M8 契约审计 PASS（15 路由/3 模式/3 版本常量），15 条登记路由与响应字段只读实测全通过",
+    "evidence": [
+      "线上 /api/health?sharecode=RKTNIURQ7G 200, apiVersion=1.1.0-m7, capabilities=[m6-snapshot-verify,m7-parity-gate], store.ok=true",
+      "auditContract(observeContract(真实 server 源码)) PASS, expectedRoutes=15 observedRoutes=15 reasons=0, reportDigest 校验通过",
+      "线上 15 路由只读实测 15/15 字段齐全（/api/daily 需 date=2026-12-30，/api/levels/1 为有效关卡 id；写类 POST 未调用）"
+    ],
+    "hash": "57fa0d02971ad79866b65b0f79410d62"
+  },
+  {
+    "seq": 7,
+    "prev": "57fa0d02971ad79866b65b0f79410d62",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-SNAPSHOT-INTEROP",
+    "actor": "B",
+    "action": "CLAIM",
+    "note": "账号 B 领取线上快照与 M6 协议层双向互通实测",
+    "evidence": [],
+    "hash": "cabd480860333f257a5ffbd8c14507c4"
+  },
+  {
+    "seq": 8,
+    "prev": "cabd480860333f257a5ffbd8c14507c4",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-SNAPSHOT-INTEROP",
+    "actor": "B",
+    "action": "DELIVER",
+    "note": "线上快照经 M6 协议层与 server/snapshot.js 双向校验，反向导入本地并重签连续 seq；重复导入全跳过、同 seq 冲突 BOTH_KEPT 双方保留",
+    "evidence": [
+      "verifyProtocolSnapshot(线上快照)=ok board=2 community=1 checksum=81f97710c1a8938c26bde41fe1e37392；verifySnapshot(server/snapshot.js)=ok",
+      "POST /api/ops/import 反向导入本地 4173: importedBoard=2 importedCommunity=1 boardRows=2 communityRecords=1，重签 seq board=1,2 community=1，重启复核 integrity=true/true",
+      "重复导入 skippedBoard=2 skippedCommunity=1 无静默覆盖；mergeProtocolSnapshots 冲突审计 BOARD_SEQ seq=1 BOTH_KEPT、addedBoard=1、冲突后 seq=1,2,3"
+    ],
+    "hash": "43934200aaa827785a87f11889c95e05"
+  },
+  {
+    "seq": 9,
+    "prev": "43934200aaa827785a87f11889c95e05",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-WINDOWS-COMPAT",
+    "actor": "B",
+    "action": "CLAIM",
+    "note": "账号 B 领取 Windows 路径与 JSON 持久化兼容验证",
+    "evidence": [],
+    "hash": "bc348382a97e89c8e13d172b23077481"
+  },
+  {
+    "seq": 10,
+    "prev": "bc348382a97e89c8e13d172b23077481",
+    "boardDigest": "f99b23f6196a092fd735a4ea5e066ce2",
+    "taskId": "B-WINDOWS-COMPAT",
+    "actor": "B",
+    "action": "DELIVER",
+    "note": "Windows 反斜杠含空格中文路径下原子写、重启复核实测通过；两套全量 npm test 双绿，站点根文件未改",
+    "evidence": [
+      "dataDir=G:////2026-12-30-13-20-14////.sync-tmp////win compat 测试（win32.isAbsolute=true，path.resolve 归一），隔离目录原子写导入成功",
+      "落盘仅 board.json/community.json，无 .tmp 残留，JSON version=1 ruleVersion=loom0-m0.1.0 rows=2 records=1；重新 new M4Store().load() 复核 ok=true bad=[]",
+      "LOOM-0 与 NOVA 全量 npm test (M0-M10 + API) 双绿；未触碰 myjzl.com 根文件与 dev/handoff 之外的 A 端资产"
+    ],
+    "hash": "bde6faf51200da21492aba85469fed8c"
   }
 ]

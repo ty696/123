@@ -160,11 +160,16 @@ check('9. 真实 handoff 任务单与回执链（不伪造对端回执）', () =
   const realReceipts = JSON.parse(fs.readFileSync(path.resolve('../handoff/receipts.json'), 'utf8'));
   assert.equal(verifyTaskBoard(realBoard).ok, true);
   assert.equal(verifyReceiptChain(realReceipts, realBoard.boardDigest).ok, true);
-  assert.ok(realReceipts.every(r => r.actor === 'A'), '本端不得伪造账号 B 回执');
+  // B 端按协作纪要 §13 追加回执后，仍禁止 A 代签 B 端任务回执（不伪造对端回执的原意）
+  assert.ok(realReceipts.every(r => (r.actor === 'A' || r.actor === 'B') &&
+    !(r.actor === 'A' && realBoard.tasks.find(t => t.id === r.taskId)?.owner === 'B')),
+    '本端不得代签账号 B 回执');
   const r = auditCollaboration({ board: realBoard, receipts: realReceipts });
   assert.equal(r.status, 'PENDING', JSON.stringify(r.reasons));
-  assert.equal(r.byStatus.DELIVERED, 2);
-  assert.equal(r.byStatus.OPEN, 3);
+  const bStates = r.tasks.filter(t => t.owner === 'B').map(t => t.state);
+  assert.ok(bStates.every(s => ['OPEN', 'CLAIMED', 'DELIVERED'].includes(s)), 'B 端状态须由真实回执推导');
+  assert.equal(r.byStatus.DELIVERED, 2 + bStates.filter(s => s === 'DELIVERED').length);
+  assert.equal(r.byStatus.OPEN, 3 - bStates.filter(s => s !== 'OPEN').length);
   assert.equal(r.tasks.filter(t => t.owner === 'B').length, 3);
   assert.ok(r.warnings.includes('PENDING_RECEIPTS'));
   assert.equal(verifyAuditReport(r).ok, true);
