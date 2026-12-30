@@ -19,11 +19,13 @@ import { JUDGE_DISCLOSURE, JUDGE_MODES, JUDGE_VERSION } from '../src/judge.js';
 import { LAB_ENTRY, RELEASE_VERSION, rolloutManifest, monthlyRegressionChecklist,
   publicContinuityReport } from '../src/release.js';
 import { hash128 } from '../src/hash.js';
+import { evalApplicability, versionFingerprint, verifyUpgradeAudit } from '../src/migration.js';
+import { evaluateTrendGate } from '../eval/calibrationGate.js';
 
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const STATIC_DIR = path.join(SERVER_DIR, 'static');
 const MAX_BODY_BYTES = 65536;
-export const API_VERSION = '1.0.0-m4';
+export const API_VERSION = '1.1.0-m7';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };
@@ -162,7 +164,8 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
       '/api/sessions': 'GET|POST', '/api/sessions/:id/turn': 'POST', '/api/sessions/:id/rollback': 'POST',
       '/api/cards/import': 'POST', '/api/privacy/redact': 'POST',
       '/api/privacy/export': 'POST', '/api/privacy/delete': 'POST',
-      '/api/lab/check-boundary': 'POST', '/api/ops/import': 'POST'
+      '/api/lab/check-boundary': 'POST', '/api/ops/import': 'POST',
+      '/api/ops/migration/check': 'POST', '/api/ops/calibration/gate': 'POST'
     };
     const allowed = ROUTES[p];
     if (!allowed) return send(res, 404, { ok: false, code: 'NOT_FOUND' }, h, head);
@@ -199,6 +202,7 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
         return send(res, 200, { ok: true, service: 'nova-m4-api', apiVersion: API_VERSION,
           ruleVersion: NOVA_RULE_VERSION, releaseVersion: RELEASE_VERSION,
           judgeMode: JUDGE_MODES.PROXY, judgeVersion: JUDGE_VERSION,
+          capabilities: ['m7-migration-check', 'm6-calibration-gate'],
           store: integrity, lab: LAB_ENTRY }, h);
       }
       if (p === '/api/policy') {
@@ -340,6 +344,32 @@ export function createApiServer({ store, corsOrigin = '', writeLimit = 120, root
           checksums: body.checksums || {}
         });
         return send(res, 200, { ok: true, manifest, pushed: false }, h);
+      }
+      /* M7 协议层：只读判定升级后既有评测基线/人工标注校准是否仍适用 */
+      if (p === '/api/ops/migration/check') {
+        try {
+          const a = evalApplicability({
+            baselineMeta: body.baselineMeta, currentMeta: body.currentMeta,
+            calibrationStatus: body.calibrationStatus || 'UNCALIBRATED',
+            annotationVersion: body.annotationVersion || null,
+            AnnotationCaseSetVersion: body.AnnotationCaseSetVersion || null
+          });
+          return send(res, 200, { ok: true, ...a,
+            baselineFingerprint: versionFingerprint(body.baselineMeta),
+            currentFingerprint: versionFingerprint(body.currentMeta),
+            ...(body.auditReport ? { auditVerified: verifyUpgradeAudit(body.auditReport).ok } : {}) }, h);
+        } catch (e) {
+          return send(res, 400, { ok: false, code: 'BAD_REQUEST', reason: String(e.message || e) }, h);
+        }
+      }
+      /* M6 评测层：只读校准门禁，未校准或偏差超限挂起 P2 趋势告警 */
+      if (p === '/api/ops/calibration/gate') {
+        try {
+          return send(res, 200, { ok: true,
+            gate: evaluateTrendGate(body.suite, body.calibration || null, body.baseline || null) }, h);
+        } catch (e) {
+          return send(res, 400, { ok: false, code: 'BAD_REQUEST', reason: String(e.message || e) }, h);
+        }
       }
       if (p === '/api/ops/import') {
         const r = await importSnapshot(store, body.snapshot || body);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import campaign from '../data/campaign.json' with { type: 'json' };
 import { dailyChallenge } from '../src/daily.js';
 import { scoreOf, verifyReplay } from '../src/leaderboard.js';
@@ -238,6 +239,45 @@ try {
       await stop(fresh);
       fs.rmSync(freshDir, { recursive: true, force: true });
     }
+  });
+
+  await check('M6 快照复核 / M7 双端对账：只读端点与三态闸门', async () => {
+    const exp = await req(base, '/api/ops/export');
+    const snap = exp.data.snapshot;
+    const v = await req(base, '/api/ops/verify-snapshot', { method: 'POST', body: JSON.stringify({ snapshot: snap }) });
+    assert.equal(v.status, 200);
+    assert.equal(v.data.ok, true);
+    assert.equal(v.data.boardRows, snap.boardRows.length);
+    assert.equal(v.data.communityRecords, snap.communityRecords.length);
+    assert.equal(v.data.checksum, snap.checksum);
+    const bad = await req(base, '/api/ops/verify-snapshot', { method: 'POST',
+      body: JSON.stringify({ snapshot: { ...snap, checksum: '0'.repeat(32) } }) });
+    assert.equal(bad.status, 400);
+    assert.equal(bad.data.reason, 'FAIL_CHECKSUM');
+    assert.equal((await req(base, '/api/health')).data.store.board.rows, 7); // 只读端点不得落盘
+
+    const sha = s => createHash('sha256').update(s).digest('hex');
+    const required = ['server/http.js', 'server/store.js', 'server/snapshot.js', 'data/campaign.json',
+      'src/tableau.js', 'src/vm.js', 'src/snapshot.js', 'src/maintenance.js',
+      'test/archscan.js', 'test/crosscheck.js', 'test/determinism.js', 'test/m6.js', 'test/api.js',
+      'M6-验收报告.md'];
+    const files = required.map(p => ({ path: p, sha256: sha(p) }));
+    const parity = (local, remote, more = {}) => req(base, '/api/ops/parity', { method: 'POST',
+      body: JSON.stringify({ local, remote, ...more }) });
+
+    const same = await parity(files, files);
+    assert.equal(same.status, 200);
+    assert.equal(same.data.report.status, 'PASS');
+    assert.equal(same.data.verify, true);
+    const drift = files.map(f => f.path === 'server/http.js' ? { ...f, sha256: sha('changed') } : f);
+    const blocked = await parity(drift, files);
+    assert.equal(blocked.data.report.status, 'BLOCK');
+    assert.ok(blocked.data.report.reasons.some(r => /DRIFT:server:server\/http\.js/.test(r)));
+    const gateFail = await parity(files, files, { gates: { 'npm-test': false } });
+    assert.equal(gateFail.data.report.status, 'BLOCK');
+    assert.ok(gateFail.data.report.reasons.includes('FAIL_GATE:npm-test'));
+    const badPath = await parity([{ path: '../outside', sha256: sha('x') }], files);
+    assert.equal(badPath.status, 400);
   });
 
   await check('落盘篡改在重启时被全量重放复核检出并隔离', async () => {

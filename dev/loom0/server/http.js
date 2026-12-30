@@ -14,8 +14,10 @@ import { LAB_VERSION, LAB_ENTRY, PROTECTED_ROOT, checkBoundary, rolloutManifest,
   monthlyRegressionChecklist } from '../src/lab.js';
 import { canonicalBoardPayload } from './store.js';
 import { createSnapshot, importSnapshot } from './snapshot.js';
+import { verifyProtocolSnapshot } from '../src/snapshot.js';
+import { collaborationGate, verifyParityReport } from '../src/parity.js';
 
-export const API_VERSION = '1.0.0-m4';
+export const API_VERSION = '1.1.0-m7';
 export const MAX_BODY_BYTES = 64 * 1024;
 const STATIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'static');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -152,7 +154,8 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
       '/api/board/top': 'GET', '/api/board/verify': 'GET', '/api/board/submit': 'POST',
       '/api/community': 'GET', '/api/community/verify': 'GET', '/api/community/publish': 'POST',
       '/api/lab/info': 'GET', '/api/lab/check-boundary': 'POST',
-      '/api/ops/export': 'GET', '/api/ops/import': 'POST'
+      '/api/ops/export': 'GET', '/api/ops/import': 'POST',
+      '/api/ops/verify-snapshot': 'POST', '/api/ops/parity': 'POST'
     };
     let allowed = ROUTES[p] || null;
     if (!allowed && (/^\/api\/levels\/\d+$/.test(p) || /^\/api\/board\/record\/\d+$/.test(p) ||
@@ -169,6 +172,7 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
           apiVersion: API_VERSION,
           ruleVersion: RULE_VERSION,
           versions: { board: BOARD_VERSION, community: COMMUNITY_VERSION, lab: LAB_VERSION },
+          capabilities: ['m6-snapshot-verify', 'm7-parity-gate'],
           campaign: { levels: campaign.levels.length, masterSeed: String(campaign.masterSeed || '') },
           lab: { host: LAB_ENTRY.host, basePath: LAB_ENTRY.basePath, allowedPrefix: LAB_ENTRY.allowedPrefix },
           store: store.status({ verify: q.get('verify') !== '0' })
@@ -270,6 +274,31 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
       if (p === '/api/ops/import') {
         const r = await importSnapshot(store, body.snapshot || body);
         return send(res, r.ok ? 200 : 400, { ok: r.ok, ...r }, extra);
+      }
+      /* M6 协议层：离线复核任一端导出的快照，纯计算、不写入本服务存储 */
+      if (p === '/api/ops/verify-snapshot') {
+        try {
+          const v = verifyProtocolSnapshot(body.snapshot || body, campaign, body.mode || 'campaign');
+          return send(res, v.ok ? 200 : 400, v.ok
+            ? { ok: true, boardRows: v.boardRows.length, communityRecords: v.communityRecords.length,
+                checksum: v.checksum }
+            : { ok: false, reason: v.reason, ...(v.bad ? { bad: v.bad } : {}) }, extra);
+        } catch (e) {
+          return send(res, 400, { ok: false, code: 'BAD_REQUEST', detail: String(e.message || e) }, extra);
+        }
+      }
+      /* M7 协议层：双端产物清单对账与协作发布闸门，不读本地文件、不改数据 */
+      if (p === '/api/ops/parity') {
+        try {
+          const report = collaborationGate({
+            local: body.local, remote: body.remote, gates: body.gates || {},
+            poolDiff: body.poolDiff || null,
+            archiveOk: body.archiveOk !== false, boundaryOk: body.boundaryOk !== false
+          });
+          return send(res, 200, { ok: true, report, verify: verifyParityReport(report).ok }, extra);
+        } catch (e) {
+          return send(res, 400, { ok: false, code: 'BAD_REQUEST', detail: String(e.message || e) }, extra);
+        }
       }
       if (p === '/api/lab/check-boundary') {
         const boundary = checkBoundary(body.files);

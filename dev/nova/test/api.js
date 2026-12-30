@@ -204,6 +204,47 @@ await check('落盘篡改在重启时被重演复核检出并隔离', async () =
   void hash128; void stableStringify;
 });
 
+await check('M7 升级适用性 / M6 校准门禁：只读端点与四态判定', async () => {
+  const before = (await req(base, '/api/health')).data.store.sessions;
+  const meta = { personaVersion: 'p1', chapterVersion: 'c1', caseSetVersion: 's1', logSchema: '1.1.0' };
+  const migrate = more => post(base, '/api/ops/migration/check', {
+    baselineMeta: meta, currentMeta: { ...meta, ...more.current },
+    calibrationStatus: 'TREND_ONLY', annotationVersion: 'ann-1', ...more
+  });
+
+  const valid = await migrate({});
+  assert.equal(valid.status, 200);
+  assert.equal(valid.data.decision, 'VALID');
+  assert.equal(valid.data.valid, true);
+  assert.equal(valid.data.baselineFingerprint, valid.data.currentFingerprint);
+
+  const rerun = await migrate({ current: { caseSetVersion: 's2' } });
+  assert.equal(rerun.data.decision, 'RERUN_REQUIRED');
+  const blocked = await migrate({ current: { ruleVersion: 'BREAK' } });
+  assert.equal(blocked.data.decision, 'BLOCKED');
+  const recal = await migrate({ calibrationStatus: 'UNCALIBRATED' });
+  assert.equal(recal.data.decision, 'RECALIBRATION_REQUIRED');
+  const audit = await migrate({ auditReport: { version: 'tampered' } });
+  assert.equal(audit.data.auditVerified, false);
+
+  const suite = { main: { IC: 1, EC_lore: 1, RC: 1, recall: 1, ooc: 1,
+      charactereval: { KE: 1, KA: 1, PB: 1, CS: 1, ED: 1, HL: 1, styleAnchor: 1 },
+      styleDriftAvg: 0, selfBleu: 0 }, failures: [], unstable: [], decay: { '1-5': 1, '6-10': 1 } };
+  const gate = await post(base, '/api/ops/calibration/gate', { suite });
+  assert.equal(gate.status, 200);
+  assert.equal(gate.data.gate.calibrationStatus, 'UNCALIBRATED');
+  assert.equal(gate.data.gate.trendSuspended, true);
+  assert.equal(gate.data.gate.p2.length, 0);
+  assert.equal(gate.data.gate.status, 'PASS');
+  assert.match(gate.data.gate.disclosure, /代理|proxy|非真实|Judge/i);
+  const badCal = await post(base, '/api/ops/calibration/gate', {
+    suite, calibration: { stats: { status: 'TREND_ONLY' }, digest: '0'.repeat(32) }
+  });
+  assert.equal(badCal.data.gate.calibrationStatus, 'INVALID');
+  assert.equal(badCal.data.gate.trendSuspended, true);
+  assert.equal((await req(base, '/api/health')).data.store.sessions, before); // 只读端点不得落盘
+});
+
 await new Promise(resolve => inst.server.close(resolve));
 rm();
 console.log(`\n✓ NOVA M4 真实 HTTP 接口验收通过：${passed}/${passed}`);
