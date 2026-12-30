@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA 星澜 · M4 真实接口联调台</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2233;--muted:#667085;--line:#e4e7ef;--accent:#4f46e5;--ok:#138a53;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 28px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:20px;letter-spacing:.2px}header small{color:var(--muted)}
+main{max-width:1180px;margin:22px auto;padding:0 20px;display:grid;gap:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+h2{margin:0 0 12px;font-size:15px}h2 span{color:var(--muted);font-weight:400;font-size:12px;margin-left:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:#fff;color:var(--ink)}
+button{cursor:pointer;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:500}
+button.alt{background:#fff;color:var(--accent)}button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:66px;resize:vertical}
+pre{background:#f8f9fc;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:300px;margin:10px 0 0;font-size:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#e8f7f0;color:var(--ok);font-size:12px}
+.badge.err{background:#fdecec;color:#b42318}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+label{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>NOVA 星澜 · M4 真实接口联调台</h1><small>确定性事件链 · 隐私分级 · 资产互通 · 公开连续性报告</small></header>
+<main>
+<section>
+  <h2>1. 服务与发布状态 <span>GET /api/health · /api/policy · /api/public/report</span></h2>
+  <div class="row">
+    <button onclick="run('health')">健康检查</button>
+    <button class="alt" onclick="run('policy')">隐私/分级策略</button>
+    <button class="alt" onclick="run('report')">公开连续性报告</button>
+    <span id="health-badge"></span>
+  </div>
+  <pre id="out-health">点击「健康检查」查看启动重演复核结果</pre>
+</section>
+<section>
+  <h2>2. 确定性会话 <span>POST /api/sessions · /turn · /rollback</span></h2>
+  <div class="row">
+    <label>会话 ID</label><input id="sid" value="demo-session" style="width:170px">
+    <label>种子</label><input id="seed" type="number" value="20261230" style="width:120px">
+    <button onclick="run('create')">创建会话</button>
+    <button class="alt" onclick="run('script')">跑脚本示例</button>
+    <button class="alt" onclick="run('inspect')">查看状态与事件链</button>
+    <button class="alt" onclick="run('rollback')">回滚 1 轮</button>
+  </div>
+  <div style="margin-top:10px"><textarea id="turn-text" placeholder="输入玩家台词，例如：我叫林澈，来自星港"></textarea></div>
+  <div class="row" style="margin-top:8px"><button onclick="run('turn')">发送一轮</button><span id="session-info"></span></div>
+  <pre id="out-session">会话尚未创建</pre>
+</section>
+<div class="grid">
+<section>
+  <h2>3. 资产与表现层 <span>GET /card · /storycard · /presentation</span></h2>
+  <div class="row">
+    <button onclick="run('card')">导出角色卡 V3</button>
+    <button class="alt" onclick="run('storycard')">剧情卡</button>
+    <button class="alt" onclick="run('presentation')">表情/口型/语音</button>
+  </div>
+  <pre id="out-card">选择会话后点击</pre>
+</section>
+<section>
+  <h2>4. 隐私与合规 <span>POST /privacy/* · /lab/check-boundary</span></h2>
+  <div class="row"><input id="pii" value="联系 lin@example.com 或 13800138000" style="flex:1"><button onclick="run('redact')">脱敏与分级</button></div>
+  <div class="row" style="margin-top:8px"><button class="alt" onclick="run('export-user')">导出用户数据</button><button class="alt" onclick="run('delete-user')">删除事实回执</button><button class="alt" onclick="run('boundary')">边界干跑</button></div>
+  <pre id="out-privacy">等待操作</pre>
+</section>
+</div>
+<section>
+  <h2>5. 跨账号快照 <span>GET /api/ops/export · POST /api/ops/import</span></h2>
+  <div class="row"><button onclick="run('snapshot')">导出快照</button><button class="alt" onclick="run('verify')">会话重演复核</button><span id="snap-info"></span></div>
+  <pre id="out-ops">等待操作</pre>
+</section>
+</main>
+<script>
+const qs=new URLSearchParams(location.search);
+const SC=qs.get('sharecode');
+async function api(path,opts={}){
+  const u=new URL(path,location.origin);
+  if(SC)u.searchParams.set('sharecode',SC);
+  const r=await fetch(u,{...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
+  let data;try{data=await r.json();}catch{data={raw:String(r.status)}}
+  return {status:r.status,data};
+}
+const show=(id,v)=>{document.getElementById(id).textContent=JSON.stringify(v,null,2)};
+const sid=()=>document.getElementById('sid').value.trim();
+async function run(kind){
+  try{
+    if(kind==='health'){const r=await api('/api/health');show('out-health',r.data);
+      document.getElementById('health-badge').innerHTML=r.data.ok?'<span class="badge">服务正常 · 启动重演复核通过</span>':'<span class="badge err">异常</span>';}
+    else if(kind==='policy'){show('out-health',(await api('/api/policy')).data);}
+    else if(kind==='report'){show('out-health',(await api('/api/public/report')).data);}
+    else if(kind==='create'){const r=await api('/api/sessions',{method:'POST',body:JSON.stringify({id:sid(),seed:Number(document.getElementById('seed').value)})});
+      show('out-session',r.data);document.getElementById('session-info').textContent=r.data.ok?'已创建':'创建失败';}
+    else if(kind==='turn'){const r=await api('/api/sessions/'+encodeURIComponent(sid())+'/turn',{method:'POST',body:JSON.stringify({text:document.getElementById('turn-text').value})});
+      show('out-session',r.data);document.getElementById('turn-text').value='';}
+    else if(kind==='script'){const lines=['我叫林澈，来自星港','我喜欢看星港的灯塔','星港的灯塔在北边，我明天去','我记得刚才说过我叫林澈'];
+      for(const t of lines){await api('/api/sessions/'+encodeURIComponent(sid())+'/turn',{method:'POST',body:JSON.stringify({text:t})});}
+      show('out-session',(await api('/api/sessions/'+encodeURIComponent(sid()))).data);}
+    else if(kind==='inspect'){show('out-session',(await api('/api/sessions/'+encodeURIComponent(sid()))).data);}
+    else if(kind==='rollback'){show('out-session',(await api('/api/sessions/'+encodeURIComponent(sid())+'/rollback',{method:'POST',body:JSON.stringify({seq:0})})).data);}
+    else if(kind==='card'){show('out-card',(await api('/api/sessions/'+encodeURIComponent(sid())+'/card')).data);}
+    else if(kind==='storycard'){show('out-card',(await api('/api/sessions/'+encodeURIComponent(sid())+'/storycard')).data);}
+    else if(kind==='presentation'){show('out-card',(await api('/api/sessions/'+encodeURIComponent(sid())+'/presentation')).data);}
+    else if(kind==='redact'){show('out-privacy',(await api('/api/privacy/redact',{method:'POST',body:JSON.stringify({text:document.getElementById('pii').value})})).data);}
+    else if(kind==='export-user'){show('out-privacy',(await api('/api/privacy/export',{method:'POST',body:JSON.stringify({sessionId:sid()})})).data);}
+    else if(kind==='delete-user'){show('out-privacy',(await api('/api/privacy/delete',{method:'POST',body:JSON.stringify({sessionId:sid(),factKey:'user|name',reason:'USER_REQUEST'})})).data);}
+    else if(kind==='boundary'){show('out-privacy',(await api('/api/lab/check-boundary',{method:'POST',body:JSON.stringify({files:['dev/nova/src/memory.js'],gates:[{ok:true,name:'offline-gate'}]})})).data);}
+    else if(kind==='snapshot'){const r=await api('/api/ops/export');show('out-ops',r.data);document.getElementById('snap-info').textContent='校验和 '+(r.data.snapshot&&r.data.snapshot.checksum||'');}
+    else if(kind==='verify'){show('out-ops',(await api('/api/sessions/'+encodeURIComponent(sid())+'/verify')).data);}
+  }catch(e){show('out-ops',{error:String(e&&e.message||e)});}
+}
+run('health');
+</script>
+</body>
+</html>

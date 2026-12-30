@@ -10,6 +10,8 @@
     "test:m2": "node test/m2.js",
     "test:m3": "node test/m3.js",
     "test:m4": "node test/m4.js",
-    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js"
+    "test:api": "node test/api.js",
+    "serve": "node server/index.js",
+    "test": "node test/m0.js && node test/m1.js && node test/m2.js && node test/m3.js && node test/m4.js && node test/api.js"
   }
 }
