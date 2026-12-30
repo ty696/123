@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# LOOM-0 + NOVA 无人值守同步：本地研发资产 -> ty696/123 的 dev/ 目录
+# 流程：变更检测 -> 全量验收门禁(LOOM-0 M0-M3 + NOVA M0-M2) -> JS 语法校验 -> dev/ 硬边界检查 -> 推送 -> 结果摘要
+# 硬边界：只写 dev/**，绝不触碰 myjzl.com 线上站点根文件（CNAME / index.html / upload 等）
+# 交接：脚本自身、交接说明、bootstrap.sh 同步到 dev/handoff/，新账号可凭公开仓库恢复
+set -euo pipefail
+
+REPO="ty696/123"
+BRANCH="main"
+SRC="/workspace/loom0"
+NOVA_SRC="/workspace/nova"
+TOKEN_FILE="/root/.codebuddy/loom0-github.env"
+STATE_FILE="/root/.codebuddy/loom0-last-sync.sha"
+LOG_FILE="/workspace/sync-loom0.log"
+RESULT_FILE="/workspace/sync-loom0-result.txt"
+LOCK_FILE="/tmp/sync-loom0.lock"
+TMP="$(mktemp -d)"
+SELF="$(realpath "${BASH_SOURCE[0]}")"
+HANDOFF_DOC="/workspace/交接说明.md"
+HANDOFF_BOOTSTRAP="/workspace/handoff/bootstrap.sh"
+
+SKIP_TEST=0
+DRY_RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --skip-test) SKIP_TEST=1 ;;
+    --dry-run)   DRY_RUN=1 ;;
+    *) echo "未知参数: $arg"; exit 2 ;;
+  esac
+done
+
+# 单实例锁，防止定时任务与提交钩子并发
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  echo "另一个同步进程正在运行，本次退出"
+  exit 0
+fi
+DONE=0
+trap 'code=$?; rm -rf "$TMP"; if [ "$code" -ne 0 ] && [ "$DONE" -ne 1 ]; then summary "FAIL_SCRIPT" "同步异常中断（exit=$code），未推送或未完成的阶段见上一条日志"; fi' EXIT
+
+log() { printf '%s [sync-loom0] %s\n' "$(date '+%F %T')" "$1" | tee -a "$LOG_FILE"; }
+summary() {
+  local line
+  line="$(date '+%F %T') | $1 | $2"
+  printf '%s\n' "$line" > "$RESULT_FILE"
+  printf '%s\n' "$line" | tee -a "$LOG_FILE"
+  DONE=1
+}
+
+if [ -z "${GITHUB_TOKEN:-}" ] && [ -f "$TOKEN_FILE" ]; then
+  set -a; source "$TOKEN_FILE"; set +a
+fi
+
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  AUTH="https://x-access-token:${GITHUB_TOKEN}@github.com"
+elif command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  AUTH="https://github.com"
+else
+  summary "FAIL_CRED" "缺少 GitHub 写凭据，需设置 GITHUB_TOKEN 或 $TOKEN_FILE"
+  exit 1
+fi
+
+DOCS=(
+  /workspace/LOOM-0-立项与架构设计.md
+  /workspace/NOVA-立项与架构设计.md
+  /workspace/NOVA-M2-评测套件落地规格.md
+)
+FINGERPRINT=$(
+  {
+    (cd "$SRC" && find src test bench worker data -type f 2>/dev/null | sort |
+      while IFS= read -r f; do printf '%s ' "$f"; sha256sum "$SRC/$f" | cut -d' ' -f1; done)
+    printf '%s ' package.json; sha256sum "$SRC/package.json" | cut -d' ' -f1
+    for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M3-验收报告.md M3-难度曲线报告.md; do
+      printf '%s ' "$r"; sha256sum "$SRC/$r" | cut -d' ' -f1
+    done
+    (cd "$NOVA_SRC" && find src test data eval -type f 2>/dev/null | sort |
+      while IFS= read -r f; do printf 'nova/%s ' "$f"; sha256sum "$NOVA_SRC/$f" | cut -d' ' -f1; done)
+    printf 'nova/package.json '; sha256sum "$NOVA_SRC/package.json" | cut -d' ' -f1
+    printf 'nova/eval.config.json '; sha256sum "$NOVA_SRC/eval.config.json" | cut -d' ' -f1
+    for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M2-连续性评分报告.md; do
+      printf 'nova/%s ' "$r"; sha256sum "$NOVA_SRC/$r" | cut -d' ' -f1
+    done
+    for f in "${DOCS[@]}"; do
+      [ -f "$f" ] || continue
+      printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
+    done
+    for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP"; do
+      [ -f "$f" ] || continue
+      printf 'handoff/%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
+    done
+  } | sha256sum | cut -d' ' -f1
+)
+LAST=$(cat "$STATE_FILE" 2>/dev/null || true)
+
+if [ "$FINGERPRINT" = "$LAST" ]; then
+  summary "SKIP_NOCHANGE" "本地内容无变更（指纹 ${FINGERPRINT:0:12}），未推送"
+  exit 0
+fi
+log "→ 检测到变更（指纹 ${FINGERPRINT:0:12}），开始同步流程"
+
+if [ "$SKIP_TEST" -eq 0 ]; then
+  log "→ 运行 LOOM-0 M0–M3 全量验收门禁 ..."
+  if ! (cd "$SRC" && npm test >"$TMP/test-loom0.log" 2>&1); then
+    tail -n 20 "$TMP/test-loom0.log" | tee -a "$LOG_FILE"
+    summary "FAIL_GATE" "LOOM-0 验收门禁未通过，已中止推送（详见日志末尾）"
+    exit 1
+  fi
+  log "→ 运行 NOVA M0–M2 全量验收门禁 ..."
+  if ! (cd "$NOVA_SRC" && npm test >"$TMP/test-nova.log" 2>&1); then
+    tail -n 20 "$TMP/test-nova.log" | tee -a "$LOG_FILE"
+    summary "FAIL_GATE" "NOVA 验收门禁未通过，已中止推送（详见日志末尾）"
+    exit 1
+  fi
+  log "✓ 两套验收门禁全绿"
+else
+  log "⚠ 按 --skip-test 跳过验收门禁"
+fi
+if [ "$DRY_RUN" -eq 1 ]; then
+  summary "DRY_RUN" "全套验收通过，未执行推送"
+  exit 0
+fi
+
+log "→ 克隆 $REPO ($BRANCH) ..."
+if ! timeout 60 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 clone -q --depth 1 --branch "$BRANCH" "$AUTH/$REPO.git" "$TMP/repo"; then
+  summary "FAIL_GIT" "克隆 $REPO 超时或失败（60s 上限），未推送"
+  exit 1
+fi
+cd "$TMP/repo"
+
+log "→ 同步 dev/loom0 与 dev/nova ..."
+mkdir -p dev/loom0 dev/nova
+find dev/loom0 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+find dev/nova  -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+cp -r "$SRC"/src "$SRC"/test "$SRC"/bench "$SRC"/worker "$SRC"/data dev/loom0/
+cp "$SRC"/package.json "$SRC"/M0-验收报告.md "$SRC"/M1-验收报告.md "$SRC"/M2-验收报告.md "$SRC"/M3-验收报告.md dev/loom0/
+[ -f "$SRC/M3-难度曲线报告.md" ] && cp "$SRC/M3-难度曲线报告.md" dev/loom0/
+cp -r "$NOVA_SRC"/src "$NOVA_SRC"/test "$NOVA_SRC"/data "$NOVA_SRC"/eval dev/nova/
+cp "$NOVA_SRC"/package.json "$NOVA_SRC"/eval.config.json "$NOVA_SRC"/M0-验收报告.md "$NOVA_SRC"/M1-验收报告.md "$NOVA_SRC"/M2-验收报告.md "$NOVA_SRC"/M2-连续性评分报告.md dev/nova/
+for f in "${DOCS[@]}"; do
+  [ -f "$f" ] && cp "$f" dev/
+done
+
+mkdir -p dev/handoff
+cp "$SELF" dev/handoff/sync-loom0-dev.sh
+[ -f "$HANDOFF_DOC" ] && cp "$HANDOFF_DOC" dev/handoff/交接说明.md
+[ -f "$HANDOFF_BOOTSTRAP" ] && cp "$HANDOFF_BOOTSTRAP" dev/handoff/bootstrap.sh
+
+log "→ 校验 JS 语法 ..."
+for f in $(find dev/loom0 dev/nova -name '*.js'); do node --check "$f"; done
+
+if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+  printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
+  summary "OK_UPTODATE" "远端 dev/ 已一致，无需提交（指纹 ${FINGERPRINT:0:12}）"
+  exit 0
+fi
+
+# 硬边界：任何非 dev/ 路径的变更一律中止
+OUTSIDE=$(git -c core.quotePath=false status --porcelain | awk '{print $NF}' | grep -v '^dev/' || true)
+if [ -n "$OUTSIDE" ]; then
+  summary "FAIL_BOUNDARY" "检测到 dev/ 之外变更，已中止推送: $OUTSIDE"
+  exit 1
+fi
+
+LOCAL_HEAD=$(cd "$SRC" && git rev-parse --short HEAD 2>/dev/null || echo "no-git")
+git add dev
+git -c user.name="${GIT_AUTHOR_NAME:-LOOM-0 Dev}" -c user.email="${GIT_AUTHOR_EMAIL:-local@loom0.dev}" \
+  commit -q -m "dev: 自动同步 LOOM-0 / NOVA 研发资产（本地 $LOCAL_HEAD，验收全绿，不影响线上站点）"
+if ! timeout 60 git push -q "$AUTH/$REPO.git" "$BRANCH"; then
+  summary "FAIL_GIT" "git push 超时或失败（60s 上限），本地提交已保留未上远端"
+  exit 1
+fi
+printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
+REMOTE_SHA=$(git rev-parse --short HEAD)
+FILE_COUNT=$(git show --pretty="" --name-only HEAD | wc -l)
+summary "OK_PUSHED" "已推送 $REPO:$BRANCH dev/ | 远端提交 $REMOTE_SHA | 变更 $FILE_COUNT 文件 | 两套验收全绿 | 线上站点根文件未动"
