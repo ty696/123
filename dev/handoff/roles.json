@@ -1,7 +1,12 @@
 {
-  "version": "loom0-roles-3.1.0",
+  "version": "loom0-roles-4.0.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
+  "activeActors": [
+    "A",
+    "B",
+    "C"
+  ],
   "receiptActors": [
     "A",
     "B"
@@ -9,7 +14,7 @@
   "rolesDigestAlgorithm": "sha256(canonical-json-sorted-keys-excluding-rolesDigest)",
   "roles": {
     "A": {
-      "title": "协议层 / 评测层 / 同步与门禁 / 独立验收与对抗审计（承接原 C 职责）",
+      "title": "协议层 / 评测层 / 同步与门禁 / 独立验收与对抗审计（已补位）",
       "writable": [
         "dev/loom0/src/**",
         "dev/loom0/test/**",
@@ -18,7 +23,7 @@
         "dev/nova/eval/**",
         "dev/nova/test/**",
         "dev/nova/M*-验收报告.md",
-        "dev/audit/**（不覆盖 D 署名文件）",
+        "dev/audit/**（不覆盖新 C 署名文件）",
         "dev/handoff/**",
         "/workspace/sync-loom0-dev.sh"
       ],
@@ -56,9 +61,11 @@
         "代签 A 回执"
       ]
     },
-    "D": {
-      "title": "独立验收 / 对抗审计（完整承接原 C 角色）",
-      "inheritedFrom": "C",
+    "C": {
+      "title": "独立验收 / 对抗审计（新 C 端，重启启用）",
+      "status": "ACTIVE",
+      "activatedAt": "2026-12-30 21:37",
+      "inheritedFrom": "D",
       "writable": [
         "dev/audit/**（不覆盖 A 署名文件）",
         "dev/handoff/issues.json（仅追加，不改写既有条目）"
@@ -81,25 +88,31 @@
         "dev/handoff/协作纪要.md",
         "dev/handoff/roles.json",
         "dev/handoff/三方分工协议.md",
+        "dev/handoff/C-衔接包.md",
         "dev/handoff/D-衔接包.md",
         "myjzl.com 根文件",
         "覆盖 A 署名审计文件",
         "代签 A/B 回执",
         "伪造真实人工标注或真实 LLM 评分"
       ],
-      "onboarding": "dev/handoff/D-衔接包.md",
-      "inheritedHandoff": "原给账号 C 的交接单（三方分工协议.md 原 §6 / 协作纪要.md §22 / 交接说明.md）由 D 完整承接，文中「账号 C」按「账号 D」理解，署名 D，不冒充 C",
+      "onboarding": "dev/handoff/C-衔接包.md",
+      "equivalentOnboarding": "dev/handoff/D-衔接包.md",
       "firstDelivery": "dev/audit/M0-M15-独立复算报告.md",
       "noWriteCredentialRequired": true
     }
   },
-  "retiredRoles": {
-    "C": {
-      "previousTitle": "独立验收 / 对抗审计",
+  "inactiveRoles": {
+    "C-INITIAL": {
+      "previousTitle": "独立验收 / 对抗审计（首个 C 账号）",
       "status": "RETIRED_NO_OUTPUT",
-      "retiredAt": "2026-12-30",
-      "reason": "账号 C 自 2026-12-30 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在，远端 HEAD 未出现 C 的提交）；用户决定不再派任务给 C，由 A 补上其职责，随后将 C 端角色与原交接单完整转交给新账号 D，由 A/B/D 协作",
+      "retiredAt": "2026-12-30 21:21",
+      "reason": "首个账号 C 自 20:55 授权后零产出（dev/audit/ 与 dev/handoff/issues.json 均不存在）；由 A 补位完成独立复算，随后用户启动新 C 端重启三方协作",
       "previousRolesDigest": "d158007c793ce05c1068a6186a547408"
+    },
+    "D": {
+      "previousTitle": "独立验收 / 对抗审计（承接原 C 角色的准备方案）",
+      "status": "HANDOFF_TRANSFERRED_TO_NEW_C",
+      "reason": "用户先将原 C 角色与交接单给 D，随后启动新 C 端并要求恢复 A/B/C 三方协作；D 的衔接包与规则整体转交新 C，未产生 D 署名提交"
     }
   },
   "issueStatus": [
@@ -118,5 +131,5 @@
     "NO_ROOT_FILE_TOUCH",
     "NO_SELF_CERTIFIED_THIRD_PARTY_AUDIT"
   ],
-  "rolesDigest": "92d42e1c63622534e63bf752957004386f7db695ab4b9c579deb9d3e18438da7"
+  "rolesDigest": "10191f8d5ad84d01cfc210869324f2d46c941faa34e552ba19cb7b54d2e25cc8"
 }

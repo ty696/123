@@ -92,7 +92,7 @@ FINGERPRINT=$(
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
              "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" \
-             /workspace/handoff/D-衔接包.md \
+             /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
       [ -f "$f" ] || continue
       printf 'handoff/%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
@@ -172,6 +172,7 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_TRIPARTITE" ] && cp "$HANDOFF_TRIPARTITE" dev/handoff/三方分工协议.md
 [ -f "$HANDOFF_ROLES" ] && cp "$HANDOFF_ROLES" dev/handoff/roles.json
 [ -f "$HANDOFF_ISSUES" ] && cp "$HANDOFF_ISSUES" dev/handoff/issues.json
+[ -f "/workspace/handoff/C-衔接包.md" ] && cp "/workspace/handoff/C-衔接包.md" dev/handoff/
 [ -f "/workspace/handoff/D-衔接包.md" ] && cp "/workspace/handoff/D-衔接包.md" dev/handoff/
 mkdir -p dev/audit
 cp -r "$HANDOFF_AUDIT"/. dev/audit/
