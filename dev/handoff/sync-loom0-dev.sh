@@ -33,6 +33,7 @@ HANDOFF_ANNOTATION_KIT="/workspace/handoff/nova-annotation-kit.mjs"
 HANDOFF_ANNOTATION_FORM="/workspace/handoff/nova-annotation-blank-form.json"
 HANDOFF_ANNOTATION_GUIDE="/workspace/handoff/nova-annotation-采集指引.md"
 HANDOFF_ACTIVATION_RUNNER="/workspace/handoff/nova-activation-runner.mjs"
+HANDOFF_ACTIVATION_PIPELINE="/workspace/handoff/nova-activation-pipeline.mjs"
 HANDOFF_CATCHUP_LIST="/workspace/handoff/上线补同步清单.md"
 TOOLING_DIR="/workspace/tooling"
 
@@ -102,7 +103,7 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_ACTIVATION_RUNNER" "$HANDOFF_CATCHUP_LIST" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_ACTIVATION_RUNNER" "$HANDOFF_ACTIVATION_PIPELINE" "$HANDOFF_CATCHUP_LIST" \
              /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md /workspace/handoff/E-衔接包.md \
              /workspace/handoff/F-衔接包.md /workspace/handoff/catchup.ps1 /workspace/handoff/任务派发板.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
@@ -206,6 +207,7 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_ANNOTATION_FORM" ] && cp "$HANDOFF_ANNOTATION_FORM" dev/handoff/nova-annotation-blank-form.json
 [ -f "$HANDOFF_ANNOTATION_GUIDE" ] && cp "$HANDOFF_ANNOTATION_GUIDE" dev/handoff/
 [ -f "$HANDOFF_ACTIVATION_RUNNER" ] && cp "$HANDOFF_ACTIVATION_RUNNER" dev/handoff/nova-activation-runner.mjs
+[ -f "$HANDOFF_ACTIVATION_PIPELINE" ] && cp "$HANDOFF_ACTIVATION_PIPELINE" dev/handoff/nova-activation-pipeline.mjs
 chmod +x dev/handoff/*.sh 2>/dev/null || true
 [ -f "$HANDOFF_CATCHUP_LIST" ] && cp "$HANDOFF_CATCHUP_LIST" dev/handoff/上线补同步清单.md
 mkdir -p dev/tooling

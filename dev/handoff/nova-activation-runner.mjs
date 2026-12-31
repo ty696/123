@@ -8,7 +8,7 @@
  *   - 产物只写交换目录（缺省 .nova-annotation-exchange/），不写入 dev/ 权威源。
  * 用法（root 缺省为脚本上两级目录 = 含 nova/ 的 dev 根）：
  *   node handoff/nova-activation-runner.mjs [--root <dir>] [--exchange <dir>]
- *        [--env-file <path>] [--import-report <json>] [--admission <json>]
+ *        [--llm-env-file <path>] [--import-report <json>] [--admission <json>]
  *        [--published <json>] [--watch <json>] [--credential-gate <json>] [--eval-ledger <json>]
  */
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ function opt(name, dflt = null) {
 }
 const ROOT = path.resolve(opt('--root', path.join(__dirname, '..')));
 const EXCH = path.resolve(opt('--exchange', path.join(ROOT, '.nova-annotation-exchange')));
-const ENV_FILE = path.resolve(opt('--env-file', '/root/.codebuddy/nova-llm.env'));
+const ENV_FILE = path.resolve(opt('--llm-env-file', '/root/.codebuddy/nova-llm.env'));
 
 if (!fs.existsSync(path.join(ROOT, 'nova', 'eval', 'activationPlan.js'))) {
   console.error('FAIL: --root 不是含 nova/ 的 dev 根目录: ' + ROOT);
