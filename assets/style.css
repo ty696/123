@@ -490,3 +490,27 @@ footer{padding:52px 0 28px}
   .pd-price{font-size:19px}
   .pd-actions .btn{flex:1 1 auto;justify-content:center;padding:11px 14px;font-size:13px}
 }
+
+/* =====================================================================
+   v3.2 品牌文化：恢复老站「微信公众号文章」跳转链接（4 篇）
+   ===================================================================== */
+.wx-box{margin-top:30px}
+.wx-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:700;margin:0 0 12px;letter-spacing:0}
+.wx-title span{font-size:12px;font-weight:500;color:var(--muted)}
+.article-list{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.article-list{grid-template-columns:1fr 1fr}}
+.article-card{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;transition:.2s ease;color:inherit}
+.article-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:#dccaa9}
+.article-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.article-icon{flex:0 0 46px;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#2f9c63,#1f7a47);color:#eaf7ef;font-size:20px}
+.article-body{display:block;min-width:0;flex:1}
+.article-title{display:block;font-size:14.5px;font-weight:700;color:var(--ink);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.article-meta{display:block;font-size:12px;color:var(--muted)}
+.article-go{margin-left:auto;color:var(--gold-dark);font-size:17px;font-weight:700;flex:0 0 auto}
+
+@media (max-width:640px){
+  .wx-box{margin-top:24px}
+  .article-card{padding:14px 14px;border-radius:14px;gap:12px}
+  .article-icon{flex-basis:40px;width:40px;height:40px;font-size:17px;border-radius:11px}
+  .article-title{font-size:13.5px}
+}
