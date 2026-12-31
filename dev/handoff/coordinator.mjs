@@ -14,6 +14,7 @@
  *   - --root 省略时自动识别：根下有 handoff/roles.json 用根，否则用根下 dev/。
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -51,7 +52,7 @@ function loadRoles() {
 }
 
 function probeCredentials() {
-  const envFile = process.env.NOVA_LLM_ENV_FILE || '/root/.codebuddy/nova-llm.env';
+  const envFile = process.env.NOVA_LLM_ENV_FILE || path.join(os.homedir(), '.codebuddy', 'nova-llm.env');
   let txt = read(envFile) || '';
   const pick = (k) => {
     const fromEnv = process.env[k];

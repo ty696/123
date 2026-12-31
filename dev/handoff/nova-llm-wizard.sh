@@ -11,7 +11,7 @@ set -euo pipefail
 
 ROOT="${NOVA_ROOT:-/workspace}"
 SETUP="$ROOT/handoff/nova-llm-setup.sh"
-ENV_FILE="${NOVA_LLM_ENV_FILE:-/root/.codebuddy/nova-llm.env}"
+ENV_FILE="${NOVA_LLM_ENV_FILE:-$HOME/.codebuddy/nova-llm.env}"
 
 FROM_FILE=""
 DO_PROBE=1
@@ -102,7 +102,7 @@ if (bad) process.exit(1);
 ' "$EP" "$MID" "$KEY"
 
 HOST="$(node -e 'console.log(new URL(process.argv[1]).host)' "$EP")"
-echo "将写入: $ENV_FILE (600)"
+echo "将写入: $ENV_FILE (仅当前用户可读写：POSIX 600 / Windows ACL)"
 echo "  endpointHost=$HOST  modelId=$MID  apiKey=****** (${#KEY} chars)"
 
 if [ -f "$ENV_FILE" ] && [ "$FORCE" != "1" ]; then

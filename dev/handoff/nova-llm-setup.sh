@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # NOVA 生产态 LLM 凭据安全注入与脱敏检查（A 署名，2026-12-31）
-# 红线：凭据只在 600 权限本地 env 文件与进程环境中存在，绝不写入 dev/、日志、聊天或 git。
+# 红线：凭据只在「仅当前用户可读写」的本地 env 文件（POSIX 600 / Windows 仅当前用户 ACL）与进程环境中存在，绝不写入 dev/、日志、聊天或 git。
 # 用法：
 #   export NOVA_LLM_ENDPOINT="https://<host>/v1/chat/completions"
 #   export NOVA_LLM_API_KEY=<你的真实密钥>
@@ -11,8 +11,35 @@
 set -euo pipefail
 
 ROOT="${NOVA_ROOT:-/workspace}"
-ENV_FILE="${NOVA_LLM_ENV_FILE:-/root/.codebuddy/nova-llm.env}"
+ENV_FILE="${NOVA_LLM_ENV_FILE:-$HOME/.codebuddy/nova-llm.env}"
 CMD="${1:-check}"
+IS_WIN=0
+case "$(uname -s 2>/dev/null || echo unknown)" in MINGW*|MSYS*|CYGWIN*) IS_WIN=1 ;; esac
+
+# 收紧 env 文件权限为「仅当前用户可读写」：POSIX 用 chmod 600；
+# Windows Git Bash 为 noacl 挂载（chmod 不生效、stat 恒报 644），改用 icacls 移除继承并仅授当前用户 (R,W)。
+harden_perm() {
+  if [ "$IS_WIN" = "1" ]; then
+    icacls "$1" /inheritance:r /grant:r "${USERNAME:-$(whoami)}:(R,W)" >/dev/null 2>&1
+  else
+    chmod 600 "$1"
+  fi
+}
+
+# 与 harden_perm 等价的权限断言：POSIX stat=600；Windows 仅一条当前用户 (R,W) ACE、无其他主体/继承。
+perm_ok() {
+  if [ "$IS_WIN" = "1" ]; then
+    local acl
+    acl="$(icacls "$1" 2>/dev/null | grep -E ':[({]' || true)"
+    [ -n "$acl" ] || return 1
+    [ "$(printf '%s\n' "$acl" | wc -l | tr -d ' ')" = "1" ] || return 1
+    printf '%s\n' "$acl" | grep -Fq "${USERNAME:-$(whoami)}:(R,W)"
+  else
+    [ "$(stat -c %a "$1" 2>/dev/null)" = "600" ]
+  fi
+}
+
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$ROOT"
 
 check_config() {
@@ -36,7 +63,7 @@ console.log(JSON.stringify({
 case "$CMD" in
   check)
     if [ -f "$ENV_FILE" ]; then
-      [ "$(stat -c %a "$ENV_FILE")" = "600" ] || { echo "FAIL_PERM: $ENV_FILE 必须为 600"; exit 1; }
+      perm_ok "$ENV_FILE" || { echo "FAIL_PERM: $ENV_FILE 必须仅当前用户可读写（POSIX 600 / Windows 仅当前用户 ACL）"; exit 1; }
       set -a; source "$ENV_FILE"; set +a
     fi
     echo "=== NOVA LLM 凭据脱敏状态（不输出任何密钥） ==="
@@ -56,14 +83,16 @@ case "$CMD" in
       printf 'NOVA_LLM_MODEL_ID=%s\n' "$(sq "$NOVA_LLM_MODEL_ID")"
       [ -z "${NOVA_LLM_TIMEOUT_MS:-}" ] || printf 'NOVA_LLM_TIMEOUT_MS=%s\n' "$(sq "$NOVA_LLM_TIMEOUT_MS")"
     } >"$TMP"
-    chmod 600 "$TMP"
+    harden_perm "$TMP"
     mv -f "$TMP" "$ENV_FILE"
-    echo "OK_INSTALLED: $ENV_FILE (600)，密钥未回显、未写入 dev/"
-    bash "$0" check
+    harden_perm "$ENV_FILE"
+    perm_ok "$ENV_FILE" || { echo "FAIL_PERM: $ENV_FILE 收紧失败，请检查权限（POSIX 600 / Windows 仅当前用户 ACL）"; exit 1; }
+    echo "OK_INSTALLED: $ENV_FILE (仅当前用户可读写：POSIX 600 / Windows ACL)，密钥未回显、未写入 dev/"
+    bash "$SELF" check
     ;;
   probe)
     [ -f "$ENV_FILE" ] || { echo "FAIL_NO_CREDENTIALS: 尚未安装凭据，先执行 install"; exit 1; }
-    [ "$(stat -c %a "$ENV_FILE")" = "600" ] || { echo "FAIL_PERM: $ENV_FILE 必须为 600"; exit 1; }
+    perm_ok "$ENV_FILE" || { echo "FAIL_PERM: $ENV_FILE 必须仅当前用户可读写（POSIX 600 / Windows 仅当前用户 ACL）"; exit 1; }
     set -a; source "$ENV_FILE"; set +a
     cd "$ROOT"
     NOVA_ROOT="$ROOT" node --input-type=module -e '

@@ -3,7 +3,7 @@
  * 只做一件事：按有序链 S01→S06 读取当前真实证据（凭据脱敏视图 + 交换目录中的各阶段产物），
  * 调用 M21 evaluateActivation 生成并可复核激活报告（JSON + Markdown），输出卡点与下一步。
  * 红线：
- *   - 不发起网络请求、不写凭据、不打印密钥；只读取 /root/.codebuddy/nova-llm.env 或现成环境变量；
+ *   - 不发起网络请求、不写凭据、不打印密钥；只读取 <用户主目录>/.codebuddy/nova-llm.env 或现成环境变量；
  *   - 不伪造、不补齐任何证据；缺失阶段如实报 PENDING（报告为 NOT_READY / ACTIVATION_BLOCK）；
  *   - 产物只写交换目录（缺省 .nova-annotation-exchange/），不写入 dev/ 权威源。
  * 用法（root 缺省为脚本上两级目录 = 含 nova/ 的 dev 根）：
@@ -12,6 +12,7 @@
  *        [--published <json>] [--watch <json>] [--credential-gate <json>] [--eval-ledger <json>]
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -23,7 +24,7 @@ function opt(name, dflt = null) {
 }
 const ROOT = path.resolve(opt('--root', path.join(__dirname, '..')));
 const EXCH = path.resolve(opt('--exchange', path.join(ROOT, '.nova-annotation-exchange')));
-const ENV_FILE = path.resolve(opt('--llm-env-file', '/root/.codebuddy/nova-llm.env'));
+const ENV_FILE = path.resolve(opt('--llm-env-file', path.join(os.homedir(), '.codebuddy', 'nova-llm.env')));
 
 if (!fs.existsSync(path.join(ROOT, 'nova', 'eval', 'activationPlan.js'))) {
   console.error('FAIL: --root 不是含 nova/ 的 dev 根目录: ' + ROOT);

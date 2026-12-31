@@ -8,7 +8,7 @@
  *   ledger    : 角色表 + 里程碑 + 门禁结果 + 交付状态 → M19 评测总账
  *   all       : 按 S03→S06 顺序执行，遇前置未就绪即停止，不跳过、不伪造。
  * 红线：
- *   - 只从 /root/.codebuddy/nova-llm.env 或 NOVA_LLM_* 环境变量读取凭据，绝不打印或写入任何凭据；
+ *   - 只从 <用户主目录>/.codebuddy/nova-llm.env 或 NOVA_LLM_* 环境变量读取凭据，绝不打印或写入任何凭据；
  *   - 所有证据只写交换目录（缺省 .nova-annotation-exchange/），不写 dev/ 权威源；
  *   - 缺真实标注、缺真实凭据、校准未达 TREND_ONLY 等一律如实停在对应阶段（非零退出）。
  * 用法：node handoff/nova-activation-pipeline.mjs <admission|publish|watch|gate|ledger|all> [选项]
@@ -20,6 +20,7 @@
  *   ledger   : --published <json> --admission <json> --watch <json> --gates-pass [--signed-by A,B]
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -33,7 +34,7 @@ function opt(name, dflt = null) {
 const hasFlag = name => argv.includes(name);
 const ROOT = path.resolve(opt('--root', path.join(__dirname, '..')));
 const EXCH = path.resolve(opt('--exchange', path.join(ROOT, '.nova-annotation-exchange')));
-const ENV_FILE = path.resolve(opt('--llm-env-file', '/root/.codebuddy/nova-llm.env'));
+const ENV_FILE = path.resolve(opt('--llm-env-file', path.join(os.homedir(), '.codebuddy', 'nova-llm.env')));
 
 if (!fs.existsSync(path.join(ROOT, 'nova', 'eval', 'activationPlan.js'))) {
   console.error('FAIL: --root 不是含 nova/ 的 dev 根目录: ' + ROOT);
@@ -82,7 +83,7 @@ const getProvider = async () => {
   const { JUDGE_MODES } = await imp('src/judge.js');
   const provider = createLlmProvider({ env });
   if (!provider.configured) {
-    console.error('FAIL: S01_NOT_READY: ' + provider.status + '（需先在 /root/.codebuddy/nova-llm.env 配置真实三项）');
+    console.error('FAIL: S01_NOT_READY: ' + provider.status + '（需先在 ' + ENV_FILE + ' 配置真实三项）');
     process.exit(3);
   }
   return { provider, JUDGE_MODES, envFileExists: loaded.exists };
