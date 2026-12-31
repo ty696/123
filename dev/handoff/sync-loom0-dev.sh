@@ -31,6 +31,7 @@ HANDOFF_LLM_SETUP="/workspace/handoff/nova-llm-setup.sh"
 HANDOFF_LLM_WIZARD="/workspace/handoff/nova-llm-wizard.sh"
 HANDOFF_ANNOTATION_KIT="/workspace/handoff/nova-annotation-kit.mjs"
 HANDOFF_ANNOTATION_FORM="/workspace/handoff/nova-annotation-blank-form.json"
+HANDOFF_ANNOTATION_GUIDE="/workspace/handoff/nova-annotation-采集指引.md"
 HANDOFF_CATCHUP_LIST="/workspace/handoff/上线补同步清单.md"
 TOOLING_DIR="/workspace/tooling"
 
@@ -100,7 +101,7 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_CATCHUP_LIST" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_CATCHUP_LIST" \
              /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md /workspace/handoff/E-衔接包.md \
              /workspace/handoff/F-衔接包.md /workspace/handoff/catchup.ps1 /workspace/handoff/任务派发板.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
@@ -202,6 +203,7 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_LLM_WIZARD" ] && cp "$HANDOFF_LLM_WIZARD" dev/handoff/nova-llm-wizard.sh
 [ -f "$HANDOFF_ANNOTATION_KIT" ] && cp "$HANDOFF_ANNOTATION_KIT" dev/handoff/nova-annotation-kit.mjs
 [ -f "$HANDOFF_ANNOTATION_FORM" ] && cp "$HANDOFF_ANNOTATION_FORM" dev/handoff/nova-annotation-blank-form.json
+[ -f "$HANDOFF_ANNOTATION_GUIDE" ] && cp "$HANDOFF_ANNOTATION_GUIDE" dev/handoff/
 chmod +x dev/handoff/*.sh 2>/dev/null || true
 [ -f "$HANDOFF_CATCHUP_LIST" ] && cp "$HANDOFF_CATCHUP_LIST" dev/handoff/上线补同步清单.md
 mkdir -p dev/tooling
@@ -222,6 +224,11 @@ log "→ 校验 JS 语法 ..."
 for f in $(find dev/loom0 dev/nova dev/audit dev/handoff dev/tooling -name '*.js'); do node --check "$f"; done
 for f in $(find dev/handoff dev/tooling -name '*.mjs'); do node --check "$f"; done
 for f in $(find dev/handoff -name '*.sh'); do bash -n "$f"; done
+log "→ 校验 S02 空表单与当前套件派生一致性 ..."
+if ! node dev/handoff/nova-annotation-kit.mjs verify-form >/dev/null; then
+  summary "FAIL_ANNOTATION_FORM" "dev/handoff/nova-annotation-blank-form.json 与当前套件派生结果不一致，已中止推送"
+  exit 1
+fi
 
 if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
   printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
