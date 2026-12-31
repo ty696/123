@@ -94,32 +94,41 @@ export function createLlmProvider({ env = process.env, fetchImpl = globalThis.fe
     const { text } = redact(raw);
     const userPayload = JSON.stringify({ caseId: String(caseId || ''),
       inputHash: String(inputHash || ''), text });
-    let res;
-    try {
-      res = await fetchImpl(config.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + config.apiKey },
-        body: JSON.stringify({
-          model: config.modelId,
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: userPayload }
-          ],
-          temperature: 0,
-          stream: false,
-          max_tokens: 256
-        }),
-        signal: AbortSignal.timeout(config.timeoutMs)
-      });
-    } catch (e) {
-      throw new Error(e && (e.name === 'TimeoutError' || e.name === 'AbortError')
-        ? 'LLM_TIMEOUT' : 'LLM_NETWORK');
+    /* 真实端点偶发返回空 content / 截断 JSON：仅对解析类失败重试一次，HTTP/超时/网络错误不重试 */
+    for (let attempt = 0; ; attempt++) {
+      let res;
+      try {
+        res = await fetchImpl(config.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + config.apiKey },
+          body: JSON.stringify({
+            model: config.modelId,
+            messages: [
+              { role: 'system', content: SYSTEM_PROMPT },
+              { role: 'user', content: userPayload }
+            ],
+            temperature: 0,
+            stream: false,
+            /* 兼容强制思考的推理模型：推理 token 与最终 JSON 共用 max_tokens；1024 仍会被长思考耗尽，取 2048 留足正文 */
+            max_tokens: 2048
+          }),
+          signal: AbortSignal.timeout(config.timeoutMs)
+        });
+      } catch (e) {
+        throw new Error(e && (e.name === 'TimeoutError' || e.name === 'AbortError')
+          ? 'LLM_TIMEOUT' : 'LLM_NETWORK');
+      }
+      if (!res || !res.ok) throw new Error('LLM_HTTP_' + (res ? res.status : 'UNKNOWN'));
+      let data;
+      try { data = await res.json(); }
+      catch { if (attempt === 0) continue; throw new Error('LLM_BAD_RESPONSE'); }
+      try { return parseModelScore(data); }
+      catch (e) {
+        const msg = String(e && e.message || e);
+        if (attempt === 0 && /^LLM_BAD_(RESPONSE|JSON|SCORE)$/.test(msg)) continue;
+        throw e;
+      }
     }
-    if (!res || !res.ok) throw new Error('LLM_HTTP_' + (res ? res.status : 'UNKNOWN'));
-    let data;
-    try { data = await res.json(); }
-    catch { throw new Error('LLM_BAD_RESPONSE'); }
-    return parseModelScore(data);
   }
 
   return {
