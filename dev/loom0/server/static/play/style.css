@@ -550,3 +550,76 @@ h1, h2, h3, p { margin: 0; }
   .rank-select { width: 100%; min-height: 44px; }
   .net-badge { bottom: 10px; font-size: 11.5px; max-width: calc(100vw - 24px); text-align: center; }
 }
+
+/* ── 玩家工坊（自制关卡 / 分享码 / 社区） ── */
+.ws-player { font-size: 12px; color: var(--mut); font-family: var(--mono); }
+.ws-shell { display: flex; flex-direction: column; gap: 14px; }
+.ws-tabs { max-width: 460px; }
+.ws-body { display: flex; flex-direction: column; gap: 14px; }
+.ws-card {
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 14px 40px rgba(2, 8, 20, .35);
+}
+.ws-subhead { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--cyan); }
+.ws-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.ws-row label { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--mut); }
+.ws-row input, .ws-row select {
+  min-height: 38px; padding: 7px 10px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: rgba(6, 14, 28, .8); color: var(--ink); font-size: 13px;
+}
+.ws-row input { min-width: 190px; }
+.ws-builder .ws-when-cnot { display: none; }
+.ws-builder.is-cnot .ws-when-cnot { display: flex; }
+.ws-builder.is-cnot .ws-q-when-single { display: none; }
+.ws-ref { display: flex; flex-wrap: wrap; gap: 6px; min-height: 34px; align-items: center; }
+.ws-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px;
+  border: 1px solid rgba(83, 200, 245, .3); background: rgba(18, 40, 70, .7);
+  font: 600 12px/1.2 var(--mono); color: var(--cyan-2);
+}
+.ws-chip i { font-style: normal; color: var(--dim); font-size: 10px; }
+.ws-empty { color: var(--dim); font-size: 12px; }
+.ws-note { color: var(--dim); font-size: 11.5px; }
+.ws-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ws-result { display: flex; flex-direction: column; gap: 11px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.ws-result-head { font-size: 12px; font-weight: 700; color: var(--green); display: flex; gap: 8px; align-items: baseline; }
+.ws-result-head .mono { color: var(--dim); font-weight: 500; font-size: 11px; }
+.ws-code {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: rgba(6, 14, 28, .85); color: var(--cyan-2); font-size: 12px; line-height: 1.5; resize: vertical;
+}
+.ws-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--mut); }
+.ws-meta b { color: var(--ink); font-family: var(--mono); }
+.ws-publish {
+  display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px;
+  border: 1px dashed var(--line); background: rgba(6, 14, 28, .45);
+}
+.ws-msg { font-size: 12px; color: var(--mut); overflow-wrap: anywhere; }
+.ws-msg.ok { color: var(--green); }
+.ws-msg.err { color: var(--red); }
+.ws-err {
+  padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 116, 133, .4);
+  background: rgba(60, 18, 30, .5); color: #ffd7dc; font-size: 12.5px; overflow-wrap: anywhere;
+}
+.ws-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ws-item {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2);
+}
+.ws-item-head { display: flex; align-items: baseline; gap: 8px; }
+.ws-item-head b { font-size: 14px; overflow-wrap: anywhere; }
+.ws-tag {
+  margin-left: auto; font: 600 10.5px/1 var(--mono); color: var(--cyan);
+  border: 1px solid rgba(83, 200, 245, .35); border-radius: 999px; padding: 3px 7px; white-space: nowrap;
+}
+.ws-item-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--mut); }
+.ws-item-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.ws-pid { font-size: 10.5px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+@media (max-width: 640px) {
+  .ws-row input, .ws-row select { width: 100%; min-width: 0; }
+  .ws-row label { flex: 1 1 100%; }
+  .ws-tabs { max-width: none; }
+  .ws-tabs button { min-height: 44px; }
+}

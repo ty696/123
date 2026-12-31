@@ -3,7 +3,7 @@
  * 策略：导航 network-first 回落缓存的 index；API GET network-first 并缓存成功响应；静态资源 cache-first。
  * 版本：资源或策略变更时递增 CACHE_VERSION。
  */
-const CACHE_VERSION = 'loom0-play-v2';
+const CACHE_VERSION = 'loom0-play-v3';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 const SCOPE = new URL('./', self.location.href).href;
@@ -15,6 +15,7 @@ const PRECACHE = [
   './style.css',
   './app.js',
   './rank.js',
+  './workshop.js',
   './api.js',
   './progress.js',
   './audio.js',
@@ -30,6 +31,9 @@ const PRECACHE = [
   '../kernel/pauli.js',
   '../kernel/invariant.js',
   '../kernel/audio.js',
+  '../kernel/editor.js',
+  '../kernel/level.js',
+  '../kernel/fingerprint.js',
   /* 关卡清单：离线启动时首页关卡地图与关卡预取依赖它 */
   '../api/levels'
 ].map((p) => new URL(p, SCOPE).href);

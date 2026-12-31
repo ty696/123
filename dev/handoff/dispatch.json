@@ -234,6 +234,50 @@
         "结论落 audit/C-LOOM0-里程碑2-对抗验收.md 并署名 C"
       ],
       "verify": "node handoff/coordinator.mjs verify T-16"
+    },
+    {
+      "id": "T-17",
+      "owner": "E",
+      "title": "LOOM-0 可玩版里程碑 3 独立验收（玩家工坊：造关/分享码/社区）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "E-LOOM0-里程碑3",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "验证 /play/ 首页新增「玩家工坊」入口（顶栏与 hero）及工坊三个 tab 切换",
+        "造关：参考解构建（H/S/S†/CNOT、2–4 比特、余量 0–5）、生成分享码、复制、试玩；UGC 结算无排行榜提交按钮、不写主线星数与进度",
+        "发布/社区/导入：POST /api/community/publish 成功与重复/非法码失败提示；社区卡片试玩取回分享码再解码；坏码/篡改码明确报错不白屏",
+        "离线与回归：工坊离线提示、主线 30 关/每日挑战/排行榜/PWA 离线不回归、移动端 390px 无横向溢出",
+        "结论落 audit/E-LOOM0-里程碑3-验收报告.md 并署名 E；不得改 A 写域文件"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-17"
+    },
+    {
+      "id": "T-18",
+      "owner": "C",
+      "title": "LOOM-0 可玩版里程碑 3 对抗性验收（分享码篡改/UGC 边界/社区接口）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "C-LOOM0-里程碑3",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "分享码对抗：篡改正文/校验位/版本/预算/参考解越界/超长码/非法字符 → 客户端与服务端 decodeLevelShare 必须拒绝，错误提示不泄露堆栈",
+        "发布接口对抗：伪造 code/非法作者标题标签/标签超限/重复发布/限流 → 服务端拒绝或按预期 409/429，不得写入非法记录",
+        "边界：UGC 不进入主线榜、每日榜与主线星数；社区试玩不能绕过分享码校验；SW 不缓存 POST 响应、不把他人分享码与本地状态错配",
+        "子路径：/games/loom0/play/ 下 workshop.js 与 /kernel/editor.js 相对导入正确",
+        "结论落 audit/C-LOOM0-里程碑3-对抗验收.md 并署名 C"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-18"
     }
   ]
 }

@@ -38,6 +38,7 @@ HANDOFF_DISPATCH="/workspace/handoff/dispatch.json"
 HANDOFF_COORDINATOR="/workspace/handoff/coordinator.mjs"
 HANDOFF_CATCHUP_LIST="/workspace/handoff/上线补同步清单.md"
 HANDOFF_COMMIT_GUIDE="/workspace/handoff/提交说明.md"
+HANDOFF_ACCEPTANCE="/workspace/handoff/LOOM-0-验收手册.md"
 TOOLING_DIR="/workspace/tooling"
 
 SKIP_TEST=0
@@ -121,7 +122,7 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_ACTIVATION_RUNNER" "$HANDOFF_ACTIVATION_PIPELINE" "$HANDOFF_CATCHUP_LIST" "$HANDOFF_COMMIT_GUIDE" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_ACTIVATION_RUNNER" "$HANDOFF_ACTIVATION_PIPELINE" "$HANDOFF_CATCHUP_LIST" "$HANDOFF_COMMIT_GUIDE" "$HANDOFF_ACCEPTANCE" \
              /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md /workspace/handoff/E-衔接包.md \
              /workspace/handoff/F-衔接包.md /workspace/handoff/catchup.ps1 /workspace/handoff/任务派发板.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
@@ -243,6 +244,7 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 chmod +x dev/handoff/*.sh 2>/dev/null || true
 [ -f "$HANDOFF_CATCHUP_LIST" ] && cp "$HANDOFF_CATCHUP_LIST" dev/handoff/上线补同步清单.md
 [ -f "$HANDOFF_COMMIT_GUIDE" ] && cp "$HANDOFF_COMMIT_GUIDE" dev/handoff/提交说明.md
+[ -f "$HANDOFF_ACCEPTANCE" ] && cp "$HANDOFF_ACCEPTANCE" dev/handoff/LOOM-0-验收手册.md
 mkdir -p dev/tooling
 if [ -d "$TOOLING_DIR" ]; then cp -r "$TOOLING_DIR"/. dev/tooling/; fi
 [ -f "/workspace/handoff/C-衔接包.md" ] && cp "/workspace/handoff/C-衔接包.md" dev/handoff/

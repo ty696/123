@@ -11,6 +11,7 @@ import { renderStage, gateShort } from './stage.js';
 import { renderStateView, renderTargetView } from './state-view.js';
 import { setSound, playGateCue, playNamed } from './audio.js';
 import { renderRankScreen } from './rank.js';
+import { renderWorkshop, buildShare, parseShare, normalizeDraft, MAX_REF } from './workshop.js';
 
 const TIER_NAMES = {
   1: '教学 · 分束', 2: '教学 · 干涉', 3: '进阶 · 同步',
@@ -28,6 +29,12 @@ const S = {
   daily: null,
   dailyLoading: false,
   rank: { tab: 'daily', levelId: 1, date: '', items: [], count: 0, loading: false, error: null, verify: null },
+  workshop: {
+    tab: 'make', n: 2, name: '', slack: 0, ref: [], draft: { gate: 'H', q: 0, c: 0, t: 1 },
+    built: null, buildErr: '', codeIn: '', importErr: '',
+    publish: { author: '', title: '', tags: '', busy: false, msg: '', msgKind: '' },
+    community: { loading: false, error: null, items: [], loaded: false, playingId: '' }
+  },
   cur: null,
   timer: null,
   navSeq: 0,
@@ -97,6 +104,8 @@ function renderHome() {
   home.hidden = false;
   play.hidden = true;
   if (rank) rank.hidden = true;
+  const wsHost = $('#screen-workshop');
+  if (wsHost) wsHost.hidden = true;
   $('#modal-root').innerHTML = '';
   const p = S.progress;
   const cleared = clearedCount(p);
@@ -132,6 +141,7 @@ function renderHome() {
     <header class="topbar">
       <div class="brand"><span class="brand-mark">◈</span><span class="brand-name">LOOM-0</span><span class="brand-sub">量子织机</span></div>
       <div class="top-actions">
+        <button class="btn ghost" data-act="workshop">✦ 玩家工坊</button>
         <button class="btn ghost rank-btn" data-act="rank" data-tab="daily">★ 排行榜</button>
         <button class="btn ghost" data-act="toggle-sound">${soundOn ? '♪ 音效 开' : '♪ 音效 关'}</button>
         <button class="btn ghost" data-act="toggle-unlock">${p.unlockAll ? '试玩模式：已全解锁' : '试玩模式：关'}</button>
@@ -144,6 +154,7 @@ function renderHome() {
         <p>每一关给出一个目标稳定子态和三项预算：门数、相干、周期。选一道门，再点比特线，一步步把答案织出来。</p>
         <div class="hero-actions">
           <button class="btn primary" data-act="level" data-id="${continueId}">▶ ${cleared ? '继续第 ' + continueId + ' 关' : '从第 1 关开始'}</button>
+          <button class="btn ghost" data-act="workshop">✦ 玩家工坊 · 造关</button>
         </div>
         <div class="hero-stats">
           <div class="stat"><b>${cleared}<i>/${total}</i></b><span>已通关</span></div>
@@ -239,44 +250,81 @@ async function startLevelById(id, dailyCtx = null) {
   startLevel(level, dailyCtx);
 }
 
-function startLevel(level, dailyCtx = null) {
+function instrText(ins) {
+  if (!ins) return '';
+  return ins.g === 'CNOT' ? `CNOT q${ins.c}→q${ins.t}` : `${ins.g === 'SDG' ? 'S†' : ins.g} q${ins.q}`;
+}
+
+/* UGC 关卡没有主线关卡那样的 exactOptimal 字段，单独给一份轻教程（不改内核契约） */
+function customTutorial(level) {
+  const ref = level.proof.reference.instrs;
+  const first = ref[0];
+  const par = level.proof.reference.metrics.gates;
+  const b = level.budget;
+  return {
+    levelId: level.id, name: level.name, tier: 'UGC', introduces: [],
+    goal: { n: level.n, targetKey: level.targetKey, budget: b },
+    steps: [
+      { title: '读目标', body: `本关 ${level.n} 个比特，目标稳定子生成元：${level.targetKey.replace(/;/g, ' / ')}。预算：门数 ≤ ${b.maxGates}、相干 ≤ ${b.coherence}、周期 ≤ ${b.maxDepth}。`, check: 'read-goal' },
+      { title: '参考解思路', body: `造关者用 ${ref.length} 道门织出了目标态，第一道是 ${instrText(first)}。你不必和它完全一样：门数不超过 par（${par}）就是三星。`, check: 'first-move' },
+      { title: '动手试一试', body: '先放下这道门，观察右侧量子态变化；卡住了就点「参考解」填入，再用撤销重做微调。', check: 'first-move' }
+    ],
+    hints: [
+      `预算：门数 ≤ ${b.maxGates}、相干 ≤ ${b.coherence}、周期 ≤ ${b.maxDepth}；参考解 ${ref.length} 道门，par ${par}。`,
+      `第一道参考门：${instrText(first)}。`,
+      '点「参考解」可以一次填入造关者的路径（本关最多 1 星），再自己改写。'
+    ],
+    estimatedSeconds: 30
+  };
+}
+
+function startLevel(level, dailyCtx = null, custom = false) {
   clearTimeout(S.timer);
-  const firstTime = !(S.progress.levels[level.id] && S.progress.levels[level.id].cleared);
-  const introduces = computeIntroduces(level.id);
-  const tutorial = tutorialForLevel(level, introduces);
+  const isCustom = !!custom;
+  const firstTime = !isCustom && !(S.progress.levels[level.id] && S.progress.levels[level.id].cleared);
+  const introduces = isCustom ? [] : computeIntroduces(level.id);
+  const tutorial = isCustom ? customTutorial(level) : tutorialForLevel(level, introduces);
   const target = StabilizerTableau.fromCanonicalKey(level.targetKey, level.n);
   S.cur = {
     level,
+    custom: isCustom,
     tutorial,
     daily: dailyCtx ? { date: dailyCtx.date, meta: dailyCtx.meta } : null,
     instrs: [], undo: [], redo: [], viewStep: 0,
     tool: level.gateSet[0] || null, cnotControl: null,
     hintsShown: 0, assisted: false, solved: false, running: false, modalOpen: false,
-    tab: (level.tier === 1 && firstTime) ? 'guide' : 'state',
+    tab: (!isCustom && level.tier === 1 && firstTime) ? 'guide' : 'state',
     targetLabels: stabilizerLabels(target),
     overToastAt: -1
   };
   S.screen = 'play';
   renderPlayShell();
   refreshPlay();
-  if (level.tier === 1 && firstTime) toast('第一次织态？跟着右侧「引导」走三步，或直接点门开始。', 'hint');
+  if (isCustom) toast('自制关卡：目标态由分享码里的参考解决定，通关不计入主线进度。', 'hint');
+  else if (level.tier === 1 && firstTime) toast('第一次织态？跟着右侧「引导」走三步，或直接点门开始。', 'hint');
 }
 
 function renderPlayShell() {
   const cur = S.cur, lv = cur.level;
   const home = $('#screen-home'), play = $('#screen-play');
   const rank = $('#screen-rank');
+  const wsHost = $('#screen-workshop');
   home.hidden = true;
   if (rank) rank.hidden = true;
+  if (wsHost) wsHost.hidden = true;
   play.hidden = false;
   const dailyTag = cur.daily ? ` · 每日挑战 ${esc(cur.daily.date)}` : '';
   const soundOn = S.progress.sound !== false;
+  const backAct = cur.custom ? 'workshop' : 'home';
+  const backLabel = cur.custom ? '← 工坊' : '← 关卡';
+  const idText = cur.custom ? 'UGC' : String(lv.id).padStart(2, '0');
+  const subText = cur.custom ? '玩家工坊 · 自制关卡（不计入主线进度与排行榜）' : `第 ${lv.tier} 章 · ${esc(lv.tierName || TIER_NAMES[lv.tier])}${dailyTag}`;
   play.innerHTML = `
     <header class="topbar game-top">
-      <button class="btn ghost" data-act="home">← 关卡</button>
+      <button class="btn ghost" data-act="${backAct}">${backLabel}</button>
       <div class="level-title">
-        <span class="lid">${String(lv.id).padStart(2, '0')}</span>
-        <div><h2>${esc(shortName(lv.name))}</h2><span class="sub">第 ${lv.tier} 章 · ${esc(lv.tierName || TIER_NAMES[lv.tier])}${dailyTag}</span></div>
+        <span class="lid">${idText}</span>
+        <div><h2>${esc(cur.custom ? lv.name : shortName(lv.name))}</h2><span class="sub">${subText}</span></div>
       </div>
       <div class="top-actions">
         <button class="btn ghost" data-act="hint" id="btn-hint">提示 <b>${cur.hintsShown}/3</b></button>
@@ -630,6 +678,9 @@ function finishLevel(m) {
     S.progress.daily[cur.daily.date] = rec;
     saveProgress(S.progress);
     saved = { record: rec, improved: stars > (prev.stars || 0) };
+  } else if (cur.custom) {
+    /* 自制关卡不计入主线进度/星数，也不写主线榜 */
+    saved = null;
   } else {
     saved = recordClear(S.progress, lv.id, { gates: m.gates, coherence: m.coherence, depth: m.depth, stars, assisted: cur.assisted });
   }
@@ -640,11 +691,12 @@ function finishLevel(m) {
 function showResultModal(m, par, stars, saved) {
   const cur = S.cur, lv = cur.level;
   cur.modalOpen = true;
-  const nextId = cur.daily ? null : (lv.id < S.campaign.length ? lv.id + 1 : null);
+  const isCustom = !!cur.custom;
+  const nextId = (cur.daily || isCustom) ? null : (lv.id < S.campaign.length ? lv.id + 1 : null);
   const root = $('#modal-root');
   root.innerHTML = `<div class="modal-backdrop">
     <div class="modal result" role="dialog" aria-modal="true" aria-label="关卡完成">
-      <div class="r-kicker">${cur.daily ? '今日挑战完成' : '目标态已织成'}</div>
+      <div class="r-kicker">${cur.daily ? '今日挑战完成' : isCustom ? '自制关卡通关' : '目标态已织成'}</div>
       <h2>${esc(lv.name)}</h2>
       <div class="r-stars" aria-label="${stars} 星">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
       ${cur.assisted ? '<div class="r-assist">已使用参考解 · 本关最多 1 星</div>' : ''}
@@ -653,18 +705,22 @@ function showResultModal(m, par, stars, saved) {
         <div><span>相干</span><b>${m.coherence}</b><i>预算 ${lv.budget.coherence}</i></div>
         <div><span>周期</span><b>${m.depth}</b><i>预算 ${lv.budget.maxDepth}</i></div>
       </div>
-      <div class="r-submit">
+      ${isCustom
+        ? '<div class="r-submit"><span class="submit-out">自制关卡（UGC）不计入主线进度、星数与排行榜</span></div>'
+        : `<div class="r-submit">
         <label for="player-name">织者名</label>
         <input id="player-name" maxlength="24" value="${esc(S.progress.playerId)}" autocomplete="off">
         <button class="btn" data-act="submit" id="btn-submit">写入排行榜</button>
         <span id="submit-out" class="submit-out"></span>
-      </div>
+      </div>`}
       <div class="r-actions">
-        ${nextId
-          ? `<button class="btn primary" data-act="next">下一关 →</button>`
-          : `<button class="btn primary" data-act="home">${cur.daily ? '返回关卡' : '全部通关 · 返回关卡'}</button>`}
+        ${isCustom
+          ? '<button class="btn primary" data-act="workshop">返回工坊</button>'
+          : nextId
+            ? `<button class="btn primary" data-act="next">下一关 →</button>`
+            : `<button class="btn primary" data-act="home">${cur.daily ? '返回关卡' : '全部通关 · 返回关卡'}</button>`}
         <button class="btn" data-act="retry">再玩一次</button>
-        <button class="btn ghost" data-act="rank" data-tab="${cur.daily ? 'daily' : 'level'}" data-level="${cur.daily ? '' : lv.id}">查看排行榜</button>
+        ${isCustom ? '' : `<button class="btn ghost" data-act="rank" data-tab="${cur.daily ? 'daily' : 'level'}" data-level="${cur.daily ? '' : lv.id}">查看排行榜</button>`}
         ${nextId ? '<button class="btn ghost" data-act="home">关卡列表</button>' : ''}
       </div>
     </div>
@@ -693,6 +749,7 @@ async function nextLevel() {
   const lv = cur.level;
   const daily = cur.daily;
   closeModal();
+  if (cur.custom) { openWorkshop(); return; }
   if (daily) { renderHome(); return; }
   if (lv.id >= S.campaign.length) { renderHome(); return; }
   await startLevelById(lv.id + 1);
@@ -700,7 +757,7 @@ async function nextLevel() {
 
 async function submitScore() {
   const cur = S.cur;
-  if (!cur || !cur.solved) return;
+  if (!cur || !cur.solved || cur.custom) return;
   const out = $('#submit-out');
   const btn = $('#btn-submit');
   const input = $('#player-name');
@@ -733,6 +790,172 @@ async function submitScore() {
   }
 }
 
+/* ── 玩家工坊（自制关卡 / 分享码 / 社区） ── */
+function openWorkshop() {
+  clearTimeout(S.timer);
+  S.screen = 'workshop';
+  S.cur = null;
+  $('#screen-home').hidden = true;
+  $('#screen-play').hidden = true;
+  const rank = $('#screen-rank');
+  if (rank) rank.hidden = true;
+  const host = $('#screen-workshop');
+  if (host) host.hidden = false;
+  $('#modal-root').innerHTML = '';
+  if (!S.progress.playerId) ensurePlayerId(S.progress);
+  if (!S.workshop.publish.author) S.workshop.publish.author = S.progress.playerId;
+  renderWorkshopScreen();
+  if (S.workshop.tab === 'community') loadCommunity(false);
+}
+
+function renderWorkshopScreen() {
+  if (S.screen !== 'workshop') return;
+  const host = $('#screen-workshop');
+  if (!host) return;
+  host.innerHTML = renderWorkshop(S.workshop, { playerId: S.progress.playerId || '' });
+}
+
+async function loadCommunity(force = false) {
+  const c = S.workshop.community;
+  if (c.loading) return;
+  if (!force && c.loaded) { renderWorkshopScreen(); return; }
+  c.loading = true;
+  c.error = null;
+  renderWorkshopScreen();
+  const res = await api('community?limit=30');
+  c.loading = false;
+  if (res.ok && Array.isArray(res.data.items)) {
+    c.items = res.data.items;
+    c.loaded = true;
+  } else if (res.data && res.data.code === 'NETWORK') {
+    c.error = '离线：社区列表需要联网；联网后点「刷新社区关卡」。';
+  } else {
+    c.error = '社区列表载入失败：' + ((res.data && (res.data.detail || res.data.code)) || ('HTTP_' + res.http));
+  }
+  if (S.screen === 'workshop') renderWorkshopScreen();
+}
+
+function addRefInstr() {
+  const w = S.workshop;
+  if (w.ref.length >= MAX_REF) { toast('参考解最多 ' + MAX_REF + ' 道门', 'warn'); return; }
+  const d = normalizeDraft(w);
+  w.ref.push(d.gate === 'CNOT' ? { g: 'CNOT', c: d.c, t: d.t } : { g: d.gate, q: d.q });
+  w.built = null;
+  w.buildErr = '';
+  renderWorkshopScreen();
+}
+
+function runBuild() {
+  const w = S.workshop;
+  const r = buildShare(w);
+  if (r.ok) {
+    w.built = { code: r.code, level: r.level };
+    w.buildErr = '';
+    w.publish.msg = '';
+    w.publish.msgKind = '';
+    toast('分享码已生成', 'ok');
+  } else {
+    w.built = null;
+    w.buildErr = r.error;
+    toast(r.error, 'warn');
+  }
+  if (S.screen === 'workshop') renderWorkshopScreen();
+}
+
+function playShareCode(code, onError = null) {
+  const r = parseShare(code);
+  if (!r.ok) {
+    if (onError) onError(r.error);
+    else toast('分享码无效：' + r.error, 'err');
+    return false;
+  }
+  startLevel(r.level, null, true);
+  return true;
+}
+
+function runImport() {
+  const w = S.workshop;
+  const r = parseShare(w.codeIn);
+  if (!r.ok) {
+    w.importErr = r.error;
+    if (S.screen === 'workshop') renderWorkshopScreen();
+    toast('分享码无效：' + r.error, 'err');
+    return;
+  }
+  w.importErr = '';
+  startLevel(r.level, null, true);
+}
+
+async function playCommunity(publishId) {
+  const c = S.workshop.community;
+  if (!publishId || c.playingId) return;
+  c.playingId = publishId;
+  c.error = null;
+  renderWorkshopScreen();
+  const res = await api('community/' + encodeURIComponent(publishId));
+  c.playingId = '';
+  if (S.screen === 'workshop') renderWorkshopScreen();
+  if (!res.ok || !res.data.record || !res.data.record.code) {
+    toast('社区关卡载入失败：' + ((res.data && (res.data.detail || res.data.code)) || ('HTTP_' + res.http)), 'err');
+    return;
+  }
+  playShareCode(res.data.record.code);
+}
+
+async function publishBuilt() {
+  const w = S.workshop;
+  if (!w.built) { toast('先点「生成分享码」', 'warn'); return; }
+  if (w.publish.busy) return;
+  if (navigator.onLine === false) {
+    w.publish.msg = '当前离线：联网后再发布。';
+    w.publish.msgKind = 'err';
+    renderWorkshopScreen();
+    return;
+  }
+  const author = String(w.publish.author || S.progress.playerId || '').trim().slice(0, 24);
+  const title = (String(w.publish.title || '').trim() || String(w.name || '').trim() || '未命名关卡').slice(0, 40);
+  const tags = [...new Set(String(w.publish.tags || '').split(/[,，\s]+/).map((s) => s.trim()).filter(Boolean))]
+    .slice(0, 5).map((s) => s.slice(0, 12));
+  if (!author) { w.publish.msg = '请填写作者名'; w.publish.msgKind = 'err'; renderWorkshopScreen(); return; }
+  w.publish.busy = true;
+  w.publish.msg = '';
+  renderWorkshopScreen();
+  const res = await api('community/publish', { method: 'POST', body: { code: w.built.code, author, title, tags } });
+  w.publish.busy = false;
+  if (res.ok) {
+    const pid = res.data.record && res.data.record.publishId;
+    w.publish.msg = '已发布到社区' + (pid ? ' · ' + pid : '') + '（可到「社区」页查看）';
+    w.publish.msgKind = 'ok';
+    w.community.loaded = false;
+    toast('已发布到社区', 'ok');
+  } else {
+    w.publish.msg = '发布失败：' + ((res.data && (res.data.detail || res.data.reason || res.data.code)) || ('HTTP_' + res.http));
+    w.publish.msgKind = 'err';
+    toast('发布失败', 'err');
+  }
+  if (S.screen === 'workshop') renderWorkshopScreen();
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true, () => false);
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    return Promise.resolve(!!ok);
+  } catch (e) {
+    return Promise.resolve(false);
+  }
+}
+
 /* ── 排行榜 ── */
 async function openRank(tab = 'daily', levelId = 0) {
   clearTimeout(S.timer);
@@ -744,6 +967,8 @@ async function openRank(tab = 'daily', levelId = 0) {
   $('#screen-home').hidden = true;
   $('#screen-play').hidden = true;
   $('#screen-rank').hidden = false;
+  const wsHost = $('#screen-workshop');
+  if (wsHost) wsHost.hidden = true;
   $('#modal-root').innerHTML = '';
   if (!S.campaign.length) await loadCampaign();
   await loadRank();
@@ -795,6 +1020,7 @@ async function verifyBoard() {
 function refreshCurrentScreen() {
   if (S.screen === 'home') renderHome();
   else if (S.screen === 'rank') renderRank();
+  else if (S.screen === 'workshop') renderWorkshopScreen();
   else refreshPlay();
 }
 
@@ -809,6 +1035,37 @@ async function onGlobalClick(e) {
   if (act) {
     switch (act) {
       case 'home': closeModal(); renderHome(); break;
+      case 'workshop': closeModal(); openWorkshop(); break;
+      case 'ws-tab': {
+        const tab = el.getAttribute('data-tab');
+        S.workshop.tab = ['make', 'import', 'community'].includes(tab) ? tab : 'make';
+        renderWorkshopScreen();
+        if (S.workshop.tab === 'community') loadCommunity(false);
+        break;
+      }
+      case 'ws-add-ref': addRefInstr(); break;
+      case 'ws-undo-ref': {
+        if (S.workshop.ref.length) S.workshop.ref.pop();
+        S.workshop.built = null;
+        S.workshop.buildErr = '';
+        renderWorkshopScreen();
+        break;
+      }
+      case 'ws-build': runBuild(); break;
+      case 'ws-copy': {
+        if (S.workshop.built) {
+          copyText(S.workshop.built.code).then((ok) => toast(ok ? '分享码已复制' : '复制失败：请长按/手动复制', ok ? 'ok' : 'warn'));
+        }
+        break;
+      }
+      case 'ws-play-built': {
+        if (S.workshop.built) startLevel(S.workshop.built.level, null, true);
+        break;
+      }
+      case 'ws-import': runImport(); break;
+      case 'ws-community-refresh': loadCommunity(true); break;
+      case 'ws-community-play': await playCommunity(el.getAttribute('data-id')); break;
+      case 'ws-publish': await publishBuilt(); break;
       case 'rank': {
         const tab = el.getAttribute('data-tab') || 'daily';
         const lv = Number(el.getAttribute('data-level')) || 0;
@@ -935,10 +1192,52 @@ function boot() {
   document.addEventListener('keydown', onGlobalKey);
   document.addEventListener('change', (e) => {
     const t = e.target;
-    if (t && t.id === 'rank-level') {
+    if (!t || !t.id) return;
+    if (t.id === 'rank-level') {
       S.rank.levelId = Math.max(1, Number(t.value) || 1);
       loadRank();
+      return;
     }
+    if (S.screen !== 'workshop') return;
+    const w = S.workshop;
+    if (t.id === 'ws-n') {
+      w.n = Math.max(2, Math.min(4, Number(t.value) || 2));
+      normalizeDraft(w);
+      w.built = null;
+      w.buildErr = '';
+      renderWorkshopScreen();
+    } else if (t.id === 'ws-gate') {
+      w.draft.gate = t.value;
+      normalizeDraft(w);
+      renderWorkshopScreen();
+    } else if (t.id === 'ws-q') {
+      w.draft.q = Number(t.value) || 0;
+      normalizeDraft(w);
+      renderWorkshopScreen();
+    } else if (t.id === 'ws-c') {
+      w.draft.c = Number(t.value) || 0;
+      normalizeDraft(w);
+      renderWorkshopScreen();
+    } else if (t.id === 'ws-t') {
+      w.draft.t = Number(t.value) || 0;
+      normalizeDraft(w);
+      renderWorkshopScreen();
+    } else if (t.id === 'ws-slack') {
+      w.slack = Math.max(0, Number(t.value) || 0);
+      w.built = null;
+      w.buildErr = '';
+      renderWorkshopScreen();
+    }
+  });
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t || !t.id) return;
+    const w = S.workshop;
+    if (t.id === 'ws-name') w.name = t.value.slice(0, 40);
+    else if (t.id === 'ws-code-in') { w.codeIn = t.value; w.importErr = ''; }
+    else if (t.id === 'ws-author') w.publish.author = t.value.slice(0, 24);
+    else if (t.id === 'ws-title') w.publish.title = t.value.slice(0, 40);
+    else if (t.id === 'ws-tags') w.publish.tags = t.value.slice(0, 80);
   });
   setupOffline();
   loadCampaign().then(() => loadDaily());
