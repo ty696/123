@@ -323,6 +323,26 @@
   </div>
 </footer>
 
+<!-- 商品详情弹窗 + 大图查看（照老站：点卡片看详情，点图全屏放大） -->
+<div class="pd-mask" id="pDetail" aria-hidden="true">
+  <div class="pd-box" role="dialog" aria-modal="true" aria-label="商品详情">
+    <button class="pd-close" id="pdClose" type="button" aria-label="关闭">×</button>
+    <div class="pd-main" id="pdMain" title="点击查看大图"></div>
+    <div class="pd-title" id="pdTitle"></div>
+    <div class="pd-sub" id="pdSub"></div>
+    <div class="pd-price" id="pdPrice">批发价面议 <small>实体门店专供</small></div>
+    <div class="pd-actions">
+      <button class="btn btn-primary" id="pdAsk" type="button">💬 咨询这款产品</button>
+      <a class="btn btn-ghost" href="tel:13577420308">📞 135-7742-0308</a>
+    </div>
+    <div class="pd-contact"><b>📞 订购方式</b><br>实体门店专供批发 · 请拨打上方电话或到店咨询（曲靖市麒麟区君子兰美容美发用品销售部）</div>
+  </div>
+</div>
+<div class="plb" id="pLightbox" aria-hidden="true">
+  <button class="plb-close" id="plbClose" type="button" aria-label="关闭大图">×</button>
+  <img id="pLightboxImg" src="" alt="">
+</div>
+
 <!-- AI 客服浮窗 -->
 <button class="ai-fab" id="aiFab" aria-label="打开 AI 客服"><span class="dot"></span><span>AI 客服 · 有问必答</span></button>
 <section class="ai-panel" id="aiPanel" aria-label="AI 客服对话">

@@ -17,11 +17,17 @@
 
   /* 商品目录 */
   function unique(arr){return Array.from(new Set(arr))}
-  function imgHTML(p){
-    var alt=p.name.replace(/"/g,'&quot;');
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+  function srcOf(p){
     var src=imgSrc(p);
-    if(!src)return '<span class=ph>✿ '+p.brand+'</span>';
-    return '<img src="'+src.split('/').map(function(seg,i){return i===src.split('/').length-1?encodeURIComponent(seg):seg}).join('/')+'" alt="'+alt+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=ph>✿ '+p.brand+'</span>\'">';
+    if(!src)return '';
+    return src.split('/').map(function(seg,i){return i===src.split('/').length-1?encodeURIComponent(seg):seg}).join('/');
+  }
+  function imgHTML(p){
+    var alt=esc(p.name);
+    var src=srcOf(p);
+    if(!src)return '<span class="ph">✿ '+esc(p.brand)+'</span>';
+    return '<img src="'+src+'" alt="'+alt+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=&quot;ph&quot;>✿ '+esc(p.brand)+'</span>\'">';
   }
   function renderChips(){
     var brands=['全部'].concat(unique((window.PRODUCTS||[]).map(function(p){return p.brand})));
@@ -31,6 +37,42 @@
     $('brandChips').querySelectorAll('button').forEach(function(b){b.onclick=function(){state.brand=b.dataset.b;renderChips();renderProducts()}});
     $('catChips').querySelectorAll('button').forEach(function(b){b.onclick=function(){state.cat=b.dataset.c;renderChips();renderProducts()}});
   }
+  /* 商品详情弹窗（照老站：卡片方图 → 点开看完整大图，点图再全屏放大） */
+  var detailList=[], detailIdx=-1;
+  function openDetail(i){
+    var p=detailList[i]; if(!p)return;
+    detailIdx=i;
+    var src=srcOf(p);
+    $('pdTitle').textContent=p.name;
+    $('pdSub').textContent='【'+(p.brand||'')+'】 '+(p.desc||'');
+    var main=$('pdMain');
+    main.innerHTML=src
+      ? '<img src="'+src+'" alt="'+esc(p.name)+'"><span class="pd-zoom">点击看大图</span>'
+      : '<span class="pd-empty">暂无图片</span>';
+    main.onclick=function(){if(src)openLightbox(src)};
+    $('pDetail').classList.add('show');
+    $('pDetail').setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+  }
+  function closeDetail(){
+    $('pDetail').classList.remove('show');
+    $('pDetail').setAttribute('aria-hidden','true');
+    document.body.style.overflow='';
+    detailIdx=-1;
+  }
+  function openLightbox(src){
+    if(!src)return;
+    $('pLightboxImg').src=src;
+    $('pLightbox').classList.add('show');
+    $('pLightbox').setAttribute('aria-hidden','false');
+  }
+  function closeLightbox(){
+    $('pLightbox').classList.remove('show');
+    $('pLightbox').setAttribute('aria-hidden','true');
+    $('pLightboxImg').src='';
+  }
+
+  /* 商品目录：恢复老站布局——按品牌分组 + 方形实拍图网格（手机 2 列 / 平板 3 列 / 桌面 4 列） */
   function renderProducts(){
     var q=(state.q||'').trim().toLowerCase();
     var list=(window.PRODUCTS||[]).filter(function(p){
@@ -41,19 +83,58 @@
     });
     if(state.sort==='brand')list.sort(function(a,b){return a.brand.localeCompare(b.brand,'zh')});
     if(state.sort==='name')list.sort(function(a,b){return a.name.localeCompare(b.name,'zh')});
+    detailList=list;
     $('catalogMeta').textContent='共找到 '+list.length+' 款产品'+(state.brand!=='全部'?' · 品牌：'+state.brand:'')+(state.cat!=='全部'?' · 分类：'+state.cat:'')+' · 批发价面议';
-    if(!list.length){$('productGrid').innerHTML='<div class="empty">没有匹配的产品，换个关键词或点「全部」重试～</div>';return}
-    $('productGrid').innerHTML=list.map(function(p){
-      return '<article class="product-card"><div class="p-img">'+imgHTML(p)+'<span class="p-badge">'+p.brand+'</span></div>'+
-        '<div class="p-body"><h4>'+p.name+'</h4><p>'+p.desc+'</p>'+
-        '<div class="p-foot"><span class="price">批发价面议</span><button data-q="'+p.name.replace(/"/g,'&quot;')+'">咨询</button></div></div></article>';
-    }).join('');
-    $('productGrid').querySelectorAll('button[data-q]').forEach(function(b){
-      b.onclick=function(){window.AIChat.open('这款产品怎么批发？'+b.dataset.q)};
+    var grid=$('productGrid');
+    if(!list.length){grid.innerHTML='<div class="empty">没有匹配的产品，换个关键词或点「全部」重试～</div>';return}
+    var groups=[], map={};
+    list.forEach(function(p){
+      var b=p.brand||'其他';
+      if(!map[b]){map[b]=[];groups.push(b)}
+      map[b].push(p);
+    });
+    var h='';
+    groups.forEach(function(b){
+      h+='<div class="brand-block"><div class="brand-title"><span>'+esc(b)+'</span><span class="bt-count">'+map[b].length+' 款</span></div><div class="product-list">';
+      map[b].forEach(function(p){
+        var i=list.indexOf(p);
+        h+='<article class="product-card" data-i="'+i+'" tabindex="0" role="button" aria-label="查看 '+esc(p.name)+' 详情">'+
+           '<div class="product-img">'+imgHTML(p)+'</div>'+
+           '<div class="product-info"><div class="p-title">'+esc(p.name)+'</div><div class="p-sub">'+esc(p.desc||'')+'</div><div class="p-price">批发价面议</div></div></article>';
+      });
+      h+='</div></div>';
+    });
+    grid.innerHTML=h;
+    grid.querySelectorAll('.product-card').forEach(function(c){
+      c.onclick=function(){openDetail(+c.dataset.i)};
+      c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(+c.dataset.i)}};
     });
   }
   $('pSearch').addEventListener('input',function(){state.q=this.value;renderProducts()});
   $('pSort').addEventListener('change',function(){state.sort=this.value;renderProducts()});
+  /* 详情弹窗事件：关闭按钮 / 点遮罩 / 咨询 / 大图与 Esc */
+  (function(){
+    var modal=$('pDetail'), lb=$('pLightbox');
+    if(modal){
+      modal.addEventListener('click',function(e){if(e.target===modal)closeDetail()});
+      $('pdClose').onclick=closeDetail;
+      $('pdAsk').onclick=function(){
+        if(detailIdx<0)return;
+        var p=detailList[detailIdx];
+        var name=p.name; closeDetail();
+        window.AIChat.open('这款产品怎么批发？'+name);
+      };
+    }
+    if(lb){
+      lb.addEventListener('click',function(e){if(e.target===lb||e.target.id==='pLightboxImg')closeLightbox()});
+      $('plbClose').onclick=closeLightbox;
+    }
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      if(lb&&lb.classList.contains('show')){closeLightbox();return}
+      if(modal&&modal.classList.contains('show'))closeDetail();
+    });
+  })();
 
   /* 全部品牌墙（原站品牌完整保留） */
   (function(){
