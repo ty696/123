@@ -37,17 +37,33 @@ HANDOFF_ACTIVATION_PIPELINE="/workspace/handoff/nova-activation-pipeline.mjs"
 HANDOFF_DISPATCH="/workspace/handoff/dispatch.json"
 HANDOFF_COORDINATOR="/workspace/handoff/coordinator.mjs"
 HANDOFF_CATCHUP_LIST="/workspace/handoff/上线补同步清单.md"
+HANDOFF_COMMIT_GUIDE="/workspace/handoff/提交说明.md"
 TOOLING_DIR="/workspace/tooling"
 
 SKIP_TEST=0
 DRY_RUN=0
-for arg in "$@"; do
-  case "$arg" in
-    --skip-test) SKIP_TEST=1 ;;
-    --dry-run)   DRY_RUN=1 ;;
-    *) echo "未知参数: $arg"; exit 2 ;;
+COMMIT_MSG=""
+COMMIT_MSG_FILE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --skip-test) SKIP_TEST=1; shift ;;
+    --dry-run)   DRY_RUN=1; shift ;;
+    -m|--message)
+      [ $# -ge 2 ] || { echo "参数 $1 需要提交说明文本"; exit 2; }
+      COMMIT_MSG="$2"; shift 2 ;;
+    -F|--message-file)
+      [ $# -ge 2 ] || { echo "参数 $1 需要文件路径"; exit 2; }
+      COMMIT_MSG_FILE="$2"; shift 2 ;;
+    *) echo "未知参数: $1（可用：--skip-test / --dry-run / -m <提交说明> / -F <说明文件>）"; exit 2 ;;
   esac
 done
+if [ -n "$COMMIT_MSG_FILE" ]; then
+  [ -f "$COMMIT_MSG_FILE" ] || { echo "提交说明文件不存在: $COMMIT_MSG_FILE"; exit 2; }
+  COMMIT_MSG="$(cat "$COMMIT_MSG_FILE")"
+fi
+if [ "$DRY_RUN" = "0" ] && [ -n "$COMMIT_MSG" ] && ! printf '%s' "$COMMIT_MSG" | grep -q '[^[:space:]]'; then
+  echo "提交说明为空，已中止"; exit 2
+fi
 
 # 单实例锁，防止定时任务与提交钩子并发
 exec 9>"$LOCK_FILE"
@@ -105,7 +121,7 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_ACTIVATION_RUNNER" "$HANDOFF_ACTIVATION_PIPELINE" "$HANDOFF_CATCHUP_LIST" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_ANNOTATION_KIT" "$HANDOFF_ANNOTATION_FORM" "$HANDOFF_ANNOTATION_GUIDE" "$HANDOFF_ACTIVATION_RUNNER" "$HANDOFF_ACTIVATION_PIPELINE" "$HANDOFF_CATCHUP_LIST" "$HANDOFF_COMMIT_GUIDE" \
              /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md /workspace/handoff/E-衔接包.md \
              /workspace/handoff/F-衔接包.md /workspace/handoff/catchup.ps1 /workspace/handoff/任务派发板.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
@@ -226,6 +242,7 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_COORDINATOR" ] && cp "$HANDOFF_COORDINATOR" dev/handoff/coordinator.mjs
 chmod +x dev/handoff/*.sh 2>/dev/null || true
 [ -f "$HANDOFF_CATCHUP_LIST" ] && cp "$HANDOFF_CATCHUP_LIST" dev/handoff/上线补同步清单.md
+[ -f "$HANDOFF_COMMIT_GUIDE" ] && cp "$HANDOFF_COMMIT_GUIDE" dev/handoff/提交说明.md
 mkdir -p dev/tooling
 if [ -d "$TOOLING_DIR" ]; then cp -r "$TOOLING_DIR"/. dev/tooling/; fi
 [ -f "/workspace/handoff/C-衔接包.md" ] && cp "/workspace/handoff/C-衔接包.md" dev/handoff/
@@ -266,8 +283,12 @@ fi
 
 LOCAL_HEAD=$(cd "$SRC" && git rev-parse --short HEAD 2>/dev/null || echo "no-git")
 git add dev
+if [ -z "$COMMIT_MSG" ]; then
+  COMMIT_MSG="dev: 自动同步 LOOM-0 / NOVA 研发资产（本地 $LOCAL_HEAD，验收全绿，不影响线上站点）"
+fi
 git -c user.name="${GIT_AUTHOR_NAME:-LOOM-0 Dev}" -c user.email="${GIT_AUTHOR_EMAIL:-local@loom0.dev}" \
-  commit -q -m "dev: 自动同步 LOOM-0 / NOVA 研发资产（本地 $LOCAL_HEAD，验收全绿，不影响线上站点）"
+  commit -q -m "$COMMIT_MSG"
+log "→ 提交说明: $(printf '%s' "$COMMIT_MSG" | head -1)"
 if ! timeout 60 git push -q "$AUTH/$REPO.git" "$BRANCH"; then
   summary "FAIL_GIT" "git push 超时或失败（60s 上限），本地提交已保留未上远端"
   exit 1
