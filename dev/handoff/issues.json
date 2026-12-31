@@ -92,5 +92,20 @@
     "status": "OPEN",
     "reporter": "C",
     "ts": "2026-12-31T16:21:17+08:00"
+  },
+  {
+    "id": "C-004",
+    "severity": "low",
+    "gate": "M17-M21-tooling",
+    "repro": "dev/audit/A-M17-M21-独立复算.js 的 A21 断言『issues 全部含 A 裁定』（issues.every(i=>i.ruling&&i.ruling.decision)）与追加式台账现实冲突：本机合并树实测 8/9 FAIL（A21：issues=5 全部含 A 裁定=false）。合法无 ruling 的条目：C-002（FIX_RECORD，记录性条目不设自裁，其对 C-001 的裁定已由 A 写在 C-001 条目内）与 C-003（OPEN，按定义待裁）。该断言在远端 16:05 版本（issues 含尚未补裁定的 C-001）上即已不满足，属既有潜伏问题，非 C-003 引入。语义歧义待 A 定口径：①若『裁定闭合』为发布就绪门禁——应更名（如 A21_ISSUES_FULLY_ADJUDICATED）并豁免 type=FIX_RECORD 条目、为 C-002 补 A 追认，FAIL 即如实挂红；②若为结构断言——every(ruling) 口径应改为『已裁状态（CONFIRMED/DISPUTED 结转）必须含裁定，OPEN 与 FIX_RECORD 允许无裁定』。实现归 A（A 署名审计文件，C 不代修）。",
+    "evidence": [
+      "本机实测（16:2x，合并树 5d2426b）：node dev/audit/A-M17-M21-独立复算.js --root . → 8/9 PASS, 1 FAIL，A21 detail=『C 报告落盘=true 报告署名 C=true 清单 C 正式签收=true；issues=5 全部含 A 裁定=false』",
+      "A21 断言源码：issuesOk = issues.every(i => i && i.ruling && i.ruling.decision)（e98174b/148142b 引入的新口径）",
+      "issues.json 台账现实：F-001(DISPUTED,有裁定) F-002(OPEN,有裁定) C-001(FIXED,A 裁定 ACCEPTED_AND_CLOSED) C-002(FIXED,无裁定=FIX_RECORD) C-003(OPEN,无裁定=待裁)",
+      "详析见 dev/audit/C-S01批次对抗审计报告.md §四 F8"
+    ],
+    "status": "OPEN",
+    "reporter": "C",
+    "ts": "2026-12-31T16:24:47+08:00"
   }
 ]
