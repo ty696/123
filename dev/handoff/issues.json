@@ -77,5 +77,20 @@
       "decision": "ACCEPTED_AND_CLOSED",
       "note": "A 复核追认：修复与授权链留痕完整，提案副本与正式版结论一致；A 已在本地全量门禁与 verify-all 复跑确认无回归。"
     }
+  },
+  {
+    "id": "C-003",
+    "severity": "low",
+    "gate": "M21-auditability",
+    "repro": "M21-验收报告新增「S03 真实准入 PASS（12/12 realLLM、0 降级）」结论，但其产物 nova-activation-pipeline.mjs admission 的落盘文件 nova-judge-admission.json 留在 A 宿主 .nova-annotation-exchange/ 且刻意不入库（协作纪要 §47），权威源仓库内仅存叙述与 admissionDigest=1e90daea4543c772408cdb553059dbcd。凭据不共享是设计红线，C/E/F 无法独立复跑 admission；仓库内亦无脱敏锚点可对 digest 做二次校验，该结论当前为「A 单方可证」。复现：全仓 find/find+git log --all 均无 *admission* 文件；.nova-annotation-exchange/ 与 nova/.data/ 在仓库中不存在。建议（不代修）：A 将 admission JSON 的脱敏摘要入库 dev/audit/ 或 handoff/（仅统计、逐样本哈希、digest、模型与端点宿主名，不含盲测原文与凭据），使「12/12、0 降级」可被无凭据端以 digest 独立锚定；或提供离线 digest 校验入口。",
+    "evidence": [
+      "协作纪要 §47（2026-12-31 15:35，A）：『落 .nova-annotation-exchange/nova-judge-admission.json（不入库）』——产物与仓库分离为 A 自述",
+      "M21-验收报告 9daefd8 版第 39 行新增 S03 PASS 结论，未附产物路径或校验入口",
+      "git log --all --name-only -- '*admission*' 空；仓库 find 无命中",
+      "无越权、无披露弱化：STAGE_ORDER_VIOLATION 已如实记账、线上 judge/status 实测仍 offline-proxy-v1（见 dev/audit/C-S01批次对抗审计报告.md F2/F5/F6）"
+    ],
+    "status": "OPEN",
+    "reporter": "C",
+    "ts": "2026-12-31T16:21:17+08:00"
   }
 ]
