@@ -1,0 +1,3525 @@
+{
+ "masterSeed": 20261230,
+ "generatedBy": "loom0-m1",
+ "count": 30,
+ "levels": [
+  {
+   "schemaVersion": 1,
+   "id": 1,
+   "name": "L01 · 初光入纬",
+   "tier": 1,
+   "tierName": "教学 · 分束",
+   "seed": "21261233",
+   "n": 2,
+   "gateSet": [
+    "H",
+    "CNOT"
+   ],
+   "targetKey": "1,0,0;0,2,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "2",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "2",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 4,
+    "coherence": 5,
+    "maxDepth": 3
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,0,0;0,2,0",
+     "rankX": 1,
+     "maxEntanglement": 0,
+     "witnessCut": 0,
+     "minH": 1,
+     "minCNOT": 0,
+     "minGates": 1,
+     "minCost": 1,
+     "minCoherence": 1,
+     "minCNOTLayers": 0,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 1（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 0（二分 mask=0；单门至多 1 ebit）",
+      "总门数 ≥ 1 + 0 = 1（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 1,
+     "exploredStates": 2
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      }
+     ],
+     "metrics": {
+      "gates": 1,
+      "h": 1,
+      "s": 0,
+      "cnot": 0,
+      "cost": 1,
+      "coherence": 1,
+      "depth": 1,
+      "n": 2
+     },
+     "vmFingerprint": "a76db3bd6b0eb74f536e789ad5c2f902",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 26,
+   "hash": "070746684ea3768126bb4ebc6d07b211"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 2,
+   "name": "L02 · 双丝分束",
+   "tier": 1,
+   "tierName": "教学 · 分束",
+   "seed": "22261236",
+   "n": 2,
+   "gateSet": [
+    "H",
+    "CNOT"
+   ],
+   "targetKey": "1,0,0;0,2,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "2",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "0",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 4,
+    "coherence": 5,
+    "maxDepth": 3
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,0,0;0,2,0",
+     "rankX": 1,
+     "maxEntanglement": 0,
+     "witnessCut": 0,
+     "minH": 1,
+     "minCNOT": 0,
+     "minGates": 1,
+     "minCost": 1,
+     "minCoherence": 1,
+     "minCNOTLayers": 0,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 1（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 0（二分 mask=0；单门至多 1 ebit）",
+      "总门数 ≥ 1 + 0 = 1（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 1,
+     "exploredStates": 2
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      }
+     ],
+     "metrics": {
+      "gates": 1,
+      "h": 1,
+      "s": 0,
+      "cnot": 0,
+      "cost": 1,
+      "coherence": 1,
+      "depth": 1,
+      "n": 2
+     },
+     "vmFingerprint": "66fb8944aa283972b0222dfbc0233d54",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 26,
+   "hash": "070746684ea3768126bb4ebc6d07b211"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 3,
+   "name": "L03 · 叠影初生",
+   "tier": 1,
+   "tierName": "教学 · 分束",
+   "seed": "23261239",
+   "n": 2,
+   "gateSet": [
+    "H",
+    "CNOT"
+   ],
+   "targetKey": "1,2,0;2,1,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "2",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "1",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 6,
+    "coherence": 8,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,2,0;2,1,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 3,
+     "exploredStates": 6
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 0
+      }
+     ],
+     "metrics": {
+      "gates": 3,
+      "h": 2,
+      "s": 0,
+      "cnot": 1,
+      "cost": 4,
+      "coherence": 4,
+      "depth": 3,
+      "n": 2
+     },
+     "vmFingerprint": "31c8efb1ed7f930fd07d81cf3c50099e",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 68,
+   "hash": "5b209f02cef1fbfd0e288956d37ffe4c"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 4,
+   "name": "L04 · 并蒂双缝",
+   "tier": 1,
+   "tierName": "教学 · 分束",
+   "seed": "24261242",
+   "n": 2,
+   "gateSet": [
+    "H",
+    "CNOT"
+   ],
+   "targetKey": "1,0,0;0,2,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "2",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 4,
+    "coherence": 5,
+    "maxDepth": 3
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,0,0;0,2,0",
+     "rankX": 1,
+     "maxEntanglement": 0,
+     "witnessCut": 0,
+     "minH": 1,
+     "minCNOT": 0,
+     "minGates": 1,
+     "minCost": 1,
+     "minCoherence": 1,
+     "minCNOTLayers": 0,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 1（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 0（二分 mask=0；单门至多 1 ebit）",
+      "总门数 ≥ 1 + 0 = 1（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 1,
+     "exploredStates": 2
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      }
+     ],
+     "metrics": {
+      "gates": 1,
+      "h": 1,
+      "s": 0,
+      "cnot": 0,
+      "cost": 1,
+      "coherence": 1,
+      "depth": 1,
+      "n": 2
+     },
+     "vmFingerprint": "b78cdf5be8e91c9bb06a872c9fee1eb5",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 26,
+   "hash": "070746684ea3768126bb4ebc6d07b211"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 5,
+   "name": "L05 · 分岔成林",
+   "tier": 1,
+   "tierName": "教学 · 分束",
+   "seed": "25261245",
+   "n": 2,
+   "gateSet": [
+    "H",
+    "CNOT"
+   ],
+   "targetKey": "1,2,0;2,1,0",
+   "targetGenerators": [
+    {
+     "x": "2",
+     "z": "1",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "2",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 6,
+    "coherence": 8,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,2,0;2,1,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 3,
+     "exploredStates": 6
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 0
+      }
+     ],
+     "metrics": {
+      "gates": 3,
+      "h": 2,
+      "s": 0,
+      "cnot": 1,
+      "cost": 4,
+      "coherence": 4,
+      "depth": 3,
+      "n": 2
+     },
+     "vmFingerprint": "4300f37505083c3228f0744b81b1802c",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 68,
+   "hash": "5b209f02cef1fbfd0e288956d37ffe4c"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 6,
+   "name": "L06 · 对称回廊",
+   "tier": 2,
+   "tierName": "教学 · 干涉",
+   "seed": "26308762",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "CNOT"
+   ],
+   "targetKey": "6,0,2;0,1,0;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "1",
+     "e": 0
+    },
+    {
+     "x": "6",
+     "z": "0",
+     "e": 2
+    },
+    {
+     "x": "0",
+     "z": "6",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 7,
+    "coherence": 9,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "6,0,2;0,1,0;0,6,0",
+     "rankX": 1,
+     "maxEntanglement": 1,
+     "witnessCut": 2,
+     "minH": 1,
+     "minCNOT": 1,
+     "minGates": 2,
+     "minCost": 3,
+     "minCoherence": 3,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 1（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=10；单门至多 1 ebit）",
+      "总门数 ≥ 1 + 1 = 2（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 4,
+     "exploredStates": 87
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 4,
+      "h": 1,
+      "s": 2,
+      "cnot": 1,
+      "cost": 5,
+      "coherence": 5,
+      "depth": 4,
+      "n": 3
+     },
+     "vmFingerprint": "e8b667eff047d97d43a19999e9d31da8",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 85,
+   "hash": "3fb6b86f73494cab1898b520029e8c42"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 7,
+   "name": "L07 · 相位校准",
+   "tier": 2,
+   "tierName": "教学 · 干涉",
+   "seed": "27261251",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "CNOT"
+   ],
+   "targetKey": "1,0,0;6,0,0;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "6",
+     "e": 0
+    },
+    {
+     "x": "6",
+     "z": "0",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 6,
+    "coherence": 8,
+    "maxDepth": 4
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,0,0;6,0,0;0,6,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 2,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=10；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 3,
+     "exploredStates": 18
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 3,
+      "h": 2,
+      "s": 0,
+      "cnot": 1,
+      "cost": 4,
+      "coherence": 4,
+      "depth": 2,
+      "n": 3
+     },
+     "vmFingerprint": "13132f54b24cdbaee80312dfeeff351d",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 71,
+   "hash": "37703e0b94a2b01104e7c6da10cff098"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 8,
+   "name": "L08 · 三丝合流",
+   "tier": 2,
+   "tierName": "教学 · 干涉",
+   "seed": "28261254",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "CNOT"
+   ],
+   "targetKey": "1,0,0;2,4,0;4,2,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "4",
+     "e": 0
+    },
+    {
+     "x": "4",
+     "z": "2",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 7,
+    "coherence": 9,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,0,0;2,4,0;4,2,0",
+     "rankX": 3,
+     "maxEntanglement": 1,
+     "witnessCut": 2,
+     "minH": 3,
+     "minCNOT": 1,
+     "minGates": 4,
+     "minCost": 5,
+     "minCoherence": 5,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=10；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 1 = 4（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 4,
+     "exploredStates": 52
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      },
+      {
+       "g": "H",
+       "q": 1
+      }
+     ],
+     "metrics": {
+      "gates": 4,
+      "h": 3,
+      "s": 0,
+      "cnot": 1,
+      "cost": 5,
+      "coherence": 5,
+      "depth": 3,
+      "n": 3
+     },
+     "vmFingerprint": "cfb78d06c128ac4224971ad3aa42020c",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 91,
+   "hash": "f03f1dd2faceffa1dea88afb5504f318"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 9,
+   "name": "L09 · 镜像干涉",
+   "tier": 2,
+   "tierName": "教学 · 干涉",
+   "seed": "29300852",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "CNOT"
+   ],
+   "targetKey": "1,4,0;6,1,0;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "4",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "6",
+     "e": 0
+    },
+    {
+     "x": "6",
+     "z": "1",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 7,
+    "coherence": 10,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,4,0;6,1,0;0,6,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 4,
+     "exploredStates": 75
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 4,
+      "h": 2,
+      "s": 0,
+      "cnot": 2,
+      "cost": 6,
+      "coherence": 6,
+      "depth": 3,
+      "n": 3
+     },
+     "vmFingerprint": "ca3a18e4ccffd640ce3ce1b2a6a9e6ea",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 88,
+   "hash": "5a0770be744e4c8c464843024db52285"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 10,
+   "name": "L10 · 涟漪相消",
+   "tier": 2,
+   "tierName": "教学 · 干涉",
+   "seed": "30348369",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "CNOT"
+   ],
+   "targetKey": "1,0,0;6,0,0;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "7",
+     "z": "6",
+     "e": 2
+    },
+    {
+     "x": "1",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "6",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 6,
+    "coherence": 8,
+    "maxDepth": 4
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,0,0;6,0,0;0,6,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 2,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=10；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 3,
+     "exploredStates": 18
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 3,
+      "h": 2,
+      "s": 0,
+      "cnot": 1,
+      "cost": 4,
+      "coherence": 4,
+      "depth": 2,
+      "n": 3
+     },
+     "vmFingerprint": "3506cfadc88a400acf8eafd3e734be0e",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 71,
+   "hash": "37703e0b94a2b01104e7c6da10cff098"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 11,
+   "name": "L11 · 纠缠同步",
+   "tier": 3,
+   "tierName": "进阶 · 同步",
+   "seed": "31300858",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "5,2,2;6,6,2;0,7,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "7",
+     "e": 0
+    },
+    {
+     "x": "6",
+     "z": "1",
+     "e": 0
+    },
+    {
+     "x": "3",
+     "z": "3",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 12,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "5,2,2;6,6,2;0,7,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 5,
+     "exploredStates": 247
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      }
+     ],
+     "metrics": {
+      "gates": 5,
+      "h": 2,
+      "s": 0,
+      "cnot": 3,
+      "cost": 8,
+      "coherence": 8,
+      "depth": 4,
+      "n": 3
+     },
+     "vmFingerprint": "c6e87a9c84b1cde838c61f67d735c5e3",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 105,
+   "hash": "096f111954444ef74d4cc3e1107b22ae"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 12,
+   "name": "L12 · 双端回响",
+   "tier": 3,
+   "tierName": "进阶 · 同步",
+   "seed": "32292942",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "7,4,2;0,5,0;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "7",
+     "z": "2",
+     "e": 2
+    },
+    {
+     "x": "0",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "6",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 7,
+    "coherence": 10,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "7,4,2;0,5,0;0,6,0",
+     "rankX": 1,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 1,
+     "minCNOT": 1,
+     "minGates": 2,
+     "minCost": 3,
+     "minCoherence": 3,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 1（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 1 + 1 = 2（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 4,
+     "exploredStates": 94
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 4,
+      "h": 1,
+      "s": 1,
+      "cnot": 2,
+      "cost": 6,
+      "coherence": 6,
+      "depth": 4,
+      "n": 3
+     },
+     "vmFingerprint": "27dd53b08b1418fcbecf825a5766a17c",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 85,
+   "hash": "f9642b0ad6bc0b6c85d8f8a776ae3d26"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 13,
+   "name": "L13 · 相位锁",
+   "tier": 3,
+   "tierName": "进阶 · 同步",
+   "seed": "33285026",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,1,0;6,4,2;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "6",
+     "e": 0
+    },
+    {
+     "x": "7",
+     "z": "5",
+     "e": 2
+    },
+    {
+     "x": "1",
+     "z": "1",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 10,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,1,0;6,4,2;0,6,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 2,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=10；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 5,
+     "exploredStates": 154
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 5,
+      "h": 2,
+      "s": 2,
+      "cnot": 1,
+      "cost": 6,
+      "coherence": 6,
+      "depth": 3,
+      "n": 3
+     },
+     "vmFingerprint": "b0785a247b002937a920878893478992",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 105,
+   "hash": "adc28368edc731f0634417f2557e9625"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 14,
+   "name": "L14 · 跨距耦合",
+   "tier": 3,
+   "tierName": "进阶 · 同步",
+   "seed": "34261272",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,3,0;2,3,0;0,4,0",
+   "targetGenerators": [
+    {
+     "x": "2",
+     "z": "7",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "3",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 7,
+    "coherence": 9,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,3,0;2,3,0;0,4,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 4,
+     "exploredStates": 56
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 0
+      }
+     ],
+     "metrics": {
+      "gates": 4,
+      "h": 2,
+      "s": 1,
+      "cnot": 1,
+      "cost": 5,
+      "coherence": 5,
+      "depth": 3,
+      "n": 3
+     },
+     "vmFingerprint": "60cc241c4a6989bec90bca7b1795b836",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 88,
+   "hash": "0bd1853bfcc0ab46f8e53ea6e47cfc6e"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 15,
+   "name": "L15 · 三拍共振",
+   "tier": 3,
+   "tierName": "进阶 · 同步",
+   "seed": "35300870",
+   "n": 3,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,3,2;2,1,0;4,0,0",
+   "targetGenerators": [
+    {
+     "x": "2",
+     "z": "1",
+     "e": 0
+    },
+    {
+     "x": "5",
+     "z": "3",
+     "e": 2
+    },
+    {
+     "x": "4",
+     "z": "0",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 10,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,3,2;2,1,0;4,0,0",
+     "rankX": 3,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 3,
+     "minCNOT": 1,
+     "minGates": 4,
+     "minCost": 5,
+     "minCoherence": 5,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 1 = 4（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 5,
+     "exploredStates": 216
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 1
+      }
+     ],
+     "metrics": {
+      "gates": 5,
+      "h": 3,
+      "s": 1,
+      "cnot": 1,
+      "cost": 6,
+      "coherence": 6,
+      "depth": 4,
+      "n": 3
+     },
+     "vmFingerprint": "ab771000473fec65490a7e8b79d3b8c3",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 108,
+   "hash": "8a243302b87af3b14b9936d8971ab718"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 16,
+   "name": "L16 · 相干边界",
+   "tier": 4,
+   "tierName": "进阶 · 相干",
+   "seed": "36261278",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "3,2,0;c,8,2;0,3,0;0,c,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "c",
+     "z": "4",
+     "e": 2
+    },
+    {
+     "x": "f",
+     "z": "a",
+     "e": 2
+    },
+    {
+     "x": "0",
+     "z": "c",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 9,
+    "coherence": 11,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "3,2,0;c,8,2;0,3,0;0,c,0",
+     "rankX": 2,
+     "maxEntanglement": 2,
+     "witnessCut": 5,
+     "minH": 2,
+     "minCNOT": 2,
+     "minGates": 4,
+     "minCost": 6,
+     "minCoherence": 6,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=101；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 2 = 4（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 6,
+     "exploredStates": 1793
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 2,
+       "t": 3
+      }
+     ],
+     "metrics": {
+      "gates": 6,
+      "h": 2,
+      "s": 2,
+      "cnot": 2,
+      "cost": 8,
+      "coherence": 8,
+      "depth": 3,
+      "n": 4
+     },
+     "vmFingerprint": "e0caaf064557b32be687812a1cae7b95",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 130,
+   "hash": "d88136af45924f09cac8cf40d4931a1e"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 17,
+   "name": "L17 · 零冗余制备",
+   "tier": 4,
+   "tierName": "进阶 · 相干",
+   "seed": "37277119",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "9,a,2;2,8,0;0,9,0;0,4,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "4",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "8",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "5",
+     "e": 0
+    },
+    {
+     "x": "b",
+     "z": "b",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 10,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "9,a,2;2,8,0;0,9,0;0,4,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 5,
+     "exploredStates": 718
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      }
+     ],
+     "metrics": {
+      "gates": 5,
+      "h": 2,
+      "s": 1,
+      "cnot": 2,
+      "cost": 7,
+      "coherence": 7,
+      "depth": 4,
+      "n": 4
+     },
+     "vmFingerprint": "a3f37368d6b8cd9b20ebd7f7ca639e8c",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 108,
+   "hash": "a8397cab64adeab7f302151549556f1d"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 18,
+   "name": "L18 · 四丝经纬",
+   "tier": 4,
+   "tierName": "进阶 · 相干",
+   "seed": "38261284",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "9,0,0;2,4,0;4,2,2;0,9,0",
+   "targetGenerators": [
+    {
+     "x": "6",
+     "z": "6",
+     "e": 2
+    },
+    {
+     "x": "b",
+     "z": "4",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "d",
+     "e": 0
+    },
+    {
+     "x": "2",
+     "z": "4",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 9,
+    "coherence": 12,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "9,0,0;2,4,0;4,2,2;0,9,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 3,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=11；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 6,
+     "exploredStates": 1648
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 2,
+       "t": 1
+      }
+     ],
+     "metrics": {
+      "gates": 6,
+      "h": 3,
+      "s": 0,
+      "cnot": 3,
+      "cost": 9,
+      "coherence": 9,
+      "depth": 4,
+      "n": 4
+     },
+     "vmFingerprint": "ba441e1c200bdf8d5b78616bf6527573",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 133,
+   "hash": "a2a8700104d70125c4a50679d196f721"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 19,
+   "name": "L19 · 紧凑窗口",
+   "tier": 4,
+   "tierName": "进阶 · 相干",
+   "seed": "39269206",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "3,6,2;4,2,0;0,3,0;0,8,0",
+   "targetGenerators": [
+    {
+     "x": "3",
+     "z": "d",
+     "e": 2
+    },
+    {
+     "x": "4",
+     "z": "2",
+     "e": 0
+    },
+    {
+     "x": "4",
+     "z": "1",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "8",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 10,
+    "maxDepth": 7
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "3,6,2;4,2,0;0,3,0;0,8,0",
+     "rankX": 2,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 2,
+     "minCNOT": 1,
+     "minGates": 3,
+     "minCost": 4,
+     "minCoherence": 4,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 2（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 2 + 1 = 3（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 5,
+     "exploredStates": 721
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      },
+      {
+       "g": "H",
+       "q": 2
+      }
+     ],
+     "metrics": {
+      "gates": 5,
+      "h": 2,
+      "s": 1,
+      "cnot": 2,
+      "cost": 7,
+      "coherence": 7,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "028ee0de0c068dcce6bdc6ab78061ba0",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 108,
+   "hash": "879072f113b5785c3253048176ea859f"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 20,
+   "name": "L20 · 四面回声",
+   "tier": 4,
+   "tierName": "进阶 · 相干",
+   "seed": "40261290",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "f,8,0;0,9,0;0,a,0;0,c,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "9",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "a",
+     "e": 0
+    },
+    {
+     "x": "f",
+     "z": "4",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "5",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 11,
+    "maxDepth": 7
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "f,8,0;0,9,0;0,a,0;0,c,0",
+     "rankX": 1,
+     "maxEntanglement": 1,
+     "witnessCut": 1,
+     "minH": 1,
+     "minCNOT": 1,
+     "minGates": 2,
+     "minCost": 3,
+     "minCoherence": 3,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 1（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 1（二分 mask=1；单门至多 1 ebit）",
+      "总门数 ≥ 1 + 1 = 2（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 5,
+     "exploredStates": 699
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      }
+     ],
+     "metrics": {
+      "gates": 5,
+      "h": 1,
+      "s": 1,
+      "cnot": 3,
+      "cost": 8,
+      "coherence": 8,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "49c93c4bd675d5258f312e90bcb1ec90",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 105,
+   "hash": "4c4f42ce576c7e35be0a1bb42af576f2"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 21,
+   "name": "L21 · 窗口对齐",
+   "tier": 5,
+   "tierName": "硬核 · 织网",
+   "seed": "41285050",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "9,2,0;a,e,0;c,0,0;0,f,0",
+   "targetGenerators": [
+    {
+     "x": "c",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "9",
+     "z": "2",
+     "e": 0
+    },
+    {
+     "x": "f",
+     "z": "3",
+     "e": 2
+    },
+    {
+     "x": "a",
+     "z": "e",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 9,
+    "coherence": 13,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "9,2,0;a,e,0;c,0,0;0,f,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 5,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=101；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 7,
+     "exploredStates": 5136
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 2,
+       "t": 3
+      }
+     ],
+     "metrics": {
+      "gates": 7,
+      "h": 3,
+      "s": 0,
+      "cnot": 4,
+      "cost": 11,
+      "coherence": 11,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "63ef7297e480f057959b2343dab5448d",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 150,
+   "hash": "1d99f9c2c6af43c1e89fa2a540429be7"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 22,
+   "name": "L22 · 深度纠缠",
+   "tier": 5,
+   "tierName": "硬核 · 织网",
+   "seed": "42269215",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "9,0,0;a,4,2;4,6,2;0,b,0",
+   "targetGenerators": [
+    {
+     "x": "7",
+     "z": "2",
+     "e": 2
+    },
+    {
+     "x": "e",
+     "z": "2",
+     "e": 2
+    },
+    {
+     "x": "0",
+     "z": "b",
+     "e": 0
+    },
+    {
+     "x": "d",
+     "z": "6",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 10,
+    "coherence": 13,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "9,0,0;a,4,2;4,6,2;0,b,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 3,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=11；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 8,
+     "exploredStates": 7774
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "SDG",
+       "q": 1
+      },
+      {
+       "g": "SDG",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 8,
+      "h": 3,
+      "s": 2,
+      "cnot": 3,
+      "cost": 11,
+      "coherence": 11,
+      "depth": 4,
+      "n": 4
+     },
+     "vmFingerprint": "555d73cb344e16c2a395c5516585ee59",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 167,
+   "hash": "10bd5afec752117eda2468f793fa3956"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 23,
+   "name": "L23 · 多产物配平",
+   "tier": 5,
+   "tierName": "硬核 · 织网",
+   "seed": "43308813",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,9,0;6,4,0;8,9,2;0,6,0",
+   "targetGenerators": [
+    {
+     "x": "f",
+     "z": "4",
+     "e": 2
+    },
+    {
+     "x": "6",
+     "z": "4",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "6",
+     "e": 0
+    },
+    {
+     "x": "e",
+     "z": "d",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 10,
+    "coherence": 12,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,9,0;6,4,0;8,9,2;0,6,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 3,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=11；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 8,
+     "exploredStates": 9087
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "S",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      },
+      {
+       "g": "H",
+       "q": 3
+      },
+      {
+       "g": "SDG",
+       "q": 3
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 8,
+      "h": 3,
+      "s": 3,
+      "cnot": 2,
+      "cost": 10,
+      "coherence": 10,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "a8fe17979e2237539a7d8df1a3fcff15",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 167,
+   "hash": "14333aa26feeb7771dc344422f5978f7"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 24,
+   "name": "L24 · 张量织网",
+   "tier": 5,
+   "tierName": "硬核 · 织网",
+   "seed": "44292978",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "3,0,0;4,c,0;8,c,0;0,3,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "3",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "f",
+     "z": "0",
+     "e": 0
+    },
+    {
+     "x": "4",
+     "z": "c",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 8,
+    "coherence": 10,
+    "maxDepth": 4
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "3,0,0;4,c,0;8,c,0;0,3,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 5,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=101；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 6,
+     "exploredStates": 1712
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "H",
+       "q": 3
+      },
+      {
+       "g": "S",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 3,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 6,
+      "h": 3,
+      "s": 1,
+      "cnot": 2,
+      "cost": 8,
+      "coherence": 8,
+      "depth": 3,
+      "n": 4
+     },
+     "vmFingerprint": "09eed990340d711c1c3ed8a0b20d4bfa",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 133,
+   "hash": "9f24b5b43a28fbf90acf30a3d09c5859"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 25,
+   "name": "L25 · 稳定子编织",
+   "tier": 5,
+   "tierName": "硬核 · 织网",
+   "seed": "45300900",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,a,0;2,9,0;c,b,2;0,c,0",
+   "targetGenerators": [
+    {
+     "x": "3",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "c",
+     "z": "7",
+     "e": 2
+    },
+    {
+     "x": "1",
+     "z": "6",
+     "e": 0
+    },
+    {
+     "x": "0",
+     "z": "c",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 10,
+    "coherence": 13,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,a,0;2,9,0;c,b,2;0,c,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 5,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=101；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 8,
+     "exploredStates": 9237
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 2,
+       "t": 3
+      }
+     ],
+     "metrics": {
+      "gates": 8,
+      "h": 3,
+      "s": 2,
+      "cnot": 3,
+      "cost": 11,
+      "coherence": 11,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "89b35fca8757ba516c1badb8218b5f25",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 167,
+   "hash": "186df667a9ad5a983baac992685a77b0"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 26,
+   "name": "L26 · 极限相干",
+   "tier": 6,
+   "tierName": "大师 · 极简相干",
+   "seed": "46261308",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "5,c,2;6,e,2;8,4,2;0,7,0",
+   "targetGenerators": [
+    {
+     "x": "0",
+     "z": "7",
+     "e": 0
+    },
+    {
+     "x": "6",
+     "z": "9",
+     "e": 0
+    },
+    {
+     "x": "3",
+     "z": "2",
+     "e": 0
+    },
+    {
+     "x": "8",
+     "z": "3",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 11,
+    "coherence": 13,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "5,c,2;6,e,2;8,4,2;0,7,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 5,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=101；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 9,
+     "exploredStates": 17834
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "H",
+       "q": 3
+      },
+      {
+       "g": "S",
+       "q": 1
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 3
+      },
+      {
+       "g": "CNOT",
+       "c": 3,
+       "t": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 0
+      }
+     ],
+     "metrics": {
+      "gates": 9,
+      "h": 3,
+      "s": 3,
+      "cnot": 3,
+      "cost": 12,
+      "coherence": 12,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "634716c25ee68d7c732b8de94447b53a",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 184,
+   "hash": "59f6b4a8b3be6ba68cb1997336ac1358"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 27,
+   "name": "L27 · 最短周期",
+   "tier": 6,
+   "tierName": "大师 · 极简相干",
+   "seed": "47308825",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,2,2;2,3,2;c,0,2;0,c,0",
+   "targetGenerators": [
+    {
+     "x": "1",
+     "z": "e",
+     "e": 2
+    },
+    {
+     "x": "2",
+     "z": "3",
+     "e": 2
+    },
+    {
+     "x": "f",
+     "z": "1",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "2",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 11,
+    "coherence": 12,
+    "maxDepth": 5
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,2,2;2,3,2;c,0,2;0,c,0",
+     "rankX": 3,
+     "maxEntanglement": 2,
+     "witnessCut": 5,
+     "minH": 3,
+     "minCNOT": 2,
+     "minGates": 5,
+     "minCost": 7,
+     "minCoherence": 7,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 3（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=101；单门至多 1 ebit）",
+      "总门数 ≥ 3 + 2 = 5（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 9,
+     "exploredStates": 15778
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "S",
+       "q": 2
+      },
+      {
+       "g": "S",
+       "q": 2
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 2,
+       "t": 3
+      }
+     ],
+     "metrics": {
+      "gates": 9,
+      "h": 3,
+      "s": 4,
+      "cnot": 2,
+      "cost": 11,
+      "coherence": 11,
+      "depth": 4,
+      "n": 4
+     },
+     "vmFingerprint": "c04006176eb6e6ac9d8de49e0565e3f9",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 184,
+   "hash": "ffde5e6aae8495c373e112981d0261d6"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 28,
+   "name": "L28 · 五丝共振",
+   "tier": 6,
+   "tierName": "大师 · 极简相干",
+   "seed": "48332585",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,7,2;2,9,0;4,5,2;8,2,2",
+   "targetGenerators": [
+    {
+     "x": "9",
+     "z": "5",
+     "e": 0
+    },
+    {
+     "x": "a",
+     "z": "b",
+     "e": 2
+    },
+    {
+     "x": "c",
+     "z": "7",
+     "e": 0
+    },
+    {
+     "x": "1",
+     "z": "7",
+     "e": 2
+    }
+   ],
+   "budget": {
+    "maxGates": 11,
+    "coherence": 14,
+    "maxDepth": 8
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,7,2;2,9,0;4,5,2;8,2,2",
+     "rankX": 4,
+     "maxEntanglement": 2,
+     "witnessCut": 3,
+     "minH": 4,
+     "minCNOT": 2,
+     "minGates": 6,
+     "minCost": 8,
+     "minCoherence": 8,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 4（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=11；单门至多 1 ebit）",
+      "总门数 ≥ 4 + 2 = 6（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 9,
+     "exploredStates": 21084
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "SDG",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      },
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 3,
+       "t": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      },
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      }
+     ],
+     "metrics": {
+      "gates": 9,
+      "h": 4,
+      "s": 1,
+      "cnot": 4,
+      "cost": 13,
+      "coherence": 13,
+      "depth": 7,
+      "n": 4
+     },
+     "vmFingerprint": "b537caa96fa6ac1ab08d259d32af01b1",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 187,
+   "hash": "9560ef1de1a35c7ee427ded786eca4ef"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 29,
+   "name": "L29 · 边界压缩",
+   "tier": 6,
+   "tierName": "大师 · 极简相干",
+   "seed": "49261317",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,7,0;2,f,0;4,3,0;8,a,0",
+   "targetGenerators": [
+    {
+     "x": "9",
+     "z": "d",
+     "e": 0
+    },
+    {
+     "x": "b",
+     "z": "2",
+     "e": 2
+    },
+    {
+     "x": "4",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "3",
+     "z": "8",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 11,
+    "coherence": 13,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,7,0;2,f,0;4,3,0;8,a,0",
+     "rankX": 4,
+     "maxEntanglement": 2,
+     "witnessCut": 3,
+     "minH": 4,
+     "minCNOT": 2,
+     "minGates": 6,
+     "minCost": 8,
+     "minCoherence": 8,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 4（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=11；单门至多 1 ebit）",
+      "总门数 ≥ 4 + 2 = 6（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 9,
+     "exploredStates": 18588
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "S",
+       "q": 0
+      },
+      {
+       "g": "S",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 2
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 3
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 0
+      }
+     ],
+     "metrics": {
+      "gates": 9,
+      "h": 4,
+      "s": 2,
+      "cnot": 3,
+      "cost": 12,
+      "coherence": 12,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "e9c64fda3da91cc1cde20eab3730c09d",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 187,
+   "hash": "df97a168e94bdeb1aa22cddf6fb6fd04"
+  },
+  {
+   "schemaVersion": 1,
+   "id": 30,
+   "name": "L30 · 大师工单",
+   "tier": 6,
+   "tierName": "大师 · 极简相干",
+   "seed": "50340510",
+   "n": 4,
+   "gateSet": [
+    "H",
+    "S",
+    "SDG",
+    "CNOT"
+   ],
+   "targetKey": "1,f,2;2,7,2;4,3,0;8,9,2",
+   "targetGenerators": [
+    {
+     "x": "d",
+     "z": "5",
+     "e": 0
+    },
+    {
+     "x": "8",
+     "z": "9",
+     "e": 2
+    },
+    {
+     "x": "4",
+     "z": "3",
+     "e": 0
+    },
+    {
+     "x": "f",
+     "z": "2",
+     "e": 0
+    }
+   ],
+   "budget": {
+    "maxGates": 11,
+    "coherence": 13,
+    "maxDepth": 6
+   },
+   "proof": {
+    "type": "proven-lower-bound",
+    "analytic": {
+     "type": "proven-lower-bound",
+     "applicableGateSet": [
+      "H",
+      "S",
+      "SDG",
+      "CNOT"
+     ],
+     "noIntermediateMeasurement": true,
+     "canonicalKey": "1,f,2;2,7,2;4,3,0;8,9,2",
+     "rankX": 4,
+     "maxEntanglement": 2,
+     "witnessCut": 3,
+     "minH": 4,
+     "minCNOT": 2,
+     "minGates": 6,
+     "minCost": 8,
+     "minCoherence": 8,
+     "minCNOTLayers": 1,
+     "costH": 1,
+     "costCNOT": 2,
+     "coherenceH": 1,
+     "coherenceCNOT": 2,
+     "derivations": [
+      "H 门数 ≥ rank_X = 4（H 每门最多使 X 投影秩 +1；S/CNOT 保持不变）",
+      "CNOT 数 ≥ max_A E(A:B) = 2（二分 mask=11；单门至多 1 ebit）",
+      "总门数 ≥ 4 + 2 = 6（两类门互不重叠，可严格相加）"
+     ]
+    },
+    "exactOptimal": {
+     "proven": true,
+     "optimalGates": 9,
+     "exploredStates": 19663
+    },
+    "reference": {
+     "instrs": [
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "H",
+       "q": 1
+      },
+      {
+       "g": "SDG",
+       "q": 0
+      },
+      {
+       "g": "SDG",
+       "q": 1
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 3
+      },
+      {
+       "g": "H",
+       "q": 0
+      },
+      {
+       "g": "CNOT",
+       "c": 1,
+       "t": 2
+      },
+      {
+       "g": "H",
+       "q": 2
+      },
+      {
+       "g": "CNOT",
+       "c": 0,
+       "t": 1
+      }
+     ],
+     "metrics": {
+      "gates": 9,
+      "h": 4,
+      "s": 2,
+      "cnot": 3,
+      "cost": 12,
+      "coherence": 12,
+      "depth": 5,
+      "n": 4
+     },
+     "vmFingerprint": "f0fc19a6d2290bd787be96f9f4613f0d",
+     "replayVerified": true
+    }
+   },
+   "difficulty": 187,
+   "hash": "9f2910d2243640d9220821e144f098bc"
+  }
+ ]
+}

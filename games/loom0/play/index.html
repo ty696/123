@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b16">
+<meta name="description" content="LOOM-0 · 量子织机：用 Clifford 门把 |0…0⟩ 织成目标稳定子态。">
+<title>LOOM-0 · 量子织机</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LOOM-0">
+</head>
+<body>
+<div class="app">
+  <div id="screen-home" class="screen"></div>
+  <div id="screen-play" class="screen" hidden></div>
+  <div id="screen-rank" class="screen" hidden></div>
+  <div id="screen-workshop" class="screen" hidden></div>
+  <div id="modal-root"></div>
+  <div id="net-badge" class="net-badge" hidden>离线模式 · 已缓存的关卡仍可继续游玩</div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+</div>
+<noscript><p style="padding:24px;color:#e8f0ff;background:#060b16">LOOM-0 需要启用 JavaScript 才能运行。</p></noscript>
+<script>window.__LOOM0_STATIC__ = true;</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
