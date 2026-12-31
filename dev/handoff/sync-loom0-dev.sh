@@ -148,6 +148,12 @@ if [ "$SKIP_TEST" -eq 0 ]; then
     summary "FAIL_AUDIT" "独立复算门禁未通过，已中止推送"
     exit 1
   fi
+  log "→ 运行 A 端 M17–M21 独立复算门禁（dev/audit/A-M17-M21-独立复算.js）..."
+  if ! node "$HANDOFF_AUDIT/A-M17-M21-独立复算.js" >"$TMP/test-audit-m17.log" 2>&1; then
+    tail -n 20 "$TMP/test-audit-m17.log" | tee -a "$LOG_FILE"
+    summary "FAIL_AUDIT_M17_M21" "M17–M21 独立复算门禁未通过，已中止推送"
+    exit 1
+  fi
   log "✓ 两套验收门禁 + 独立复算门禁全绿"
   if ! node "$HANDOFF_VERIFY" --root /workspace --gates-pass >"$TMP/test-verify.log" 2>&1; then
     tail -n 12 "$TMP/test-verify.log" >>"$TMP/test-audit.log"
