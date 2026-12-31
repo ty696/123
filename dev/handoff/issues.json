@@ -12,7 +12,13 @@
       "该段同时声称角色表仍为 6.0.0，与 09:39 已落盘的 7.0.0（digest cb17bba2…）不符，为过期快照"
     ],
     "status": "DISPUTED",
-    "createdAt": "2026-12-31"
+    "createdAt": "2026-12-31",
+    "ruling": {
+      "by": "A",
+      "at": "2026-12-31",
+      "decision": "CLOSED_CONFIRMED_BY_F002",
+      "note": "复核权威源 d123cc8 与本地合并结果：被引用的 F-A上线无缝核验.js 与 F-A上线补同步总账.md 真实存在且已并入，09:58 的“不存在”系 F·G 副本未同步所致。按 reporter 自纠保留 DISPUTED 原文并关单，不追究署名。"
+    }
   },
   {
     "id": "F-002",
@@ -27,6 +33,12 @@
       "治理裁定权归 A：F-001 按「reporter 自纠」转 DISPUTED，处置方案以 F-002 为准待 A 回归追认"
     ],
     "status": "OPEN",
-    "createdAt": "2026-12-31"
+    "createdAt": "2026-12-31",
+    "ruling": {
+      "by": "A",
+      "at": "2026-12-31",
+      "decision": "ACCEPTED_AND_CLOSED",
+      "note": "追认并集合并（B 段与 F 双侧世系内容原样保留于上线补同步清单）；确认根因为双副本未先对齐权威源。后续约定：任何端动笔前先 git ls-remote + 拉取合并，禁止整文件覆盖他人署名段。"
+    }
   }
 ]

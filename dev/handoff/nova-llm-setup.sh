@@ -49,11 +49,12 @@ case "$CMD" in
     mkdir -p "$(dirname "$ENV_FILE")"
     umask 077
     TMP="$(mktemp "${ENV_FILE}.XXXXXX")"
+    sq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
     {
-      printf 'NOVA_LLM_ENDPOINT=%s\n' "$NOVA_LLM_ENDPOINT"
-      printf 'NOVA_LLM_API_KEY=%s\n' "$NOVA_LLM_API_KEY"
-      printf 'NOVA_LLM_MODEL_ID=%s\n' "$NOVA_LLM_MODEL_ID"
-      [ -z "${NOVA_LLM_TIMEOUT_MS:-}" ] || printf 'NOVA_LLM_TIMEOUT_MS=%s\n' "$NOVA_LLM_TIMEOUT_MS"
+      printf 'NOVA_LLM_ENDPOINT=%s\n' "$(sq "$NOVA_LLM_ENDPOINT")"
+      printf 'NOVA_LLM_API_KEY=%s\n' "$(sq "$NOVA_LLM_API_KEY")"
+      printf 'NOVA_LLM_MODEL_ID=%s\n' "$(sq "$NOVA_LLM_MODEL_ID")"
+      [ -z "${NOVA_LLM_TIMEOUT_MS:-}" ] || printf 'NOVA_LLM_TIMEOUT_MS=%s\n' "$(sq "$NOVA_LLM_TIMEOUT_MS")"
     } >"$TMP"
     chmod 600 "$TMP"
     mv -f "$TMP" "$ENV_FILE"

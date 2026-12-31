@@ -28,6 +28,7 @@ HANDOFF_CATCHUP="/workspace/handoff/catchup.sh"
 HANDOFF_D_CATCHUP="/workspace/handoff/D-上线补同步指引.md"
 HANDOFF_VERIFY="/workspace/handoff/verify-all.js"
 HANDOFF_LLM_SETUP="/workspace/handoff/nova-llm-setup.sh"
+HANDOFF_LLM_WIZARD="/workspace/handoff/nova-llm-wizard.sh"
 HANDOFF_CATCHUP_LIST="/workspace/handoff/上线补同步清单.md"
 TOOLING_DIR="/workspace/tooling"
 
@@ -97,8 +98,9 @@ FINGERPRINT=$(
       printf '%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
     done
     for f in "$SELF" "$HANDOFF_DOC" "$HANDOFF_BOOTSTRAP" "$HANDOFF_COOP" \
-             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_CATCHUP_LIST" \
+             "$HANDOFF_TRIPARTITE" "$HANDOFF_ROLES" "$HANDOFF_ISSUES" "$HANDOFF_CATCHUP" "$HANDOFF_D_CATCHUP" "$HANDOFF_VERIFY" "$HANDOFF_LLM_SETUP" "$HANDOFF_LLM_WIZARD" "$HANDOFF_CATCHUP_LIST" \
              /workspace/handoff/C-衔接包.md /workspace/handoff/D-衔接包.md /workspace/handoff/E-衔接包.md \
+             /workspace/handoff/F-衔接包.md /workspace/handoff/catchup.ps1 /workspace/handoff/任务派发板.md \
              /workspace/handoff/tasks.json /workspace/handoff/receipts.json /workspace/handoff/协作看板.md; do
       [ -f "$f" ] || continue
       printf 'handoff/%s ' "$(basename "$f")"; sha256sum "$f" | cut -d' ' -f1
@@ -195,12 +197,17 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_D_CATCHUP" ] && cp "$HANDOFF_D_CATCHUP" dev/handoff/D-上线补同步指引.md
 [ -f "$HANDOFF_VERIFY" ] && cp "$HANDOFF_VERIFY" dev/handoff/verify-all.js
 [ -f "$HANDOFF_LLM_SETUP" ] && cp "$HANDOFF_LLM_SETUP" dev/handoff/nova-llm-setup.sh
+[ -f "$HANDOFF_LLM_WIZARD" ] && cp "$HANDOFF_LLM_WIZARD" dev/handoff/nova-llm-wizard.sh
+chmod +x dev/handoff/*.sh 2>/dev/null || true
 [ -f "$HANDOFF_CATCHUP_LIST" ] && cp "$HANDOFF_CATCHUP_LIST" dev/handoff/上线补同步清单.md
 mkdir -p dev/tooling
 if [ -d "$TOOLING_DIR" ]; then cp -r "$TOOLING_DIR"/. dev/tooling/; fi
 [ -f "/workspace/handoff/C-衔接包.md" ] && cp "/workspace/handoff/C-衔接包.md" dev/handoff/
 [ -f "/workspace/handoff/D-衔接包.md" ] && cp "/workspace/handoff/D-衔接包.md" dev/handoff/
 [ -f "/workspace/handoff/E-衔接包.md" ] && cp "/workspace/handoff/E-衔接包.md" dev/handoff/
+[ -f "/workspace/handoff/F-衔接包.md" ] && cp "/workspace/handoff/F-衔接包.md" dev/handoff/
+[ -f "/workspace/handoff/catchup.ps1" ] && cp "/workspace/handoff/catchup.ps1" dev/handoff/
+[ -f "/workspace/handoff/任务派发板.md" ] && cp "/workspace/handoff/任务派发板.md" dev/handoff/
 mkdir -p dev/audit
 cp -r "$HANDOFF_AUDIT"/. dev/audit/
 for f in tasks.json receipts.json 协作看板.md; do
@@ -209,6 +216,7 @@ done
 
 log "→ 校验 JS 语法 ..."
 for f in $(find dev/loom0 dev/nova dev/audit dev/handoff dev/tooling -name '*.js'); do node --check "$f"; done
+for f in $(find dev/handoff -name '*.sh'); do bash -n "$f"; done
 
 if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
   printf '%s\n' "$FINGERPRINT" > "$STATE_FILE"
