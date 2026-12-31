@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "F-001",
+    "severity": "HIGH",
+    "reporter": "F",
+    "target": "dev/handoff/上线补同步清单.md",
+    "repro": "2026-12-31 09:30–09:34 该文件被并行写入方整体改写：F 端 07:59 补同步签收段及其 08:33/09:35 两条产出记录被删除；新增『09:30 F 端 A 上线无缝补同步核验签收』段，其引用的 dev/tooling/F-A上线无缝核验.js 与 dev/audit/F-A上线补同步总账.md 截至 09:58 实测均不存在（Test-Path=false ×2），自称『9/9 PASS / A_SEAMLESS_READY』无产物可复现",
+    "evidence": [
+      "改写后文件 27 行/3371 字节（mtime 09:34:41），F 三段署名历史缺失",
+      "被引用的两个交付文件不存在（09:58 实测）",
+      "M9 回执链 15/15 末端 fdc1fc34… 未受影响（receipts.json/tasks.json/issues.json mtime 07:17:58）",
+      "该段同时声称角色表仍为 6.0.0，与 09:39 已落盘的 7.0.0（digest cb17bba2…）不符，为过期快照"
+    ],
+    "status": "DISPUTED",
+    "createdAt": "2026-12-31"
+  },
+  {
+    "id": "F-002",
+    "severity": "MEDIUM",
+    "reporter": "F",
+    "target": "dev/handoff/上线补同步清单.md（双 F 会话副本分叉）",
+    "repro": "根因：两个 F 会话并行工作于不同本地副本——本会话（G:\\2026-12-30-13-20-14 副本）与另一 F 会话（自述「本助理协助 F 端」，其副本含 dev/tooling 与 opsProbe 产出）。后者于 09:30–10:00 前后推送 d123cc8 到权威源（含 F-A上线无缝核验.js、F-A上线补同步总账.md、opsProbe.js/test 与清单更新），本会话本地副本未同步到该推送，遂在 10:00 以「引用文件不存在」为由误立 F-001",
+    "evidence": [
+      "d123cc8 实测含 5 个新文件，F-A上线无缝核验.js 与总账真实存在且内容合规（只读、不代签、C 署名明确保留）",
+      "F-002 立案时已完成并集合并：tooling/audit/nova server 四文件并入本地，opsProbe.test.js 3/3 PASS",
+      "双 F 世系产出现已对齐：本会话三段署名历史 + 对方核验工具与总账并存于同一清单（B 段与双方内容均原样保留）",
+      "治理裁定权归 A：F-001 按「reporter 自纠」转 DISPUTED，处置方案以 F-002 为准待 A 回归追认"
+    ],
+    "status": "OPEN",
+    "createdAt": "2026-12-31"
+  }
+]

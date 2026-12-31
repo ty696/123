@@ -13,7 +13,7 @@ export const WATCH_VERSION = 'loom0-post-release-watch-1.0.0';
 
 const SECRET_RE = /(Bearer\s+[A-Za-z0-9._-]+|"apiKey"\s*:|"authorization"\s*:|"accessToken"\s*:|NOVA_LLM_API_KEY\s*=\s*\S+)/i;
 const ACTORS = new Set(['A', 'B']);
-const REPORTERS = new Set(['A', 'B', 'D']);
+const REPORTERS = new Set(['A', 'B', 'D', 'E', 'F']);
 
 function stable(v) {
   if (v === null || typeof v !== 'object') return JSON.stringify(v);

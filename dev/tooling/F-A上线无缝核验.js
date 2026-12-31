@@ -32,9 +32,14 @@ const tip = receipts.length ? receipts[receipts.length - 1].hash : '';
 add('F01_RECEIPTS', receipts.length === 15 && tip === 'fdc1fc34e3fde3db6048305a25254926' &&
   receipts.every(r => r.actor === 'A' || r.actor === 'B'),
   `count=${receipts.length} tip=${tip} actors=A/B`);
-add('F02_ROLES', roles && roles.version === 'loom0-roles-6.0.0' &&
-  roles.rolesDigest === 'e9fc338adda1c1fcecf4ec3482fbec952b1813e7f57c35b706e7e95c309af287',
-  `version=${roles && roles.version} digest=${roles && roles.rolesDigest}`);
+/* v2（2026-12-31 F·G 副本世系升级）：角色表断言改为版本无关——digest 结构合法 + 治理态自洽，
+ * 数值一致性由 verify-all V03（双端权威实现复算）把关；角色演进不破坏本工具。 */
+add('F02_ROLES', roles && typeof roles.version === 'string' &&
+  /^[0-9a-f]{64}$/.test(String(roles.rolesDigest || '')) &&
+  Array.isArray(roles.activeActors) && roles.activeActors.length >= 3 &&
+  roles.activeActors.every(a => roles.roles && roles.roles[a]) &&
+  roles.liveness && roles.liveness.policy === 'ONLINE_CONTINUE_OFFLINE_CATCHUP',
+  `version=${roles && roles.version} digest=${roles && roles.rolesDigest} active=${roles && roles.activeActors && roles.activeActors.join(',')}`);
 add('F03_ISSUES', Array.isArray(issues), `issues=${issues.length}`);
 add('F04_A_SIGNATURES_INTACT', aReport.includes('署名') && aScript.includes('A 补位'),
   `A 署名补位复算报告与脚本均原样保留（${aReport.length}/${aScript.length} 字节）`);

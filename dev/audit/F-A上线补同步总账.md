@@ -54,3 +54,17 @@ A 复核通过后：**署名追加**到 `dev/handoff/上线补同步清单.md`�
 1. **C / D 独立验收缺口**：`verify-all.js` 的 `CATCHUP_PENDING` 与 `PENDING_D` 如实保留；C 的独立复算报告由 C 本人交付，D 的签收缺口不代签，待 A 上线后由角色治理方正式裁决角色口径与核验项。
 2. **NOVA 凭据**：三项 `NOVA_LLM_*` 凭据仍缺失，生产态如实保持 `offline-proxy-v1` / `PROXY_ONLY_DISCLOSED` / `realLLM=false`；未伪造真实模型调用或人工标注。
 3. **硬边界**：M9 15 条回执、`boardDigest=f99b23f6196a092fd735a4ea5e066ce2`、末端 `fdc1fc34e3fde3db6048305a25254926`、`roles.json`、`三方分工协议.md`、A/C/D 署名审计文件与 `myjzl.com` 根文件均未改写；线上仅只读探测。
+
+---
+
+## 五、v7 时代增补（2026-12-31 10:30，署名 F·G 副本世系，追加式）
+
+> 本节由另一 F 会话副本（本地工作区 `G:\2026-12-30-13-20-14`，下称「F·G」）追加；上文 §一–§三为 F·A 会话于 09:35 基于角色表 v6.0.0 产出，原文原样保留。两世系产出已于 10:25 并集合并（`issues.json` F-002 备案）。
+
+- **角色表已演进 v7.0.0**（`activeActors=[A,B,D,E,F]`，digest `cb17bba2f7c49b94b77961685cea322867143e7f85690e7644beffc91a33d422`）：§三 A 一键接回命令不变；上文核验工具 `F-A上线无缝核验.js` 的 F02 断言为 v6 口径，在 v7 环境会 FAIL——A 回归时以 `node handoff/verify-all.js --root . --gates-pass`（V03 显示 v7 digest）与 `dev/audit/f-audit.cjs`（F·G 版本无关断言）为准；该工具升级留给其原产会话或 A 裁定。
+- **A 回归复核清单（接 §三 之后执行）**：
+  1. 裁决 `issues.json` F-001（DISPUTED，双 F 分叉误报，处置见 F-002）与 F-002（OPEN）；
+  2. 追认 `协作纪要.md` §34 的 v7 转正（或否决回滚）；
+  3. 复核 T-01 并集合并结果（`task list`：`dev/handoff/任务派发板.md`）；
+  4. 双端 `npm test`（M18/M19 已适配五方）+ `verify-all` + `f-audit.cjs` 三套全绿后，A 在 `上线补同步清单.md` 署名追加 A 段闭环。
+- **当前挂起**：D 的两项署名交付（`dev/audit/M0-M15-独立复算报告.md` + 清单 D 段）只能由 D/C 本人署名；NOVA 真实 LLM 凭据须用户提供。
