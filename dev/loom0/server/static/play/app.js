@@ -1,0 +1,843 @@
+/* LOOM-0 可玩客户端 · 应用入口
+ * 单页、零构建：内核模块经 /kernel/* 以原生 ES module 加载；关卡与榜单走 /api/*。
+ */
+import { StabilizerTableau } from '../kernel/tableau.js';
+import { gateMetrics } from '../kernel/solver.js';
+import { tutorialForLevel, MECHANICS } from '../kernel/tutorial.js';
+import { stabilizerLabels } from '../kernel/visual.js';
+import { api } from './api.js';
+import { loadProgress, saveProgress, ensurePlayerId, isUnlocked, totalStars, clearedCount, recordClear } from './progress.js';
+import { renderStage, gateShort } from './stage.js';
+import { renderStateView, renderTargetView } from './state-view.js';
+import { setSound, playGateCue, playNamed } from './audio.js';
+
+const TIER_NAMES = {
+  1: '教学 · 分束', 2: '教学 · 干涉', 3: '进阶 · 同步',
+  4: '进阶 · 相干', 5: '硬核 · 织网', 6: '大师 · 极简相干'
+};
+const GLYPH = { H: 'H', S: 'S', SDG: 'S†', CNOT: '⊕' };
+const MAX_INSTRS = 32;
+
+const S = {
+  screen: 'home',
+  campaign: [],
+  campaignError: null,
+  loading: true,
+  progress: loadProgress(),
+  daily: null,
+  dailyLoading: false,
+  cur: null,
+  timer: null,
+  navSeq: 0,
+  levelCache: new Map()
+};
+
+/* ── 小工具 ── */
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const shortName = (name) => String(name || '').replace(/^L\d+\s*·\s*/, '');
+const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const mechOf = (g) => MECHANICS[g] || { name: g, oneLine: '', body: '', gesture: '' };
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function toast(msg, kind = '') {
+  const root = $('#toast-root');
+  if (!root) return;
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = msg;
+  root.appendChild(el);
+  while (root.children.length > 3) root.firstElementChild.remove();
+  setTimeout(() => el.classList.add('out'), 2600);
+  setTimeout(() => el.remove(), 3100);
+}
+
+function starsText(n) {
+  return '★'.repeat(n) + '☆'.repeat(3 - n);
+}
+
+/* ── 内核薄封装 ── */
+function tableauAt(n, instrs, step) {
+  const tab = new StabilizerTableau(n);
+  for (let i = 0; i < step && i < instrs.length; i++) tab.apply(instrs[i]);
+  return tab;
+}
+function withinBudget(m, lv) {
+  return m.gates <= lv.budget.maxGates && m.coherence <= lv.budget.coherence && m.depth <= lv.budget.maxDepth;
+}
+function starCount(gates, par, assisted) {
+  if (assisted) return 1;
+  if (gates <= par) return 3;
+  if (gates <= par + Math.max(1, Math.ceil(par * 0.5))) return 2;
+  return 1;
+}
+function computeIntroduces(levelId) {
+  const order = ['H', 'S', 'SDG', 'CNOT'];
+  const seen = new Set();
+  for (const it of S.campaign) if (it.id < levelId) (it.gateSet || []).forEach((g) => seen.add(g));
+  const cur = S.campaign.find((it) => it.id === levelId);
+  const gs = cur ? cur.gateSet : [];
+  return order.filter((g) => gs.includes(g) && !seen.has(g));
+}
+
+/* ── 首页 ── */
+function renderHome() {
+  clearTimeout(S.timer);
+  S.screen = 'home';
+  S.cur = null;
+  const home = $('#screen-home');
+  const play = $('#screen-play');
+  home.hidden = false;
+  play.hidden = true;
+  $('#modal-root').innerHTML = '';
+  const p = S.progress;
+  const cleared = clearedCount(p);
+  const stars = totalStars(p);
+  const total = S.campaign.length || 30;
+  const soundOn = p.sound !== false;
+  let tierHtml = '';
+  if (S.campaignError) {
+    tierHtml = `<div class="err-box">
+      <p>连不上织机服务（${esc(S.campaignError)}）。</p>
+      <p>请确认 LOOM-0 服务正在运行，然后重试。</p>
+      <button class="btn primary" data-act="reload">重新连接</button>
+    </div>`;
+  } else if (!S.campaign.length) {
+    tierHtml = `<div class="home-state">正在接入织机…</div>`;
+  } else {
+    for (let tier = 1; tier <= 6; tier++) {
+      const items = S.campaign.filter((l) => Math.ceil(l.id / 5) === tier);
+      if (!items.length) continue;
+      const done = items.filter((l) => p.levels[l.id] && p.levels[l.id].cleared).length;
+      tierHtml += `<section class="tier-block">
+        <div class="tier-head"><span class="tier-no">第 ${tier} 章</span><h3>${esc(TIER_NAMES[tier] || '')}</h3><span class="tier-prog">${done}/${items.length}</span></div>
+        <div class="level-grid">${items.map(levelCardHtml).join('')}</div>
+      </section>`;
+    }
+  }
+  let continueId = 1;
+  if (S.campaign.length) {
+    const next = S.campaign.find((l) => isUnlocked(p, l.id) && !(p.levels[l.id] && p.levels[l.id].cleared));
+    continueId = next ? next.id : Math.min(p.lastLevelId || 1, S.campaign.length);
+  }
+  home.innerHTML = `
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">◈</span><span class="brand-name">LOOM-0</span><span class="brand-sub">量子织机</span></div>
+      <div class="top-actions">
+        <button class="btn ghost" data-act="toggle-sound">${soundOn ? '♪ 音效 开' : '♪ 音效 关'}</button>
+        <button class="btn ghost" data-act="toggle-unlock">${p.unlockAll ? '试玩模式：已全解锁' : '试玩模式：关'}</button>
+      </div>
+    </header>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="kicker">STABILIZER PUZZLE · 30 LEVELS</div>
+        <h1>用 Clifford 门，把 |0…0⟩ 织成目标态</h1>
+        <p>每一关给出一个目标稳定子态和三项预算：门数、相干、周期。选一道门，再点比特线，一步步把答案织出来。</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-act="level" data-id="${continueId}">▶ ${cleared ? '继续第 ' + continueId + ' 关' : '从第 1 关开始'}</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>${cleared}<i>/${total}</i></b><span>已通关</span></div>
+          <div class="stat"><b>${stars}<i>/${total * 3}</i></b><span>累计星数</span></div>
+          <div class="stat"><b>${esc(p.playerId)}</b><span>织者</span></div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="daily-card" id="daily-card">${dailyCardHtml()}</div>
+      </div>
+    </section>
+    <main class="tiers" id="tiers">${tierHtml}</main>
+    <footer class="home-foot">
+      <span>进度只保存在本机浏览器</span><span>·</span><span>操作：点门 → 点比特线；撤销 Ctrl+Z；Esc 取消</span>
+    </footer>`;
+}
+
+function levelCardHtml(item) {
+  const p = S.progress;
+  const rec = p.levels[item.id];
+  const unlocked = isUnlocked(p, item.id);
+  const name = shortName(item.name);
+  const gates = (item.gateSet || []).map((g) => (g === 'CNOT' ? 'CN' : g)).join(' ');
+  return `<button class="level-card${rec && rec.cleared ? ' done' : ''}${unlocked ? '' : ' locked'}" data-act="level" data-id="${item.id}" ${unlocked ? '' : 'aria-disabled="true"'}>
+    <span class="lc-top"><span class="lc-id">${String(item.id).padStart(2, '0')}</span><span class="lc-stars">${rec && rec.cleared ? starsText(rec.stars || 1) : '···'}</span></span>
+    <span class="lc-name">${esc(name)}</span>
+    <span class="lc-meta"><span>${item.n} 比特</span><span>par ${item.parGates}</span><span>${esc(gates)}</span></span>
+    ${unlocked ? '' : '<span class="lc-lock">先通关上一关</span>'}
+  </button>`;
+}
+
+function dailyCardHtml() {
+  if (S.daily) {
+    const meta = S.daily.meta;
+    const done = !!(S.progress.daily && S.progress.daily[S.daily.date] && S.progress.daily[S.daily.date].cleared);
+    return `<div class="daily-kicker">今日挑战 · ${esc(S.daily.date)}</div>
+      <div class="daily-name">${esc(meta.levelName)}</div>
+      <div class="daily-meta"><span>${meta.level.n} 比特</span><span>par ${meta.parGates}</span><span>${esc(String(meta.challengeId).slice(-8))}</span></div>
+      <div class="daily-actions">
+        <button class="btn primary" data-act="daily">${done ? '再战今日' : '开始今日挑战'} →</button>
+        ${done ? '<span class="daily-done">今日已通关 ✓</span>' : ''}
+      </div>`;
+  }
+  return `<div class="daily-kicker">今日挑战</div>
+    <div class="daily-name">${S.dailyLoading ? '正在选关…' : '每日一题'}</div>
+    <div class="daily-meta"><span>每天 0 点按日期确定性换题</span></div>
+    <div class="daily-actions"><button class="btn" data-act="daily">${S.dailyLoading ? '载入中…' : '载入今日挑战'}</button></div>`;
+}
+
+async function loadDaily(force = false) {
+  const date = todayStr();
+  if (!force && S.daily && S.daily.date === date) return;
+  S.dailyLoading = true;
+  if (S.screen === 'home' && !S.campaign.length) renderHome();
+  const res = await api('daily?date=' + encodeURIComponent(date));
+  S.dailyLoading = false;
+  if (res.ok && res.data && res.data.level) {
+    S.daily = { date, meta: res.data, level: res.data.level };
+  } else if (force) {
+    toast('今日挑战载入失败：' + (res.data.code || ('HTTP_' + res.http)), 'err');
+  }
+  if (S.screen === 'home') renderHome();
+}
+
+async function loadCampaign() {
+  S.loading = true;
+  S.campaignError = null;
+  const res = await api('levels');
+  S.loading = false;
+  if (res.ok && Array.isArray(res.data.items)) {
+    S.campaign = res.data.items.slice().sort((a, b) => a.id - b.id);
+  } else {
+    S.campaign = [];
+    S.campaignError = res.data.code || ('HTTP_' + res.http);
+  }
+  if (S.screen === 'home') renderHome();
+}
+
+/* ── 开局 ── */
+async function startLevelById(id, dailyCtx = null) {
+  const seq = ++S.navSeq;
+  let level = null;
+  if (dailyCtx && dailyCtx.level && dailyCtx.level.id === id) level = dailyCtx.level;
+  else if (S.levelCache.has(id)) level = S.levelCache.get(id);
+  else {
+    const res = await api('levels/' + id);
+    if (seq !== S.navSeq) return;
+    if (!res.ok || !res.data.level) { toast('关卡载入失败：' + (res.data.code || ('HTTP_' + res.http)), 'err'); return; }
+    level = res.data.level;
+    S.levelCache.set(id, level);
+  }
+  if (seq !== S.navSeq) return;
+  startLevel(level, dailyCtx);
+}
+
+function startLevel(level, dailyCtx = null) {
+  clearTimeout(S.timer);
+  const firstTime = !(S.progress.levels[level.id] && S.progress.levels[level.id].cleared);
+  const introduces = computeIntroduces(level.id);
+  const tutorial = tutorialForLevel(level, introduces);
+  const target = StabilizerTableau.fromCanonicalKey(level.targetKey, level.n);
+  S.cur = {
+    level,
+    tutorial,
+    daily: dailyCtx ? { date: dailyCtx.date, meta: dailyCtx.meta } : null,
+    instrs: [], undo: [], redo: [], viewStep: 0,
+    tool: level.gateSet[0] || null, cnotControl: null,
+    hintsShown: 0, assisted: false, solved: false, running: false, modalOpen: false,
+    tab: (level.tier === 1 && firstTime) ? 'guide' : 'state',
+    targetLabels: stabilizerLabels(target),
+    overToastAt: -1
+  };
+  S.screen = 'play';
+  renderPlayShell();
+  refreshPlay();
+  if (level.tier === 1 && firstTime) toast('第一次织态？跟着右侧「引导」走三步，或直接点门开始。', 'hint');
+}
+
+function renderPlayShell() {
+  const cur = S.cur, lv = cur.level;
+  const home = $('#screen-home'), play = $('#screen-play');
+  home.hidden = true;
+  play.hidden = false;
+  const dailyTag = cur.daily ? ` · 每日挑战 ${esc(cur.daily.date)}` : '';
+  const soundOn = S.progress.sound !== false;
+  play.innerHTML = `
+    <header class="topbar game-top">
+      <button class="btn ghost" data-act="home">← 关卡</button>
+      <div class="level-title">
+        <span class="lid">${String(lv.id).padStart(2, '0')}</span>
+        <div><h2>${esc(shortName(lv.name))}</h2><span class="sub">第 ${lv.tier} 章 · ${esc(lv.tierName || TIER_NAMES[lv.tier])}${dailyTag}</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" data-act="hint" id="btn-hint">提示 <b>${cur.hintsShown}/3</b></button>
+        <button class="btn ghost" data-act="solution">参考解</button>
+        <button class="btn ghost" id="btn-sound-play" data-act="toggle-sound">${soundOn ? '♪ 开' : '♪ 关'}</button>
+      </div>
+    </header>
+    <div class="game-grid">
+      <section class="panel stage-panel">
+        <div class="stage-head">
+          <div class="goal-line">目标稳定子：<span class="mono" id="goal-labels">${esc(cur.targetLabels.join(' · '))}</span></div>
+          <div class="budget-chips" id="budget-chips"></div>
+        </div>
+        <div class="stage-host" id="stage-host"></div>
+        <div class="palette" id="palette"></div>
+        <div class="transport">
+          <div class="t-group">
+            <button class="btn" data-act="undo" id="btn-undo">↶ 撤销</button>
+            <button class="btn" data-act="redo" id="btn-redo">↷ 重做</button>
+            <button class="btn ghost" data-act="reset">重置</button>
+          </div>
+          <div class="t-hint" id="tool-tip"></div>
+          <button class="btn primary" data-act="run" id="btn-run">▶ 运行</button>
+        </div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+      <aside class="panel inspector">
+        <div class="tabs" id="insp-tabs"></div>
+        <div class="insp-body" id="insp-body"></div>
+      </aside>
+    </div>
+    <div id="modal-root"></div>`;
+}
+
+/* ── 渲染（刷新局部） ── */
+function budgetChips(m, lv) {
+  const b = lv.budget;
+  const chip = (name, val, max) => {
+    const over = val > max;
+    return `<span class="chip${over ? ' over' : ''}">${name} <b>${val}</b>/${max}</span>`;
+  };
+  return chip('门数', m.gates, b.maxGates) + chip('相干', m.coherence, b.coherence) +
+    chip('周期', m.depth, b.maxDepth) + `<span class="chip">par <b>${lv.proof.reference.metrics.gates}</b></span>`;
+}
+
+function paletteHtml(cur) {
+  return cur.level.gateSet.map((g, i) => {
+    const mech = mechOf(g);
+    return `<button class="gate-btn g-${g}${cur.tool === g ? ' on' : ''}" data-act="tool" data-gate="${g}" title="${esc(mech.oneLine + '（快捷键 ' + (i + 1) + '）')}">
+      <span class="gb-glyph">${GLYPH[g] || g}</span>
+      <span class="gb-name">${esc(mech.name || g)}</span>
+    </button>`;
+  }).join('');
+}
+
+function timelineHtml(cur) {
+  const parts = [`<button class="tl-chip${cur.viewStep === 0 ? ' cur' : ''}" data-act="scrub" data-step="0">起点</button>`];
+  cur.instrs.forEach((ins, i) => {
+    const k = i + 1;
+    const cls = k === cur.viewStep ? 'cur' : (k < cur.viewStep ? 'on' : '');
+    parts.push(`<button class="tl-chip ${cls}" data-act="scrub" data-step="${k}">${k} ${esc(gateShort(ins))}</button>`);
+  });
+  return parts.join('');
+}
+
+function tabsHtml(cur) {
+  const tabs = [['state', '实时量子态'], ['target', '目标态'], ['guide', '引导']];
+  return tabs.map(([id, label]) => `<button class="${cur.tab === id ? 'on' : ''}" data-act="tab" data-tab="${id}">${label}</button>`).join('');
+}
+
+function guideHtml(cur) {
+  const tut = cur.tutorial, lv = cur.level;
+  const steps = tut.steps.map((s) => `<li><b>${esc(s.title)}</b><p>${esc(s.body)}</p></li>`).join('');
+  const hints = tut.hints.slice(0, cur.hintsShown)
+    .map((h, i) => `<div class="hint-item"><b>提示 ${i + 1}</b>：${esc(h)}</div>`).join('');
+  const mechs = lv.gateSet.map((g) => {
+    const m = mechOf(g);
+    return `<div class="mech-card"><div class="mech-head"><b>${esc(m.name)}</b><span>${esc(m.oneLine)}</span></div><p>${esc(m.body)}</p><i>${esc(m.gesture || '')}</i></div>`;
+  }).join('');
+  const hintBtn = cur.hintsShown >= tut.hints.length
+    ? `<button class="btn" disabled>提示已全部展开</button>`
+    : `<button class="btn" data-act="hint">${cur.hintsShown === 0 ? '给我一个提示' : '再给一个提示（' + cur.hintsShown + '/3）'}</button>`;
+  return `
+    <div class="guide-sub">三分钟上手</div>
+    <ol class="guide-steps">${steps}</ol>
+    ${hints}
+    <div class="guide-foot">
+      ${hintBtn}
+      <button class="btn ghost" data-act="solution">填入参考解</button>
+    </div>
+    <div class="guide-sub">本关门表</div>
+    <div class="mech-list">${mechs}</div>`;
+}
+
+function inspectorHtml(cur, m) {
+  const lv = cur.level;
+  if (cur.tab === 'guide') return guideHtml(cur);
+  if (cur.tab === 'target') {
+    return renderTargetView(lv, {
+      banner: `<div class="status-banner"><span class="dot"></span>关卡目标 · 最短解 par ${lv.proof.reference.metrics.gates} 道门</div>`
+    });
+  }
+  const step = Math.min(cur.viewStep, cur.instrs.length);
+  const tab = tableauAt(lv.n, cur.instrs, step);
+  const reached = tab.canonicalKey() === lv.targetKey;
+  const live = step === cur.instrs.length;
+  const okBudget = withinBudget(m, lv);
+  let banner;
+  if (!live) banner = `<div class="status-banner warn"><span class="dot"></span>回看：第 ${step} 步之后的状态</div>`;
+  else if (reached && okBudget) banner = `<div class="status-banner ok"><span class="dot"></span>目标态已达成，预算合规</div>`;
+  else if (reached) banner = `<div class="status-banner warn"><span class="dot"></span>已达成目标态，但超出预算</div>`;
+  else banner = `<div class="status-banner"><span class="dot"></span>尚未达成目标态</div>`;
+  return renderStateView(tab, { banner, note: live ? '' : '点下方步骤条回到最新状态。' });
+}
+
+function toolTip(cur) {
+  if (cur.running) return '正在运行…';
+  if (cur.tool === 'CNOT') {
+    return cur.cnotControl === null ? 'CNOT：先点控制位（Esc 取消）' : `已选控制位 q${cur.cnotControl}，再点目标位（Esc 取消）`;
+  }
+  if (cur.tool) return `已选 ${mechOf(cur.tool).name}：点一条比特线落门`;
+  return '从上方选择一道门';
+}
+
+function refreshPlay() {
+  const cur = S.cur;
+  if (!cur) return;
+  const lv = cur.level;
+  const m = gateMetrics(cur.instrs, lv.n);
+  const chips = $('#budget-chips');
+  if (!chips) return;
+  chips.innerHTML = budgetChips(m, lv);
+  $('#palette').innerHTML = paletteHtml(cur);
+  $('#stage-host').innerHTML = renderStage({
+    n: lv.n, instrs: cur.instrs, viewStep: cur.viewStep,
+    tool: cur.tool, cnotControl: cur.cnotControl, maxInstrs: MAX_INSTRS
+  });
+  const undoBtn = $('#btn-undo'), redoBtn = $('#btn-redo'), runBtn = $('#btn-run');
+  if (undoBtn) undoBtn.disabled = cur.undo.length === 0 || cur.running;
+  if (redoBtn) redoBtn.disabled = cur.redo.length === 0 || cur.running;
+  if (runBtn) {
+    runBtn.disabled = cur.running || cur.instrs.length === 0;
+    runBtn.textContent = cur.running ? '运行中…' : '▶ 运行';
+  }
+  const tip = $('#tool-tip');
+  if (tip) tip.textContent = toolTip(cur);
+  $('#timeline').innerHTML = timelineHtml(cur);
+  $('#insp-tabs').innerHTML = tabsHtml(cur);
+  $('#insp-body').innerHTML = inspectorHtml(cur, m);
+  const hb = $('#btn-hint');
+  if (hb) hb.innerHTML = `提示 <b>${cur.hintsShown}/3</b>`;
+}
+
+/* ── 编辑动作 ── */
+function selectTool(g) {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  if (!cur.level.gateSet.includes(g)) return;
+  cur.tool = g;
+  cur.cnotControl = null;
+  refreshPlay();
+}
+
+function appendInstr(instr) {
+  const cur = S.cur;
+  cur.undo.push(cur.instrs.slice());
+  cur.redo = [];
+  cur.instrs = [...cur.instrs, instr];
+  cur.viewStep = cur.instrs.length;
+  cur.solved = false;
+  playGateCue(instr.g);
+  refreshPlay();
+  afterChange();
+}
+
+function onWire(q) {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  if (!cur.tool) { toast('先在上方选一道门'); return; }
+  if (cur.instrs.length >= MAX_INSTRS) { toast('步骤已达上限'); return; }
+  if (cur.tool === 'CNOT') {
+    if (cur.cnotControl === null) {
+      cur.cnotControl = q;
+      refreshPlay();
+      return;
+    }
+    if (cur.cnotControl === q) { toast('控制位与目标位不能是同一个比特', 'err'); return; }
+    const c = cur.cnotControl;
+    cur.cnotControl = null;
+    appendInstr({ g: 'CNOT', c, t: q });
+  } else {
+    appendInstr({ g: cur.tool, q });
+  }
+}
+
+function onGateClick(step) {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  if (step === cur.instrs.length - 1) { undo(); return; }
+  cur.viewStep = Math.max(0, Math.min(cur.instrs.length, step + 1));
+  refreshPlay();
+}
+
+function afterChange() {
+  const cur = S.cur;
+  if (!cur) return;
+  clearTimeout(S.timer);
+  S.timer = setTimeout(() => {
+    if (S.cur !== cur || cur.running) return;
+    const lv = cur.level;
+    const m = gateMetrics(cur.instrs, lv.n);
+    const tab = tableauAt(lv.n, cur.instrs, cur.instrs.length);
+    const reached = tab.canonicalKey() === lv.targetKey;
+    if (reached && withinBudget(m, lv)) {
+      finishLevel(m);
+    } else if (reached && !withinBudget(m, lv)) {
+      if (cur.overToastAt !== cur.instrs.length) {
+        cur.overToastAt = cur.instrs.length;
+        toast('已织出目标态，但超出预算：删减几步再试', 'warn');
+      }
+    }
+  }, 280);
+}
+
+function undo() {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  if (!cur.undo.length) { toast('没有可撤销的步骤'); return; }
+  cur.redo.push(cur.instrs.slice());
+  cur.instrs = cur.undo.pop();
+  cur.viewStep = cur.instrs.length;
+  cur.cnotControl = null;
+  cur.solved = false;
+  closeModal();
+  refreshPlay();
+  afterChange();
+}
+
+function redo() {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  if (!cur.redo.length) { toast('没有可重做的步骤'); return; }
+  cur.undo.push(cur.instrs.slice());
+  cur.instrs = cur.redo.pop();
+  cur.viewStep = cur.instrs.length;
+  cur.cnotControl = null;
+  cur.solved = false;
+  closeModal();
+  playGateCue(cur.instrs[cur.instrs.length - 1].g);
+  refreshPlay();
+  afterChange();
+}
+
+function resetLevel() {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  if (!cur.instrs.length) return;
+  cur.undo.push(cur.instrs.slice());
+  cur.redo = [];
+  cur.instrs = [];
+  cur.viewStep = 0;
+  cur.cnotControl = null;
+  cur.solved = false;
+  closeModal();
+  refreshPlay();
+}
+
+function hint() {
+  const cur = S.cur;
+  if (!cur) return;
+  cur.tab = 'guide';
+  if (cur.hintsShown >= cur.tutorial.hints.length) {
+    refreshPlay();
+    toast('三档提示已全部展开；仍卡住，可点「参考解」看演示（最多 1 星）。', 'hint');
+    return;
+  }
+  const text = cur.tutorial.hints[cur.hintsShown];
+  cur.hintsShown += 1;
+  refreshPlay();
+  toast(`提示 ${cur.hintsShown}：${text}`, 'hint');
+}
+
+function useSolution() {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  const ref = cur.level.proof.reference.instrs.map((x) => ({ ...x }));
+  cur.undo.push(cur.instrs.slice());
+  cur.redo = [];
+  cur.instrs = ref;
+  cur.viewStep = 0;
+  cur.cnotControl = null;
+  cur.assisted = true;
+  cur.solved = false;
+  cur.tab = 'state';
+  closeModal();
+  refreshPlay();
+  toast('已填入参考解（本关最多 1 星），点「运行」看它怎么织。', 'hint');
+  run();
+}
+
+async function run() {
+  const cur = S.cur;
+  if (!cur || cur.running) return;
+  const len = cur.instrs.length;
+  if (!len) { toast('先放置至少一道门'); return; }
+  closeModal();
+  cur.running = true;
+  cur.cnotControl = null;
+  cur.viewStep = 0;
+  const fast = reduceMotion();
+  const stepMs = fast ? 0 : Math.max(150, Math.min(380, 1100 / len));
+  refreshPlay();
+  for (let k = 1; k <= len; k++) {
+    if (S.cur !== cur) return;
+    cur.viewStep = k;
+    refreshPlay();
+    playGateCue(cur.instrs[k - 1].g);
+    if (stepMs) await sleep(stepMs);
+  }
+  if (S.cur !== cur) return;
+  cur.running = false;
+  cur.viewStep = len;
+  refreshPlay();
+  const lv = cur.level;
+  const m = gateMetrics(cur.instrs, lv.n);
+  const tab = tableauAt(lv.n, cur.instrs, len);
+  const reached = tab.canonicalKey() === lv.targetKey;
+  if (reached && withinBudget(m, lv)) {
+    finishLevel(m);
+  } else {
+    playNamed('fail');
+    toast(reached ? '已达目标态但超出预算：检查门数/相干/周期' : '运行结束：还没织出目标态', 'warn');
+    afterChange();
+  }
+}
+
+function finishLevel(m) {
+  const cur = S.cur;
+  if (!cur || cur.solved) return;
+  const lv = cur.level;
+  cur.solved = true;
+  const par = lv.proof.reference.metrics.gates;
+  const stars = starCount(m.gates, par, cur.assisted);
+  let saved = null;
+  if (cur.daily) {
+    const prev = (S.progress.daily && S.progress.daily[cur.daily.date]) || {};
+    const rec = {
+      levelId: lv.id, cleared: true, stars: Math.max(prev.stars || 0, stars),
+      bestGates: Math.min(prev.bestGates ?? Infinity, m.gates)
+    };
+    S.progress.daily[cur.daily.date] = rec;
+    saveProgress(S.progress);
+    saved = { record: rec, improved: stars > (prev.stars || 0) };
+  } else {
+    saved = recordClear(S.progress, lv.id, { gates: m.gates, coherence: m.coherence, depth: m.depth, stars, assisted: cur.assisted });
+  }
+  playNamed('success');
+  showResultModal(m, par, stars, saved);
+}
+
+function showResultModal(m, par, stars, saved) {
+  const cur = S.cur, lv = cur.level;
+  cur.modalOpen = true;
+  const nextId = cur.daily ? null : (lv.id < S.campaign.length ? lv.id + 1 : null);
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal-backdrop">
+    <div class="modal result" role="dialog" aria-modal="true" aria-label="关卡完成">
+      <div class="r-kicker">${cur.daily ? '今日挑战完成' : '目标态已织成'}</div>
+      <h2>${esc(lv.name)}</h2>
+      <div class="r-stars" aria-label="${stars} 星">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}">★</span>`).join('')}</div>
+      ${cur.assisted ? '<div class="r-assist">已使用参考解 · 本关最多 1 星</div>' : ''}
+      <div class="r-grid">
+        <div><span>门数</span><b>${m.gates}</b><i>par ${par}</i></div>
+        <div><span>相干</span><b>${m.coherence}</b><i>预算 ${lv.budget.coherence}</i></div>
+        <div><span>周期</span><b>${m.depth}</b><i>预算 ${lv.budget.maxDepth}</i></div>
+      </div>
+      <div class="r-submit">
+        <label for="player-name">织者名</label>
+        <input id="player-name" maxlength="24" value="${esc(S.progress.playerId)}" autocomplete="off">
+        <button class="btn" data-act="submit" id="btn-submit">写入排行榜</button>
+        <span id="submit-out" class="submit-out"></span>
+      </div>
+      <div class="r-actions">
+        ${nextId
+          ? `<button class="btn primary" data-act="next">下一关 →</button>`
+          : `<button class="btn primary" data-act="home">${cur.daily ? '返回关卡' : '全部通关 · 返回关卡'}</button>`}
+        <button class="btn" data-act="retry">再玩一次</button>
+        ${nextId ? '<button class="btn ghost" data-act="home">关卡列表</button>' : ''}
+      </div>
+    </div>
+  </div>`;
+  if (saved && saved.improved) toast('刷新本关最佳记录', 'ok');
+}
+
+function closeModal() {
+  const root = $('#modal-root');
+  if (root) root.innerHTML = '';
+  if (S.cur) S.cur.modalOpen = false;
+}
+
+async function retryLevel() {
+  const cur = S.cur;
+  if (!cur) return;
+  const lv = cur.level;
+  const daily = cur.daily ? { date: cur.daily.date, meta: cur.daily.meta, level: lv } : null;
+  closeModal();
+  startLevel(lv, daily);
+}
+
+async function nextLevel() {
+  const cur = S.cur;
+  if (!cur) { renderHome(); return; }
+  const lv = cur.level;
+  const daily = cur.daily;
+  closeModal();
+  if (daily) { renderHome(); return; }
+  if (lv.id >= S.campaign.length) { renderHome(); return; }
+  await startLevelById(lv.id + 1);
+}
+
+async function submitScore() {
+  const cur = S.cur;
+  if (!cur || !cur.solved) return;
+  const out = $('#submit-out');
+  const btn = $('#btn-submit');
+  const input = $('#player-name');
+  const name = (input && input.value || '').trim().slice(0, 24);
+  if (name) { S.progress.playerId = name; saveProgress(S.progress); }
+  if (btn) btn.disabled = true;
+  if (out) { out.textContent = '提交中…'; out.className = 'submit-out'; }
+  const body = { playerId: ensurePlayerId(S.progress), levelId: cur.level.id, instrs: cur.instrs };
+  if (cur.daily) body.date = cur.daily.date;
+  const res = await api('board/submit', { method: 'POST', body });
+  if (res.ok) {
+    const seq = res.data.record && res.data.record.seq;
+    if (out) {
+      out.textContent = '已写入榜单' + (seq ? ' · 第 ' + seq + ' 条' : '') + ' · 服务端重放校验通过';
+      out.className = 'submit-out ok-text';
+    }
+    toast('成绩已上榜', 'ok');
+  } else {
+    if (out) {
+      out.textContent = '提交失败：' + (res.data.detail || res.data.code || ('HTTP_' + res.http));
+      out.className = 'submit-out err-text';
+    }
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ── 全局事件 ── */
+function refreshCurrentScreen() {
+  if (S.screen === 'home') renderHome();
+  else refreshPlay();
+}
+
+async function onGlobalClick(e) {
+  if (e.target instanceof Element && e.target.classList.contains('modal-backdrop')) {
+    closeModal();
+    return;
+  }
+  const el = e.target instanceof Element ? e.target.closest('[data-act],[data-step],[data-q]') : null;
+  if (!el) return;
+  const act = el.getAttribute('data-act');
+  if (act) {
+    switch (act) {
+      case 'home': closeModal(); renderHome(); break;
+      case 'reload': await loadCampaign(); await loadDaily(true); break;
+      case 'level': {
+        const id = Number(el.getAttribute('data-id'));
+        if (!id) return;
+        if (!isUnlocked(S.progress, id)) { toast('先通关上一关（或开启首页的试玩模式）', 'warn'); return; }
+        await startLevelById(id);
+        break;
+      }
+      case 'daily': {
+        if (S.daily) await startLevelById(S.daily.meta.levelId, { date: S.daily.date, meta: S.daily.meta, level: S.daily.level });
+        else await loadDaily(true);
+        break;
+      }
+      case 'toggle-sound': {
+        const on = !(S.progress.sound !== false);
+        S.progress.sound = on;
+        saveProgress(S.progress);
+        setSound(on);
+        refreshCurrentScreen();
+        toast(on ? '音效已开启' : '音效已关闭');
+        break;
+      }
+      case 'toggle-unlock': {
+        S.progress.unlockAll = !S.progress.unlockAll;
+        saveProgress(S.progress);
+        renderHome();
+        toast(S.progress.unlockAll ? '试玩模式：全部关卡已解锁' : '试玩模式已关闭');
+        break;
+      }
+      case 'tool': selectTool(el.getAttribute('data-gate')); break;
+      case 'undo': undo(); break;
+      case 'redo': redo(); break;
+      case 'reset': resetLevel(); break;
+      case 'run': await run(); break;
+      case 'hint': hint(); break;
+      case 'solution': useSolution(); break;
+      case 'tab': if (S.cur) { S.cur.tab = el.getAttribute('data-tab'); refreshPlay(); } break;
+      case 'scrub': {
+        if (!S.cur) return;
+        const k = Number(el.getAttribute('data-step')) || 0;
+        S.cur.viewStep = Math.max(0, Math.min(S.cur.instrs.length, k));
+        refreshPlay();
+        break;
+      }
+      case 'next': await nextLevel(); break;
+      case 'retry': await retryLevel(); break;
+      case 'submit': await submitScore(); break;
+      default: break;
+    }
+    return;
+  }
+  const cur = S.cur;
+  if (!cur || S.screen !== 'play') return;
+  if (el.classList.contains('gate') && el.hasAttribute('data-step')) {
+    onGateClick(Number(el.getAttribute('data-step')));
+    return;
+  }
+  if (el.classList.contains('wire-hit') && el.hasAttribute('data-q')) {
+    onWire(Number(el.getAttribute('data-q')));
+  }
+}
+
+function onGlobalKey(e) {
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if (S.screen !== 'play' || !S.cur) return;
+  const cur = S.cur;
+  if (e.key === 'Escape') {
+    if (cur.cnotControl !== null) { cur.cnotControl = null; refreshPlay(); }
+    else if (cur.modalOpen) closeModal();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) redo(); else undo();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if (cur.modalOpen || cur.running) return;
+  const idx = Number(e.key) - 1;
+  if (Number.isInteger(idx) && idx >= 0 && idx < cur.level.gateSet.length) {
+    e.preventDefault();
+    selectTool(cur.level.gateSet[idx]);
+  }
+}
+
+/* ── 启动 ── */
+function boot() {
+  S.progress = loadProgress();
+  ensurePlayerId(S.progress);
+  setSound(S.progress.sound !== false);
+  renderHome();
+  document.addEventListener('click', (e) => { onGlobalClick(e); });
+  document.addEventListener('keydown', onGlobalKey);
+  loadCampaign().then(() => loadDaily());
+  // 首次交互时刷新一次 daily（如果先前失败）
+  const retryDaily = () => {
+    if (!S.daily && !S.dailyLoading) loadDaily();
+  };
+  window.addEventListener('focus', retryDaily);
+}
+
+boot();

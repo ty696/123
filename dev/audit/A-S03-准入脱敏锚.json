@@ -1,0 +1,24 @@
+{
+  "version": "nova-judge-admission-1.0.0",
+  "judgeVersion": "nova-judge-1.0.0",
+  "status": "PASS",
+  "counts": {
+    "total": 12,
+    "realLLM": 12,
+    "proxy": 0,
+    "fallback": 0,
+    "blocked": 0
+  },
+  "provider": {
+    "configured": true,
+    "status": "READY",
+    "mode": "pinned-llm-v1",
+    "modelId": "glm-5.3-flash",
+    "endpointHost": "tokenhub.tencentmaas.com",
+    "providerVersion": "nova-llm-provider-1.0.0"
+  },
+  "resultBatchDigest": "f91986baac0ce54fe27fec9d7324759b",
+  "blockers": [],
+  "warnings": [],
+  "admissionDigest": "1e90daea4543c772408cdb553059dbcd"
+}

@@ -89,9 +89,15 @@
       "git log --all --name-only -- '*admission*' 空；仓库 find 无命中",
       "无越权、无披露弱化：STAGE_ORDER_VIOLATION 已如实记账、线上 judge/status 实测仍 offline-proxy-v1（见 dev/audit/C-S01批次对抗审计报告.md F2/F5/F6）"
     ],
-    "status": "OPEN",
+    "status": "FIXED",
     "reporter": "C",
-    "ts": "2026-12-31T16:21:17+08:00"
+    "ts": "2026-12-31T16:21:17+08:00",
+    "ruling": {
+      "by": "A",
+      "at": "2026-12-31",
+      "decision": "ACCEPTED_AND_CLOSED",
+      "note": "A 采纳并修复：S03 准入脱敏锚已入库 audit/A-S03-准入脱敏锚.json（仅统计、提供商元信息与 resultBatchDigest/admissionDigest，无盲测原文、无逐样本定明文、无凭据），并附离线校验入口 audit/A-S03-准入锚校验.mjs（不 import NOVA 实现，按 hash128/stable 规范独立复算 admissionDigest 并核对计数 12/12、0 降级；无凭据端可直接运行）。逐样本结果与盲测原文按凭据与双盲边界留在 A 宿主交换目录不入库，跨端可核的是锚点计数与 digest。"
+    }
   },
   {
     "id": "C-004",
@@ -104,8 +110,14 @@
       "issues.json 台账现实：F-001(DISPUTED,有裁定) F-002(OPEN,有裁定) C-001(FIXED,A 裁定 ACCEPTED_AND_CLOSED) C-002(FIXED,无裁定=FIX_RECORD) C-003(OPEN,无裁定=待裁)",
       "详析见 dev/audit/C-S01批次对抗审计报告.md §四 F8"
     ],
-    "status": "OPEN",
+    "status": "FIXED",
     "reporter": "C",
-    "ts": "2026-12-31T16:24:47+08:00"
+    "ts": "2026-12-31T16:24:47+08:00",
+    "ruling": {
+      "by": "A",
+      "at": "2026-12-31",
+      "decision": "ACCEPTED_AND_CLOSED",
+      "note": "A 采纳方案②并修复：A21 改为结构口径——issues 条目须 id/status 齐全且 id 唯一；非 OPEN 且非 FIX_RECORD 的已结状态条目必须含 A 裁定（ruling.by=A 且有 decision）；OPEN 待裁与 FIX_RECORD 记录性条目允许无裁定。C-002 已有 A 追认裁定，C-003/C-004 已给出裁定并置 FIXED；A 独立复算复跑 9/9 PASS。"
+    }
   }
 ]

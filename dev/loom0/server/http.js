@@ -20,6 +20,7 @@ import { collaborationGate, verifyParityReport } from '../src/parity.js';
 export const API_VERSION = '1.1.0-m7';
 export const MAX_BODY_BYTES = 64 * 1024;
 const STATIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'static');
+const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8' };
 
@@ -83,11 +84,9 @@ function stripInstrs(row) {
   return rest;
 }
 
-function serveStatic(res, pathname, extra) {
-  const rel = pathname === '/' || pathname === '/lab' || pathname === '/index.html'
-    ? 'index.html' : pathname.replace(/^\/lab\//, '');
-  const file = path.resolve(STATIC_DIR, rel);
-  if (!file.startsWith(STATIC_DIR + path.sep) && file !== STATIC_DIR) {
+function sendFile(res, baseDir, rel, extra) {
+  const file = path.resolve(baseDir, rel);
+  if (!file.startsWith(baseDir + path.sep) && file !== baseDir) {
     return send(res, 403, { ok: false, code: 'FORBIDDEN' }, extra);
   }
   if (!fs.existsSync(file) || !fs.statSync(file).isFile())
@@ -98,6 +97,17 @@ function serveStatic(res, pathname, extra) {
   res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache',
     ...(head ? { 'Content-Length': buf.length } : {}), ...extra });
   res.end(head ? undefined : buf);
+}
+
+function serveStatic(res, pathname, extra) {
+  /* 可玩客户端：/play/* 从 static/play 提供；/kernel/* 只暴露 src 顶层内核 ES module */
+  if (pathname === '/play/' || pathname.startsWith('/play/')) {
+    const rel = pathname === '/play/' ? 'index.html' : pathname.slice('/play/'.length);
+    return sendFile(res, path.join(STATIC_DIR, 'play'), rel, extra);
+  }
+  const rel = pathname === '/' || pathname === '/lab' || pathname === '/index.html'
+    ? 'index.html' : pathname.replace(/^\/lab\//, '');
+  return sendFile(res, STATIC_DIR, rel, extra);
 }
 
 export function createApiServer({ store, campaign, corsOrigin = '', writeLimit = 120 }) {
@@ -136,6 +146,25 @@ export function createApiServer({ store, campaign, corsOrigin = '', writeLimit =
     if (p === '/' || p === '/index.html' || p === '/lab' || p.startsWith('/lab/')) {
       if (method !== 'GET') return send(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED' },
         { ...extra, Allow: 'GET, HEAD' });
+      return serveStatic(res, p, extra);
+    }
+
+    /* 可玩客户端 M4B：/play/ 静态入口（/play 相对重定向，兼容子路径部署）+ /kernel/ 只读内核模块 */
+    if (p === '/play') {
+      if (method !== 'GET') return send(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED' },
+        { ...extra, Allow: 'GET, HEAD' });
+      res.writeHead(302, { Location: 'play/', ...extra });
+      return res.end();
+    }
+    if (p === '/play/' || p.startsWith('/play/') || p.startsWith('/kernel/')) {
+      if (method !== 'GET') return send(res, 405, { ok: false, code: 'METHOD_NOT_ALLOWED' },
+        { ...extra, Allow: 'GET, HEAD' });
+      if (p.startsWith('/kernel/')) {
+        const rel = p.slice('/kernel/'.length);
+        if (!/^[A-Za-z0-9_-]+\.js$/.test(rel))
+          return send(res, 404, { ok: false, code: 'NOT_FOUND' }, extra);
+        return sendFile(res, SRC_DIR, rel, extra);
+      }
       return serveStatic(res, p, extra);
     }
 

@@ -10,8 +10,16 @@
       "title": "C 端 M0–M15 独立复算报告与本人签收",
       "kind": "deliverable",
       "done": [
-        { "kind": "file", "path": "audit/M0-M15-独立复算报告.md", "contains": "C" },
-        { "kind": "regexIn", "path": "handoff/上线补同步清单.md", "regex": "^- 署名[：:]\\s*C\\b" }
+        {
+          "kind": "file",
+          "path": "audit/M0-M15-独立复算报告.md",
+          "contains": "C"
+        },
+        {
+          "kind": "regexIn",
+          "path": "handoff/上线补同步清单.md",
+          "regex": "^- 署名[：:]\\s*C\\b"
+        }
       ],
       "howto": [
         "按 dev/handoff/C-衔接包.md 独立实现复算，不 import A/F 的 src/eval/test 或断言",
@@ -27,7 +35,12 @@
       "title": "E 端首轮独立断言报告（在线协作与工具链验收）",
       "kind": "deliverable",
       "done": [
-        { "kind": "anyFile", "dir": "audit", "prefix": "E-", "ext": ".md" }
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "E-",
+          "ext": ".md"
+        }
       ],
       "howto": [
         "先跑 node dev/audit/A-M17-M21-独立复算.js --root . 复跑 A 的 M17–M21 复算（预期 9/9，只作对照）",
@@ -42,7 +55,11 @@
       "title": "S03–S06 流水线负向验收（E 独立复跑）",
       "kind": "deliverable",
       "done": [
-        { "kind": "file", "path": "audit/E-流水线负向验收.md", "contains": "E" }
+        {
+          "kind": "file",
+          "path": "audit/E-流水线负向验收.md",
+          "contains": "E"
+        }
       ],
       "howto": [
         "无凭据 → node dev/handoff/nova-activation-pipeline.mjs admission 应 exit 3 且报 S01_NOT_READY",
@@ -93,6 +110,86 @@
         "A 不代填、不伪造 consent 与标签"
       ],
       "verify": "node handoff/coordinator.mjs verify S02"
+    },
+    {
+      "id": "T-12",
+      "owner": "A",
+      "title": "LOOM-0 可玩版 B 档 · 里程碑 1：可玩客户端核心（/play/）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "file",
+          "path": "loom0/server/static/play/index.html",
+          "contains": "LOOM-0"
+        },
+        {
+          "kind": "file",
+          "path": "loom0/server/static/play/app.js",
+          "contains": "startLevel"
+        },
+        {
+          "kind": "file",
+          "path": "loom0/server/static/play/stage.js",
+          "contains": "renderStage"
+        },
+        {
+          "kind": "file",
+          "path": "loom0/server/static/play/state-view.js",
+          "contains": "renderStateView"
+        },
+        {
+          "kind": "file",
+          "path": "loom0/server/static/play/style.css",
+          "contains": "--cyan"
+        }
+      ],
+      "howto": [
+        "cd loom0 && PORT=4199 LOOM0_DATA_DIR=/tmp/loom0-web-test node server/index.js",
+        "浏览器打开 /play/：选关 → 选门 → 点比特线 → 结算 → 提交榜单",
+        "npm test M0–M19 全量门禁"
+      ],
+      "verify": "cd loom0 && node --test test/m8.js && node --test test/m4.js"
+    },
+    {
+      "id": "T-13",
+      "owner": "E",
+      "title": "LOOM-0 可玩版客户端独立验收（真机/移动端/反向用例）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "E-LOOM0-可玩版",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "按 B 档口径验证 /play/：首屏 30 关、每日挑战、门编辑、撤销/重做/回看、参考解 1 星上限、榜单服务端重放、移动端 390px、键盘快捷键",
+        "反向用例：越界关卡加载、锁关点击、重复提交、断网提交、超预算结算不触发",
+        "结论落 audit/E-LOOM0-可玩版-验收报告.md 并署名 E；不得改 A 写域文件"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-13"
+    },
+    {
+      "id": "T-14",
+      "owner": "C",
+      "title": "LOOM-0 可玩版对抗性验收（状态一致性/作弊面/边界）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "C-LOOM0-可玩版",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "独立复算：客户端展示的布洛赫向量/纠缠关系/稳定子标签与内核 tableau 逐关抽查一致",
+        "作弊面：绕过前端直接 POST /api/board/submit 伪造指标/关卡 hash/每日挑战，应被服务端拒绝",
+        "边界：32 步上限、CNOT 同位、门集外门、超预算目标态",
+        "结论落 audit/C-LOOM0-可玩版-对抗验收.md 并署名 C"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-14"
     }
   ]
 }

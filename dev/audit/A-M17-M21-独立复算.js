@@ -254,11 +254,18 @@ const add = (id, name, ok, detail, evidence = []) =>
   const list = read(path.join(HANDOFF, '上线补同步清单.md')) || '';
   const cSigned = /署名[：:]\s*C\b/.test(list) && /\*\*C_CATCHUP_SIGNED\*\*/.test(list);
   const issues = readJSON(path.join(HANDOFF, 'issues.json'));
-  const issuesOk = Array.isArray(issues) && issues.length >= 1 &&
-    issues.every(i => i && i.ruling && i.ruling.decision);
+  const issueList = Array.isArray(issues) ? issues : [];
+  const wellFormed = issueList.length >= 1 &&
+    issueList.every(i => i && typeof i.id === 'string' && i.id && typeof i.status === 'string' && i.status);
+  const uniqueIds = new Set(issueList.map(i => i && i.id)).size === issueList.length;
+  /* 口径（C-004 裁定，方案②）：结构断言。OPEN 待裁与 FIX_RECORD 记录性条目允许无裁定；
+     其余已结状态条目必须含 A 裁定（ruling.by=A 且有 decision）。 */
+  const adjudicated = issueList.filter(i => i && i.status !== 'OPEN' && i.type !== 'FIX_RECORD');
+  const adjudicatedOk = adjudicated.every(i => i.ruling && i.ruling.decision && i.ruling.by === 'A');
+  const issuesOk = wellFormed && uniqueIds && adjudicatedOk;
   const ok = cReport && reportSigned && cSigned && issuesOk;
   add('A21', 'C 端交付落地、签收与 issues 裁定闭合', ok,
-    `C 报告落盘=${cReport} 报告署名 C=${reportSigned} 清单 C 正式签收=${cSigned}；issues=${Array.isArray(issues) ? issues.length : 'invalid'} 全部含 A 裁定=${issuesOk}`);
+    `C 报告落盘=${cReport} 报告署名 C=${reportSigned} 清单 C 正式签收=${cSigned}；issues=${issueList.length} 结构合规=${wellFormed && uniqueIds} 已结条目=${adjudicated.length} 均含 A 裁定=${adjudicatedOk}`);
 }
 
 /* A22 同步门禁未降级（远端领先保护 / 空表单一致性 / 独立复算 / 全链核验） */
