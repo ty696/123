@@ -34,6 +34,8 @@ HANDOFF_ANNOTATION_FORM="/workspace/handoff/nova-annotation-blank-form.json"
 HANDOFF_ANNOTATION_GUIDE="/workspace/handoff/nova-annotation-采集指引.md"
 HANDOFF_ACTIVATION_RUNNER="/workspace/handoff/nova-activation-runner.mjs"
 HANDOFF_ACTIVATION_PIPELINE="/workspace/handoff/nova-activation-pipeline.mjs"
+HANDOFF_DISPATCH="/workspace/handoff/dispatch.json"
+HANDOFF_COORDINATOR="/workspace/handoff/coordinator.mjs"
 HANDOFF_CATCHUP_LIST="/workspace/handoff/上线补同步清单.md"
 TOOLING_DIR="/workspace/tooling"
 
@@ -148,6 +150,12 @@ if [ "$SKIP_TEST" -eq 0 ]; then
     summary "FAIL_AUDIT" "独立复算门禁未通过，已中止推送"
     exit 1
   fi
+  log "→ 校验协作派单结构与角色边界（handoff/coordinator.mjs check）..."
+  if ! node "$HANDOFF_COORDINATOR" check --root /workspace >"$TMP/test-dispatch.log" 2>&1; then
+    tail -n 20 "$TMP/test-dispatch.log" | tee -a "$LOG_FILE"
+    summary "FAIL_DISPATCH" "协作派单结构/角色边界校验未通过，已中止推送"
+    exit 1
+  fi
   log "→ 运行 A 端 M17–M21 独立复算门禁（dev/audit/A-M17-M21-独立复算.js）..."
   if ! node "$HANDOFF_AUDIT/A-M17-M21-独立复算.js" >"$TMP/test-audit-m17.log" 2>&1; then
     tail -n 20 "$TMP/test-audit-m17.log" | tee -a "$LOG_FILE"
@@ -214,6 +222,8 @@ cp "$SELF" dev/handoff/sync-loom0-dev.sh
 [ -f "$HANDOFF_ANNOTATION_GUIDE" ] && cp "$HANDOFF_ANNOTATION_GUIDE" dev/handoff/
 [ -f "$HANDOFF_ACTIVATION_RUNNER" ] && cp "$HANDOFF_ACTIVATION_RUNNER" dev/handoff/nova-activation-runner.mjs
 [ -f "$HANDOFF_ACTIVATION_PIPELINE" ] && cp "$HANDOFF_ACTIVATION_PIPELINE" dev/handoff/nova-activation-pipeline.mjs
+[ -f "$HANDOFF_DISPATCH" ] && cp "$HANDOFF_DISPATCH" dev/handoff/dispatch.json
+[ -f "$HANDOFF_COORDINATOR" ] && cp "$HANDOFF_COORDINATOR" dev/handoff/coordinator.mjs
 chmod +x dev/handoff/*.sh 2>/dev/null || true
 [ -f "$HANDOFF_CATCHUP_LIST" ] && cp "$HANDOFF_CATCHUP_LIST" dev/handoff/上线补同步清单.md
 mkdir -p dev/tooling

@@ -1,0 +1,98 @@
+{
+  "version": "loom0-dispatch-1.0.0",
+  "by": "A",
+  "updatedAt": "2026-12-31",
+  "note": "A 协调者机器可读派单。人类可读叙述见 handoff/任务派发板.md；本文件只放可自动验收的卡片，状态由 handoff/coordinator.mjs 按磁盘实况派生，不手填。",
+  "cards": [
+    {
+      "id": "T-08",
+      "owner": "C",
+      "title": "C 端 M0–M15 独立复算报告与本人签收",
+      "kind": "deliverable",
+      "done": [
+        { "kind": "file", "path": "audit/M0-M15-独立复算报告.md", "contains": "C" },
+        { "kind": "regexIn", "path": "handoff/上线补同步清单.md", "regex": "^- 署名[：:]\\s*C\\b" }
+      ],
+      "howto": [
+        "按 dev/handoff/C-衔接包.md 独立实现复算，不 import A/F 的 src/eval/test 或断言",
+        "产出 dev/audit/M0-M15-独立复算报告.md（正文含 C 署名与本人复算数字）",
+        "在 dev/handoff/上线补同步清单.md 追加 C 端签收段（不改写历史段落）",
+        "自验：node dev/handoff/coordinator.mjs verify T-08"
+      ],
+      "verify": "node dev/handoff/coordinator.mjs verify T-08"
+    },
+    {
+      "id": "T-09",
+      "owner": "E",
+      "title": "E 端首轮独立断言报告（在线协作与工具链验收）",
+      "kind": "deliverable",
+      "done": [
+        { "kind": "anyFile", "dir": "audit", "prefix": "E-", "ext": ".md" }
+      ],
+      "howto": [
+        "先跑 node dev/audit/A-M17-M21-独立复算.js --root . 复跑 A 的 M17–M21 复算（预期 9/9，只作对照）",
+        "按 dev/handoff/E-衔接包.md 独立实现断言（不复用 A/F 实现），落盘 dev/audit/E-*.md",
+        "自验：node dev/handoff/coordinator.mjs verify T-09"
+      ],
+      "verify": "node dev/handoff/coordinator.mjs verify T-09"
+    },
+    {
+      "id": "T-11",
+      "owner": "E",
+      "title": "S03–S06 流水线负向验收（E 独立复跑）",
+      "kind": "deliverable",
+      "done": [
+        { "kind": "file", "path": "audit/E-流水线负向验收.md", "contains": "E" }
+      ],
+      "howto": [
+        "无凭据 → node dev/handoff/nova-activation-pipeline.mjs admission 应 exit 3 且报 S01_NOT_READY",
+        "标注未填 → publish 应阻断；未传 --gates-pass → ledger 应拒绝",
+        "每项把命令、实际输出、退出码与独立判断写入 dev/audit/E-流水线负向验收.md（不伪造凭据/标注，临时夹具仅 /tmp）",
+        "自验：node dev/handoff/coordinator.mjs verify T-11"
+      ],
+      "verify": "node dev/handoff/coordinator.mjs verify T-11"
+    },
+    {
+      "id": "T-10",
+      "owner": "F",
+      "title": "新门禁只读看护（A 离线时接手指派协调）",
+      "kind": "watch",
+      "done": [],
+      "howto": [
+        "只读看护 A-M17-M21-独立复算.js 与 npm 门禁一致性；不改写 A/C/E 署名文件",
+        "A 离线时按授权接手指派协调，在任务派发板追加派发（不代签）"
+      ],
+      "verify": "node dev/audit/A-M17-M21-独立复算.js --root ."
+    },
+    {
+      "id": "S01",
+      "owner": "A",
+      "title": "真实 LLM 凭据注入与探针（S01）",
+      "kind": "external",
+      "probe": "credentials",
+      "done": [],
+      "howto": [
+        "真实三项由用户侧提供：bash handoff/nova-llm-wizard.sh",
+        "或写入 600 文件后：bash handoff/nova-llm-setup.sh install && bash handoff/nova-llm-setup.sh probe",
+        "禁止伪造或复用模拟密钥"
+      ],
+      "verify": "bash handoff/nova-llm-setup.sh check"
+    },
+    {
+      "id": "S02",
+      "owner": "A",
+      "title": "真实人工标注录入（S02）",
+      "kind": "external",
+      "probe": "human_annotations",
+      "done": [],
+      "howto": [
+        "两位真人各自打开 .nova-annotation-exchange/annotate-annotator-{a,b}.html 独立填写并导出",
+        "node handoff/nova-annotation-kit.mjs merge --a <a.json> --b <b.json> --out .nova-annotation-exchange/merged.json",
+        "node handoff/nova-annotation-kit.mjs scores",
+        "node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/merged.json --scores .nova-annotation-exchange/nova-b-track-scores.json",
+        "A 不代填、不伪造 consent 与标签"
+      ],
+      "verify": "node handoff/coordinator.mjs verify S02"
+    }
+  ]
+}
