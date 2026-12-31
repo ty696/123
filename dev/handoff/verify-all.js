@@ -71,18 +71,20 @@ function readText(p) {
   add('V04_RECEIPT_CHAIN', chainOk, `count=${receipts.length} tip=${tip || '-'}`);
   add('V05_ISSUES', Array.isArray(issues), `issues=${issues.length}`);
 
-  const dAudit = path.join(ROOT, 'audit', 'M0-M15-独立复算报告.md');
-  const dCatchup = path.join(handoff, '上线补同步清单.md');
-  const dCatchupText = readText(dCatchup);
-  const dReport = fs.existsSync(dAudit);
-  const dSigned = /署名[：:]\s*D\b|`D`\s*签收|catchupSignedBy.*"D"/.test(dCatchupText);
+  const cAudit = path.join(ROOT, 'audit', 'M0-M15-独立复算报告.md');
+  const cCatchup = path.join(handoff, '上线补同步清单.md');
+  const cCatchupText = readText(cCatchup);
+  const cReport = fs.existsSync(cAudit);
+  const cSigned = /署名[：:]\s*C\b|`C`\s*签收|catchupSignedBy.*"C"/.test(cCatchupText);
   const pending = [];
-  if (!dReport) pending.push('dev/audit/M0-M15-独立复算报告.md');
-  if (!dSigned) pending.push('dev/handoff/上线补同步清单.md:D');
-  const dAuditText = readText(dAudit);
-  const dAuthOk = (!dReport || /\bD\b/.test(dAuditText)) && (!dSigned || /\bD\b/.test(dCatchupText));
-  add('V06_D_DELIVERABLES', dAuthOk,
-    `D 署名合规=${dAuthOk} 独立复算报告=${dReport} D 补同步签收=${dSigned} 缺口=${pending.join(' | ') || '无'}`);
+  if (!cReport) pending.push('dev/audit/M0-M15-独立复算报告.md');
+  if (!cSigned) pending.push('dev/handoff/上线补同步清单.md:C');
+  const cAuditText = readText(cAudit);
+  const cAuthOk = (!cReport || /\bC\b/.test(cAuditText)) && (!cSigned || /\bC\b/.test(cCatchupText));
+  const fKeep = fs.existsSync(path.join(ROOT, 'tooling', 'F-A上线无缝核验.js')) ||
+    fs.existsSync(path.join(ROOT, 'audit', 'F-A上线补同步总账.md'));
+  add('V06_C_DELIVERABLES', cAuthOk && fKeep,
+    `C 署名合规=${cAuthOk} 独立复算报告=${cReport} C 补同步签收=${cSigned} F 留档保留=${fKeep} 缺口=${pending.join(' | ') || '无'}`);
 
   const gates = {
     loomTests: gatesPass, novaTests: gatesPass,
@@ -97,7 +99,7 @@ function readText(p) {
     rolesConfig: roles || {}, milestones, receiptChain: receipts,
     baselineReceiptTip: tip, issues, baselineIssueIds: [],
     gateResults: gates, onlineActors: ['A'],
-    dDeliverables: dReport ? ['dev/audit/M0-M15-独立复算报告.md'] : [],
+    dDeliverables: cReport ? ['dev/audit/M0-M15-独立复算报告.md'] : [],
     catchupSignedBy: []
   };
   const loomLedgerReport = loomLedger.evaluateCollabLedger(ledgerOpts);
@@ -125,7 +127,7 @@ function readText(p) {
   for (const r of rows) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.id + ' | ' + r.detail);
   console.log('--- 总账状态 ---');
   console.log('LOOM_LEDGER=' + loomLedgerReport.status + ' digest=' + loomLedgerReport.ledgerDigest);
-  console.log('PENDING_D=' + (pending.join(' | ') || '无'));
+  console.log('PENDING_C=' + (pending.join(' | ') || '无'));
   console.log('WARNINGS=' + (loomLedgerReport.warnings.join(' | ') || '无'));
   if (gateResultsPassiveHint()) console.log('HINT=先跑双端 npm test 与独立复算，再传 --gates-pass');
   console.log(blockers.length ? 'LEDGER_SUMMARY=BLOCK' : pending.length ? 'LEDGER_SUMMARY=OK_WITH_PENDING' : 'LEDGER_SUMMARY=OK');

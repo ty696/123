@@ -1,11 +1,12 @@
 {
-  "version": "loom0-roles-6.0.0",
+  "version": "loom0-roles-8.0.0",
   "authority": "ty696/123:main dev/",
   "rootBoundary": "dev/**",
   "activeActors": [
     "A",
-    "B",
-    "D"
+    "C",
+    "E",
+    "F"
   ],
   "receiptActors": [
     "A",
@@ -14,7 +15,7 @@
   "rolesDigestAlgorithm": "sha256(canonical-json-sorted-keys-excluding-rolesDigest)",
   "roles": {
     "A": {
-      "title": "协议层 / 评测层 / 同步与门禁 / 独立验收与对抗审计（已补位）",
+      "title": "协议层 / 评测层 / 同步与门禁 / 角色治理与独立验收（A 补位）",
       "writable": [
         "dev/loom0/src/**",
         "dev/loom0/test/**",
@@ -63,7 +64,7 @@
     },
     "D": {
       "title": "独立验收 / 对抗审计（新增端，按 D 端协作）",
-      "status": "ACTIVE",
+      "status": "OFFLINE_OFFBOARDED",
       "activatedAt": "2026-12-30 21:47",
       "inheritedFrom": "C-INITIAL",
       "writable": [
@@ -98,6 +99,130 @@
       "onboarding": "dev/handoff/D-衔接包.md",
       "equivalentOnboarding": "dev/handoff/C-衔接包.md",
       "firstDelivery": "dev/audit/M0-M15-独立复算报告.md",
+      "noWriteCredentialRequired": true,
+      "offboardedAt": "2026-12-31 12:05",
+      "reason": "用户指令：D 端下线，接下来由 A 与 B 两方协作开发。D 此前未产出署名独立验收报告（dev/audit/M0-M15-独立复算报告.md 仍缺、issues.json 无 D 条目），该缺口如实保留，A 不代签 D；A 补位独立复算（dev/audit/independent-recompute.js 与 M0-M16-独立复算报告.md）继续作为 A 署名审计证据，不表述为 D 的独立验收。"
+    },
+    "C": {
+      "title": "独立验收 / 对抗审计（在线）",
+      "status": "ACTIVE",
+      "reactivatedAt": "2026-12-31 12:06",
+      "replaces": "C-INITIAL",
+      "writable": [
+        "dev/audit/C-*.md",
+        "dev/audit/C-*.js",
+        "dev/handoff/issues.json（仅追加 C- 前缀条目，不改写既有条目）"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上只读端点"
+      ],
+      "forbidden": [
+        "dev/loom0/src/**",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/*/test/**",
+        "dev/*/server/**",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "dev/handoff/tasks.json",
+        "dev/handoff/receipts.json",
+        "dev/handoff/协作纪要.md",
+        "dev/handoff/roles.json",
+        "dev/handoff/三方分工协议.md",
+        "dev/handoff/C-衔接包.md",
+        "dev/handoff/D-衔接包.md",
+        "dev/handoff/E-衔接包.md",
+        "myjzl.com 根文件",
+        "覆盖 A / F 署名审计文件",
+        "代签 A/B/E/F 回执",
+        "伪造真实人工标注或真实 LLM 评分"
+      ],
+      "onboarding": "dev/handoff/C-衔接包.md",
+      "firstDelivery": "dev/audit/M0-M15-独立复算报告.md",
+      "noWriteCredentialRequired": true
+    },
+    "E": {
+      "title": "在线协作 / 独立核验（任务由 F 协调指派）",
+      "status": "ACTIVE",
+      "activatedAt": "2026-12-31 12:06",
+      "writable": [
+        "dev/audit/E-*.md",
+        "dev/audit/E-*.js",
+        "dev/tooling/E-*",
+        "dev/handoff/issues.json（仅追加 E- 前缀条目，不改写既有条目）"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上只读端点"
+      ],
+      "forbidden": [
+        "dev/loom0/src/**",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/*/test/**",
+        "dev/*/server/**",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "dev/handoff/tasks.json",
+        "dev/handoff/receipts.json",
+        "dev/handoff/协作纪要.md",
+        "dev/handoff/roles.json",
+        "dev/handoff/三方分工协议.md",
+        "dev/handoff/上线补同步清单.md",
+        "myjzl.com 根文件",
+        "覆盖 A / C / F 署名文件",
+        "代签 A/B/C/F 回执",
+        "伪造真实人工标注或真实 LLM 评分"
+      ],
+      "onboarding": "dev/handoff/E-衔接包.md",
+      "firstDelivery": "dev/audit/E-首轮协作核验.md",
+      "noWriteCredentialRequired": true
+    },
+    "F": {
+      "title": "协调与只读核验（A 不在线时由 F 负责指派协调任务）",
+      "status": "ACTIVE",
+      "activatedAt": "2026-12-31 12:06",
+      "writable": [
+        "dev/tooling/**",
+        "dev/audit/F-*.md",
+        "dev/audit/F-*.js",
+        "dev/handoff/上线补同步清单.md（仅署名追加，不改写历史段落）",
+        "dev/handoff/issues.json（仅追加 F- 前缀条目，不改写既有条目）"
+      ],
+      "readonly": [
+        "dev/**",
+        "线上只读端点"
+      ],
+      "forbidden": [
+        "dev/loom0/src/**",
+        "dev/nova/src/**",
+        "dev/nova/eval/**",
+        "dev/*/test/**",
+        "dev/*/server/**",
+        "dev/*/.data/**",
+        "dev/loom0/data/campaign.json",
+        "dev/handoff/tasks.json",
+        "dev/handoff/receipts.json",
+        "dev/handoff/协作纪要.md",
+        "dev/handoff/roles.json",
+        "dev/handoff/三方分工协议.md",
+        "myjzl.com 根文件",
+        "覆盖 A / C / E 署名文件",
+        "代签 A/B/C/E 回执",
+        "伪造真实人工标注或真实 LLM 评分"
+      ],
+      "coordination": {
+        "role": "COORDINATOR_WHEN_A_OFFLINE",
+        "authority": "用户 2026-12-31 12:06 指令：现在是 A / C / E / F 在线工作，A 不在时由 F 负责指派协调任务",
+        "limits": [
+          "不代签任何角色",
+          "不改写 roles.json / 协议 / 纪要 / 回执",
+          "不得扩大其他角色 writable",
+          "不得降低门禁"
+        ]
+      },
+      "onboarding": "dev/handoff/上线补同步清单.md",
       "noWriteCredentialRequired": true
     }
   },
@@ -111,8 +236,9 @@
     },
     "C-NEW": {
       "previousTitle": "用户于 21:37 提到的「新 C 端」",
-      "status": "ALIAS_RESOLVED_AS_D",
-      "reason": "用户于 21:47 确认该新增端实际已按 D 端身份与交接单协作，故不另设 C 角色；C-衔接包.md 保留为等价入口，所有署名与缺陷 reporter 统一写 D"
+      "status": "REACTIVATED_AS_C",
+      "reason": "用户于 21:47 确认该新增端实际已按 D 端身份与交接单协作，故不另设 C 角色；C-衔接包.md 保留为等价入口，所有署名与缺陷 reporter 统一写 D",
+      "note": "2026-12-31 12:06 用户指令：C 端重新在线，现行角色见 roles.C"
     }
   },
   "issueStatus": [
@@ -134,7 +260,7 @@
   "liveness": {
     "policy": "ONLINE_CONTINUE_OFFLINE_CATCHUP",
     "effectiveAt": "2026-12-31 06:29",
-    "authority": "用户授权：三人中任一端掉线，在线端按各自 writable 边界继续开发，不必等待指令；离线端上线后按补同步流程对齐再继续协作",
+    "authority": "用户指令：现行在线组合为 A / C / E / F，A 不在时由 F 负责指派协调任务；任一端掉线时在线端按各自 writable 边界继续开发，不必等待指令，离线端上线后按补同步流程对齐。",
     "noWaitForOffline": true,
     "noProxySignature": true,
     "noAuthorityExpansion": true,
@@ -148,7 +274,25 @@
       "核对 M9 回执链、roles.json、issues.json 与 D 署名审计文件未被覆盖",
       "按本角色 writable 边界补做离线期间待办，署名追加到上线补同步清单.md，不改写历史记录",
       "再进入正常三方协作"
+    ],
+    "changelog": [
+      {
+        "at": "2026-12-31 12:05",
+        "event": "D 端下线，activeActors 收敛为 A/B；F 外部产物留档"
+      },
+      {
+        "at": "2026-12-31 12:06",
+        "event": "用户指令：A / C / E / F 在线；D 已下线；F 在 A 不在线时负责指派协调"
+      }
     ]
   },
-  "rolesDigest": "e9fc338adda1c1fcecf4ec3482fbec952b1813e7f57c35b706e7e95c309af287"
+  "rolesDigest": "14ecfe4779d7cd483d18d30d43ec33059e31f099af4ce36b461e50dd22e603ff",
+  "coordination": {
+    "coordinatorWhenAOffline": "F",
+    "effectiveAt": "2026-12-31 12:06",
+    "authority": "用户指令：A / C / E / F 在线工作；A 不在时由 F 负责指派协调任务",
+    "noProxySignature": true,
+    "noAuthorityExpansion": true,
+    "noGateRelaxation": true
+  }
 }

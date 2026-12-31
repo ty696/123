@@ -8,7 +8,7 @@ import { hash128 } from './fingerprint.js';
 import { verifyReceiptChain } from './collab.js';
 
 export const CATCHUP_VERSION = 'loom0-catchup-gate-1.0.0';
-const ACTORS = ['A', 'B', 'D'];
+const ACTORS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const RECEIPT_ACTORS = new Set(['A', 'B']);
 const SECRET_RE = /(Bearer\s+[A-Za-z0-9._-]+|"apiKey"\s*:|"authorization"\s*:|"accessToken"\s*:|NOVA_LLM_API_KEY\s*=\s*\S+)/i;
 
@@ -44,8 +44,9 @@ function writableMatch(actor, path, roles) {
 function signatureViolation(actor, path, signedBy) {
   if (signedBy && signedBy !== actor) return 'PROXY_SIGNATURE';
   const p = String(path || '');
-  if (p.startsWith('dev/audit/D-') && actor !== 'D') return 'AUDIT_SIGNATURE_OVERWRITE';
-  if ((p.endsWith('M0-M16-独立复算报告.md') || p.endsWith('independent-recompute.js')) && actor === 'D')
+  const owner = /^dev\/audit\/([A-Z])-/.exec(p);
+  if (owner && owner[1] !== actor) return 'AUDIT_SIGNATURE_OVERWRITE';
+  if ((p.endsWith('M0-M16-独立复算报告.md') || p.endsWith('independent-recompute.js')) && actor !== 'A')
     return 'AUDIT_SIGNATURE_OVERWRITE';
   return null;
 }

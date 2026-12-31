@@ -30,19 +30,19 @@ console.log('LOOM-0 M18 · 掉线不停工与上线补同步门禁');
 check('1. 版本、摘要确定性与真实 liveness 策略', () => {
   assert.equal(CATCHUP_VERSION, 'loom0-catchup-gate-1.0.0');
   assert.equal(digestOf({ a: 1, b: 2 }), digestOf({ b: 2, a: 1 }));
-  assert.equal(rolesConfig.version, 'loom0-roles-6.0.0');
+  assert.equal(rolesConfig.version, 'loom0-roles-8.0.0');
   assert.equal(rolesConfig.liveness.policy, 'ONLINE_CONTINUE_OFFLINE_CATCHUP');
   assert.equal(rolesConfig.liveness.noWaitForOffline, true);
   assert.equal(rolesConfig.liveness.noProxySignature, true);
   assert.equal(receiptChain.length, 15);
 });
 
-check('2. A 单独在线推进（B/D 掉线）→ OFFLINE_CONTINUE 且提示待补同步', () => {
+check('2. A 单独在线推进（C/E/F 掉线）→ OFFLINE_CONTINUE 且提示待补同步', () => {
   const r = evaluateCatchup(base);
   assert.equal(r.status, 'OFFLINE_CONTINUE', JSON.stringify(r.blockers));
-  assert.deepEqual(r.offlineActors, ['B', 'D']);
+  assert.deepEqual(r.offlineActors, ['C', 'E', 'F']);
   assert.deepEqual(r.blockers, []);
-  assert.ok(r.warnings.includes('OFFLINE_CATCHUP_PENDING:B,D'));
+  assert.ok(r.warnings.includes('OFFLINE_CATCHUP_PENDING:C,E,F'));
   assert.equal(r.checks.length, 8);
   assert.ok(r.checks.every(c => c.ok));
   const v = verifyCatchupReport(r, base);
@@ -51,15 +51,15 @@ check('2. A 单独在线推进（B/D 掉线）→ OFFLINE_CONTINUE 且提示待�
   assert.ok(renderCatchupMarkdown(r).includes('OFFLINE_CONTINUE'));
 });
 
-check('3. 三方在线并按补同步清单签收 → CATCHUP_READY', () => {
+check('3. 现行在线组合并按补同步清单签收 → CATCHUP_READY', () => {
   const opts = {
-    ...base, onlineActors: ['A', 'B', 'D'],
+    ...base, onlineActors: ['A', 'C', 'E', 'F'],
     deliveries: [
       { actor: 'A', path: 'dev/loom0/src/catchupGate.js' },
-      { actor: 'B', path: 'dev/loom0/server/http.js' },
-      { actor: 'D', path: 'dev/audit/D-首轮独立验收.md' }
+      { actor: 'C', path: 'dev/audit/C-首轮独立验收.md' },
+      { actor: 'F', path: 'dev/tooling/F-A上线无缝核验.js' }
     ],
-    catchupSignedBy: ['A', 'B', 'D']
+    catchupSignedBy: ['A', 'B', 'C']
   };
   const r = evaluateCatchup(opts);
   assert.equal(r.status, 'CATCHUP_READY', JSON.stringify(r.blockers));
@@ -67,44 +67,44 @@ check('3. 三方在线并按补同步清单签收 → CATCHUP_READY', () => {
   assert.deepEqual(r.warnings, []);
 });
 
-check('4. 越权写入阻断（A 碰 server、D 碰 src、掉线端产出）', () => {
+check('4. 越权写入阻断（A 碰 server、C 碰 src、掉线端产出）', () => {
   const a = evaluateCatchup({
     ...base, deliveries: [...base.deliveries, { actor: 'A', path: 'dev/loom0/server/http.js' }]
   });
   assert.equal(a.status, 'CATCHUP_BLOCK');
   assert.ok(a.blockers.includes('BOUNDARY_VIOLATION:dev/loom0/server/http.js'));
-  const d = evaluateCatchup({
-    ...base, deliveries: [...base.deliveries, { actor: 'D', path: 'dev/audit/D-首轮独立验收.md' }]
+  const c = evaluateCatchup({
+    ...base, deliveries: [...base.deliveries, { actor: 'C', path: 'dev/audit/C-首轮独立验收.md' }]
   });
-  assert.ok(d.blockers.includes('OFFLINE_ACTOR_DELIVERY:D'));
-  const activeD = evaluateCatchup({
-    ...base, onlineActors: ['A', 'D'], deliveries: [{ actor: 'D', path: 'dev/nova/src/judge.js' }]
+  assert.ok(c.blockers.includes('OFFLINE_ACTOR_DELIVERY:C'));
+  const activeC = evaluateCatchup({
+    ...base, onlineActors: ['A', 'C'], deliveries: [{ actor: 'C', path: 'dev/nova/src/judge.js' }]
   });
-  assert.ok(activeD.blockers.includes('BOUNDARY_VIOLATION:dev/nova/src/judge.js'));
+  assert.ok(activeC.blockers.includes('BOUNDARY_VIOLATION:dev/nova/src/judge.js'));
 });
 
-check('5. 代签与 A/D 署名审计文件覆盖阻断', () => {
+check('5. 代签与 A/C 署名审计文件覆盖阻断', () => {
   const r1 = evaluateCatchup({
-    ...base, onlineActors: ['A', 'D'],
+    ...base, onlineActors: ['A', 'C'],
     deliveries: [
-      { actor: 'A', path: 'dev/audit/D-首轮独立验收.md' },
-      { actor: 'D', path: 'dev/audit/M0-M16-独立复算报告.md' }
+      { actor: 'A', path: 'dev/audit/C-首轮独立验收.md' },
+      { actor: 'C', path: 'dev/audit/M0-M16-独立复算报告.md' }
     ]
   });
-  assert.ok(r1.blockers.includes('AUDIT_SIGNATURE_OVERWRITE:dev/audit/D-首轮独立验收.md'));
+  assert.ok(r1.blockers.includes('AUDIT_SIGNATURE_OVERWRITE:dev/audit/C-首轮独立验收.md'));
   assert.ok(r1.blockers.includes('AUDIT_SIGNATURE_OVERWRITE:dev/audit/M0-M16-独立复算报告.md'));
   const r2 = evaluateCatchup({
-    ...base, onlineActors: ['A', 'B'],
-    deliveries: [{ actor: 'A', path: 'dev/loom0/M18-验收报告.md', signedBy: 'B' }]
+    ...base, onlineActors: ['A', 'C'],
+    deliveries: [{ actor: 'A', path: 'dev/loom0/M18-验收报告.md', signedBy: 'E' }]
   });
   assert.ok(r2.blockers.includes('PROXY_SIGNATURE:dev/loom0/M18-验收报告.md'));
 });
 
 check('6. 回执链断裂/末端漂移、缺陷删除与未知署名阻断', () => {
-  const broken = receiptChain.map((r, i) => i === 9 ? { ...r, actor: 'D' } : r);
+  const broken = receiptChain.map((r, i) => i === 9 ? { ...r, actor: 'C' } : r);
   assert.ok(evaluateCatchup({ ...base, receiptChain: broken }).blockers.includes('RECEIPT_CHAIN_INVALID'));
   assert.ok(evaluateCatchup({ ...base, baselineReceiptTip: '0'.repeat(32) }).blockers.includes('RECEIPT_TIP_DRIFT'));
-  assert.ok(evaluateCatchup({ ...base, issues: [], baselineIssueIds: ['D-001'] }).blockers.includes('ISSUES_DELETED'));
+  assert.ok(evaluateCatchup({ ...base, issues: [], baselineIssueIds: ['E-001'] }).blockers.includes('ISSUES_DELETED'));
   assert.ok(evaluateCatchup({
     ...base, issues: [{ id: 'X-1', reporter: 'X', severity: 'info', status: 'open' }]
   }).blockers.includes('ISSUES_UNKNOWN_REPORTER'));

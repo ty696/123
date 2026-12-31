@@ -117,7 +117,7 @@ check('2. 真实评测链 + A 单独在线 → EVAL_CATCHUP_PENDING，缺口如�
   assert.deepEqual(r.blockers, []);
   assert.deepEqual(r.unattested, ['real-human-annotations', 'real-llm-credentials']);
   assert.deepEqual(r.pendingDeliverables, [
-    'dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:D'
+    'dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:C'
   ]);
   assert.equal(r.checks.length, 10);
   assert.ok(r.checks.every(c => c.ok));
@@ -126,14 +126,14 @@ check('2. 真实评测链 + A 单独在线 → EVAL_CATCHUP_PENDING，缺口如�
   assert.ok(renderEvalLedgerMarkdown(r).includes('EVAL_CATCHUP_PENDING'));
 });
 
-check('3. 三方在线与 D 签收 → EVAL_CATCHUP_READY，披露等级不自动升级', () => {
+check('3. 现行在线组合与 C 签收 → EVAL_CATCHUP_READY，披露等级不自动升级', () => {
   const fullCatchup = evaluateCatchup({
     rolesConfig, publishedReport, watch, baselinePublishDigest: publishedReport.publishDigest,
-    onlineActors: ['A', 'B', 'D'], evaluations: [], gateResults: gates, catchupSignedBy: ['A', 'B', 'D']
+    onlineActors: ['A', 'C', 'E', 'F'], evaluations: [], gateResults: gates, catchupSignedBy: ['A', 'B', 'C']
   });
   const opts = {
-    ...base, catchupReport: fullCatchup, onlineActors: ['A', 'B', 'D'],
-    dDeliverables, catchupSignedBy: ['A', 'B', 'D']
+    ...base, catchupReport: fullCatchup, onlineActors: ['A', 'C', 'E', 'F'],
+    dDeliverables, catchupSignedBy: ['A', 'B', 'C']
   };
   const r = evaluateEvalLedger(opts);
   assert.equal(r.status, 'EVAL_CATCHUP_READY', JSON.stringify(r.blockers));

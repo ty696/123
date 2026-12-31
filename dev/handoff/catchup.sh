@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LOOM-0 / NOVA · 上线补同步只读核验（A/B/D 通用）
+# LOOM-0 / NOVA · 上线补同步只读核验（A/C/E/F 通用）
 # 掉线端上线后第一动作：bash dev/handoff/catchup.sh --root <dev目录>
 # 只读：不推送、不改写 dev/ 内容、不读取或输出凭据；清单默认打印到 stdout，--out 才落盘。
 set -u
@@ -125,7 +125,7 @@ fi
   echo ""
   echo "1. 拉取 \`ty696/123:main\` 的 \`dev/\`，按 \`dev/handoff/三方分工协议.md\` §2 本角色 writable 边界补做离线期间待办。"
   echo "2. 确认 M9 回执链、\`roles.json\`、\`issues.json\` 与 A/D 署名审计文件均未被覆盖后，追加本人署名结论（A / B / D）。"
-  echo "3. 再次运行本脚本核验通过，再进入正常三方协作。"
+  echo "3. 再次运行本脚本核验通过，再进入正常协作（A 不在线时由 F 指派协调）。"
 } > "$TMP/checklist.md"
 
 if [ -n "$OUT_FILE" ]; then cp "$TMP/checklist.md" "$OUT_FILE"; fi

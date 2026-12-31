@@ -135,12 +135,12 @@ check('1. 版本、摘要确定性与真实 rolesDigest 复算', () => {
   assert.equal(watch.status, 'HEALTHY');
 });
 
-check('2. 真实全链 + A 单独在线 → CATCHUP_PENDING，如实列出 D 交付缺口', () => {
+check('2. 真实全链 + A 单独在线 → CATCHUP_PENDING，如实列出 C 交付缺口', () => {
   const r = evaluateCollabLedger(base);
   assert.equal(r.status, 'CATCHUP_PENDING', JSON.stringify(r.blockers));
   assert.deepEqual(r.blockers, []);
   assert.deepEqual(r.pendingDeliverables, [
-    'dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:D'
+    'dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:C'
   ]);
   assert.equal(r.checks.length, 9); // L07 为可选联动项（未注入 M13 漂移报告时跳过）
   assert.ok(r.checks.every(c => c.ok));
@@ -149,20 +149,20 @@ check('2. 真实全链 + A 单独在线 → CATCHUP_PENDING，如实列出 D 交
   assert.ok(renderLedgerMarkdown(r).includes('CATCHUP_PENDING'));
 });
 
-check('3. 三方在线 + D 署名交付与签收 → CATCHUP_READY', () => {
+check('3. 现行在线组合 + C 署名交付与签收 → CATCHUP_READY', () => {
   const fullCatchup = evaluateCatchup({
-    rolesConfig, onlineActors: ['A', 'B', 'D'],
+    rolesConfig, onlineActors: ['A', 'C', 'E', 'F'],
     deliveries: [
       { actor: 'A', path: 'dev/loom0/src/collabLedger.js' },
-      { actor: 'B', path: 'dev/loom0/server/http.js' },
-      { actor: 'D', path: 'dev/audit/D-首轮独立验收.md' }
+      { actor: 'C', path: 'dev/audit/C-首轮独立验收.md' },
+      { actor: 'F', path: 'dev/tooling/F-A上线无缝核验.js' }
     ],
     receiptChain, baselineReceiptTip: tip, issues, baselineIssueIds: issues.map(i => i.id),
-    gateResults: gates, catchupSignedBy: ['A', 'B', 'D']
+    gateResults: gates, catchupSignedBy: ['A', 'B', 'C']
   });
   const opts = {
-    ...base, catchupReport: fullCatchup, onlineActors: ['A', 'B', 'D'],
-    dDeliverables, catchupSignedBy: ['A', 'B', 'D']
+    ...base, catchupReport: fullCatchup, onlineActors: ['A', 'C', 'E', 'F'],
+    dDeliverables, catchupSignedBy: ['A', 'B', 'C']
   };
   const r = evaluateCollabLedger(opts);
   assert.equal(r.status, 'CATCHUP_READY', JSON.stringify(r.blockers));

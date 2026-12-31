@@ -14,7 +14,7 @@ import { verifyCatchupReport } from './catchupGate.js';
 
 export const LEDGER_VERSION = 'loom0-collab-ledger-1.0.0';
 export const MILESTONES = Array.from({ length: 19 }, (_, i) => 'M' + i);
-const ACTORS = ['A', 'B', 'D'];
+const ACTORS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const RECEIPT_ACTORS = new Set(['A', 'B']);
 const PASS_STATUSES = new Set(['PASS', 'READY', 'RELEASE', 'ATTESTED', 'IN_SYNC', 'OK', 'PUBLISHED', 'HEALTHY']);
 const SECRET_RE = /(Bearer\s+[A-Za-z0-9._-]+|"apiKey"\s*:|"authorization"\s*:|"accessToken"\s*:|NOVA_LLM_API_KEY\s*=\s*\S+)/i;
@@ -82,10 +82,13 @@ export function evaluateCollabLedger({
 
   /* L02 角色表摘要自洽与 liveness 策略 */
   const computedRolesDigest = rolesDigestOf(rolesConfig);
+  const activeList = Array.isArray(rolesConfig.activeActors) ? rolesConfig.activeActors : [];
+  const activeOk = activeList.length > 0 && new Set(activeList).size === activeList.length &&
+    activeList.every(a => rolesConfig.roles && rolesConfig.roles[a]);
   const rolesOk = rolesConfig.rolesDigest === computedRolesDigest &&
     rolesConfig.liveness && rolesConfig.liveness.policy === 'ONLINE_CONTINUE_OFFLINE_CATCHUP' &&
     rolesConfig.liveness.noProxySignature === true && rolesConfig.liveness.noGateRelaxation === true &&
-    Array.isArray(rolesConfig.activeActors) && rolesConfig.activeActors.join(',') === 'A,B,D';
+    activeOk;
   add('L02', '角色表版本/摘要与 liveness 不变量自洽', rolesOk,
     `version=${rolesConfig.version || '-'} digest=${computedRolesDigest.slice(0, 12)}… active=${(rolesConfig.activeActors || []).join(',')}`);
   if (!rolesOk) block('ROLES_DIGEST_DRIFT');
@@ -166,15 +169,15 @@ export function evaluateCollabLedger({
   const online = Array.from(new Set(onlineActors));
   const onlineOk = online.length > 0 && online.every(a => ACTORS.includes(a) && (rolesConfig.activeActors || []).includes(a));
   const delivered = new Set(dDeliverables.map(d => String(d || '')));
-  const REQUIRED_D = ['dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:D'];
-  const pendingDeliverables = REQUIRED_D.filter(p => {
+  const REQUIRED_C = ['dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:C'];
+  const pendingDeliverables = REQUIRED_C.filter(p => {
     const key = p.split(':')[0];
-    if (p.includes(':D')) return !catchupSignedBy.includes('D');
+    if (p.includes(':C')) return !catchupSignedBy.includes('C');
     return !delivered.has(key);
   });
   const signed = Array.from(new Set(catchupSignedBy));
   const signedOk = signed.every(a => ACTORS.includes(a));
-  add('L10', '在线端合法、D 署名交付与补同步签收如实记账', onlineOk && signedOk,
+  add('L10', '在线端合法、C 署名交付与补同步签收如实记账', onlineOk && signedOk,
     `online=${online.join(',') || '-'} signedBy=${signed.join(',') || '-'} pending=${pendingDeliverables.join(' | ') || '无'}`);
   if (!onlineOk) block('ONLINE_ACTORS_INVALID');
   if (!signedOk) block('CATCHUP_SIGNATURE_INVALID');
@@ -183,7 +186,7 @@ export function evaluateCollabLedger({
   const status = blockers.length ? 'LEDGER_BLOCK'
     : pendingDeliverables.length === 0 && offline.length === 0 ? 'CATCHUP_READY'
     : pendingDeliverables.length === 0 ? 'ONLINE_CONTINUE' : 'CATCHUP_PENDING';
-  if (status === 'CATCHUP_PENDING') warn('D_DELIVERABLES_PENDING:' + pendingDeliverables.join('|'));
+  if (status === 'CATCHUP_PENDING') warn('C_DELIVERABLES_PENDING:' + pendingDeliverables.join('|'));
   if (offline.length) warn('OFFLINE_ACTORS:' + offline.join(','));
 
   const body = {

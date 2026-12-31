@@ -8,7 +8,7 @@ import { verifyPublishedEvalReport } from './reportPublish.js';
 import { verifyPostReleaseWatch } from './postReleaseWatch.js';
 
 export const CATCHUP_VERSION = 'nova-catchup-gate-1.0.0';
-const ACTORS = ['A', 'B', 'D'];
+const ACTORS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const SECRET_RE = /(Bearer\s+[A-Za-z0-9._-]+|"apiKey"\s*:|"authorization"\s*:|"accessToken"\s*:|NOVA_LLM_API_KEY\s*=\s*\S+)/i;
 
 function stable(v) {

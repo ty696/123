@@ -14,7 +14,7 @@ import { verifyCatchupReport } from './catchupGate.js';
 
 export const LEDGER_VERSION = 'nova-eval-ledger-1.0.0';
 export const MILESTONES = Array.from({ length: 19 }, (_, i) => 'M' + i);
-const ACTORS = ['A', 'B', 'D'];
+const ACTORS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const PASS_STATUSES = new Set(['PASS', 'READY', 'RELEASE', 'ATTESTED', 'IN_SYNC', 'OK', 'HEALTHY', 'CALIBRATED_PROXY', 'CALIBRATED_REAL_LLM', 'PROXY_ONLY_DISCLOSED']);
 const SECRET_RE = /(Bearer\s+[A-Za-z0-9._-]+|"apiKey"\s*:|"authorization"\s*:|"accessToken"\s*:|NOVA_LLM_API_KEY\s*=\s*\S+)/i;
 
@@ -81,7 +81,11 @@ export function evaluateEvalLedger({
   const rolesOk = rolesConfig.rolesDigest === computedRolesDigest &&
     rolesConfig.liveness && rolesConfig.liveness.policy === 'ONLINE_CONTINUE_OFFLINE_CATCHUP' &&
     rolesConfig.liveness.noProxySignature === true && rolesConfig.liveness.noGateRelaxation === true &&
-    Array.isArray(rolesConfig.activeActors) && rolesConfig.activeActors.join(',') === 'A,B,D';
+    (() => {
+      const active = Array.isArray(rolesConfig.activeActors) ? rolesConfig.activeActors : [];
+      return active.length > 0 && new Set(active).size === active.length &&
+        active.every(a => rolesConfig.roles && rolesConfig.roles[a]);
+    })();
   add('N02', '角色表版本/摘要与 liveness 不变量自洽', rolesOk,
     `version=${rolesConfig.version || '-'} digest=${computedRolesDigest.slice(0, 12)}…`);
   if (!rolesOk) block('ROLES_DIGEST_DRIFT');
@@ -141,9 +145,12 @@ export function evaluateEvalLedger({
   const unattested = [];
   if (d.realHumanData !== true) unattested.push('real-human-annotations');
   if (d.realLLM !== true) unattested.push('real-llm-credentials');
+  const admissionMode = admission ? (admission.judgeMode || (admission.provider && admission.provider.mode)) : null;
+  const modeConsistent = !admission || !admission.judgeMode || !admission.provider ||
+    admission.judgeMode === admission.provider.mode;
   const realLlmAttested = admission && admission.status === 'PASS' &&
     admission.provider && admission.provider.configured === true &&
-    admission.judgeMode === JUDGE_MODES.PINNED_LLM;
+    admissionMode === JUDGE_MODES.PINNED_LLM && modeConsistent;
   const upgradeAttempt = (d.realLLM === true && (publishedReport.status !== 'CALIBRATED_REAL_LLM' || !realLlmAttested)) ||
     (d.calibrationStatus === 'ATTESTED' && d.realHumanData !== true);
   add('N08', '真实数据缺口如实记账且无未授权披露升级', !upgradeAttempt,
@@ -158,19 +165,19 @@ export function evaluateEvalLedger({
     `nova=${g.novaTests === true} llm=${g.llmProviderTests === true} audit=${g.independentRecompute === true}`);
   if (!gatesOk) block('GATE_RELAXED');
 
-  /* N10 在线状态与 D 署名交付缺口 */
+  /* N10 在线状态与 C 署名交付缺口 */
   const online = Array.from(new Set(onlineActors));
   const onlineOk = online.length > 0 && online.every(a => ACTORS.includes(a) && (rolesConfig.activeActors || []).includes(a));
   const delivered = new Set(dDeliverables.map(d => String(d || '')));
-  const REQUIRED_D = ['dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:D'];
-  const pendingDeliverables = REQUIRED_D.filter(p => {
+  const REQUIRED_C = ['dev/audit/M0-M15-独立复算报告.md', 'dev/handoff/上线补同步清单.md:C'];
+  const pendingDeliverables = REQUIRED_C.filter(p => {
     const key = p.split(':')[0];
-    if (p.includes(':D')) return !catchupSignedBy.includes('D');
+    if (p.includes(':C')) return !catchupSignedBy.includes('C');
     return !delivered.has(key);
   });
   const signed = Array.from(new Set(catchupSignedBy));
   const signedOk = signed.every(a => ACTORS.includes(a));
-  add('N10', '在线端合法、D 署名交付与补同步签收如实记账', onlineOk && signedOk,
+  add('N10', '在线端合法、C 署名交付与补同步签收如实记账', onlineOk && signedOk,
     `online=${online.join(',') || '-'} signedBy=${signed.join(',') || '-'} pending=${pendingDeliverables.join(' | ') || '无'}`);
   if (!onlineOk) block('ONLINE_ACTORS_INVALID');
   if (!signedOk) block('CATCHUP_SIGNATURE_INVALID');
@@ -179,7 +186,7 @@ export function evaluateEvalLedger({
   const status = blockers.length ? 'EVAL_LEDGER_BLOCK'
     : pendingDeliverables.length === 0 && offline.length === 0 ? 'EVAL_CATCHUP_READY'
     : pendingDeliverables.length === 0 ? 'EVAL_ONLINE_CONTINUE' : 'EVAL_CATCHUP_PENDING';
-  if (status === 'EVAL_CATCHUP_PENDING') warn('D_DELIVERABLES_PENDING:' + pendingDeliverables.join('|'));
+  if (status === 'EVAL_CATCHUP_PENDING') warn('C_DELIVERABLES_PENDING:' + pendingDeliverables.join('|'));
   if (offline.length) warn('OFFLINE_ACTORS:' + offline.join(','));
 
   const body = {

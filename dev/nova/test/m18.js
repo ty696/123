@@ -97,16 +97,16 @@ console.log('NOVA M18 · 掉线不停工与对外披露补同步门禁');
 check('1. 版本、摘要确定性与真实 liveness 策略', () => {
   assert.equal(CATCHUP_VERSION, 'nova-catchup-gate-1.0.0');
   assert.equal(digestOf({ a: 1, b: 2 }), digestOf({ b: 2, a: 1 }));
-  assert.equal(rolesConfig.version, 'loom0-roles-6.0.0');
+  assert.equal(rolesConfig.version, 'loom0-roles-8.0.0');
   assert.equal(rolesConfig.liveness.policy, 'ONLINE_CONTINUE_OFFLINE_CATCHUP');
   assert.equal(production.status, 'PROXY_ONLY_DISCLOSED');
 });
 
-check('2. A 单独在线推进（B/D 掉线）→ OFFLINE_CONTINUE', () => {
+check('2. A 单独在线推进（C/E/F 掉线）→ OFFLINE_CONTINUE', () => {
   const r = evaluateCatchup(base);
   assert.equal(r.status, 'OFFLINE_CONTINUE', JSON.stringify(r.blockers));
-  assert.deepEqual(r.offlineActors, ['B', 'D']);
-  assert.ok(r.warnings.includes('OFFLINE_CATCHUP_PENDING:B,D'));
+  assert.deepEqual(r.offlineActors, ['C', 'E', 'F']);
+  assert.ok(r.warnings.includes('OFFLINE_CATCHUP_PENDING:C,E,F'));
   assert.equal(r.checks.length, 7);
   assert.ok(r.checks.every(c => c.ok));
   const v = verifyCatchupReport(r, base);
@@ -115,15 +115,15 @@ check('2. A 单独在线推进（B/D 掉线）→ OFFLINE_CONTINUE', () => {
   assert.ok(renderCatchupMarkdown(r).includes('OFFLINE_CONTINUE'));
 });
 
-check('3. 三方在线签收 → CATCHUP_READY，已校准代理态同样通过', () => {
-  const r1 = evaluateCatchup({ ...base, onlineActors: ['A', 'B', 'D'], catchupSignedBy: ['A', 'B', 'D'] });
+check('3. 现行在线组合签收 → CATCHUP_READY，已校准代理态同样通过', () => {
+  const r1 = evaluateCatchup({ ...base, onlineActors: ['A', 'C', 'E', 'F'], catchupSignedBy: ['A', 'B', 'C'] });
   assert.equal(r1.status, 'CATCHUP_READY', JSON.stringify(r1.blockers));
   assert.deepEqual(r1.warnings, []);
   const r2 = evaluateCatchup({
     ...base, publishedReport: calibratedProxy,
     watch: createPostReleaseWatch({ publishedReport: calibratedProxy, liveJudgeStatus: liveProxyStatus }),
     baselinePublishDigest: calibratedProxy.publishDigest,
-    onlineActors: ['A', 'B', 'D'], catchupSignedBy: ['A', 'B', 'D']
+    onlineActors: ['A', 'C', 'E', 'F'], catchupSignedBy: ['A', 'B', 'C']
   });
   assert.equal(r2.status, 'CATCHUP_READY', JSON.stringify(r2.blockers));
 });
@@ -149,14 +149,14 @@ check('5. 伪造真实 LLM / 真实人工标注 / 触碰凭据 / 代签一律阻
     ...base, evaluations: [{ actor: 'A', credentialsTouched: true }]
   }).blockers.includes('CREDENTIAL_TOUCHED:-'));
   assert.ok(evaluateCatchup({
-    ...base, onlineActors: ['A', 'B'], evaluations: [{ actor: 'A', signedBy: 'B' }]
+    ...base, onlineActors: ['A', 'C'], evaluations: [{ actor: 'A', signedBy: 'E' }]
   }).blockers.includes('PROXY_SIGNATURE:-'));
 });
 
 check('6. 掉线端产出与 M17 巡检联动阻断', () => {
   assert.ok(evaluateCatchup({
-    ...base, evaluations: [{ actor: 'D', path: 'dev/audit/D-评测复核.md' }]
-  }).blockers.includes('OFFLINE_ACTOR_EVALUATION:D'));
+    ...base, evaluations: [{ actor: 'C', path: 'dev/audit/C-评测复核.md' }]
+  }).blockers.includes('OFFLINE_ACTOR_EVALUATION:C'));
   const mkWatch = patch => {
     const { watchDigest: _ignore, ...wbody } = { ...watch, ...patch };
     return { ...wbody, watchDigest: watchDigestOf(wbody) };
