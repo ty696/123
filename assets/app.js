@@ -23,11 +23,18 @@
     if(!src)return '';
     return src.split('/').map(function(seg,i){return i===src.split('/').length-1?encodeURIComponent(seg):seg}).join('/');
   }
+  function thumbOf(p){
+    /* 卡片用 360×360 方形缩略图（由 upload/ 原图居中裁切生成，约 20KB），详情弹窗再看原图 */
+    var src=imgSrc(p);
+    if(!src)return '';
+    var m=/^upload\/([^\/?#]+)$/.exec(src);
+    return m ? 'assets/thumbs/'+encodeURIComponent(m[1]) : '';
+  }
   function imgHTML(p){
     var alt=esc(p.name);
-    var src=srcOf(p);
+    var src=thumbOf(p)||srcOf(p);
     if(!src)return '<span class="ph">✿ '+esc(p.brand)+'</span>';
-    return '<img src="'+src+'" alt="'+alt+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=&quot;ph&quot;>✿ '+esc(p.brand)+'</span>\'">';
+    return '<img src="'+src+'" alt="'+alt+'" width="360" height="360" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'<span class=&quot;ph&quot;>✿ '+esc(p.brand)+'</span>\'">';
   }
   function renderChips(){
     var brands=['全部'].concat(unique((window.PRODUCTS||[]).map(function(p){return p.brand})));
