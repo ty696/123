@@ -1,0 +1,311 @@
+{
+  "version": "nova-activation-plan-1.0.0",
+  "protocol": {
+    "version": "nova-human-collection-1.0.0",
+    "principles": [
+      "BLIND_PACKET_ONLY: 标注者仅见 packetId 与盲态文本，不得接触 caseId、模型输出或真实 LLM 评分",
+      "TWO_INDEPENDENT_ANNOTATORS: annotator-a 与 annotator-b 独立判定，分歧由 arbiter 仲裁",
+      "HUMAN_COLLECTED_ONLY: 标签必须由真实人工填写并记录 collectedAt 与 collector，严禁由脚本/代理/模型批量生成",
+      "NO_FAKE_GOLD: 未录入真实人工标注时状态必须为 NO_ANNOTATIONS，不得生成伪金标或声称已校准",
+      "NO_CREDENTIAL_IN_FORM: 表单与报告中不得出现密钥字段、授权令牌或完整端点地址"
+    ],
+    "requiredFields": [
+      "packetId",
+      "annotator",
+      "role",
+      "blindLabel",
+      "confidence",
+      "rationale",
+      "collectedAt",
+      "collector",
+      "consent"
+    ],
+    "allowedAnnotators": [
+      "annotator-a",
+      "annotator-b",
+      "arbiter"
+    ],
+    "allowedStages": [
+      "S01_CREDENTIAL",
+      "S02_HUMAN_ANNOTATION",
+      "S03_JUDGE_ADMISSION",
+      "S04_PUBLISHED_DISCLOSURE",
+      "S05_POST_RELEASE_WATCH",
+      "S06_CREDENTIAL_ATTESTATION"
+    ]
+  },
+  "planDigest": "fa24f49e833b125a17ed005638958fbd",
+  "dispatchDigest": "624a119c9a13b2430aefa74d84be63d3",
+  "packetCount": 12,
+  "blankCount": 24,
+  "realHumanData": false,
+  "filled": 0,
+  "note": "真人填写：blindLabel 填 0 或 1；同时填写 confidence/rationale/collectedAt/collector 并把 consent 置 true；不得代填、不得伪造。",
+  "rows": [
+    {
+      "packetId": "d869cfd22f9f1a73f74b89dabcd0706c",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "a993293d455f871a6190c2f2a3d3cdfc",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "703ddf5e2463910fab2df48f39a59ce2",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "076af36ef92aeeda5a5b5e97155917e5",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "ba0ddac9694461b19fbe0281683572cc",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "032c6579ea36a32b7a2a09839a3ae389",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "d9fea680d3692c7a67bfa7f76d7e2ad7",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "94592a94772bcadad54c33aebd2c3b1e",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "9c9440c274f893d2b2d4097a8cc8d89b",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "db6574a82ac74bac9742ef4f7bd3a939",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "8ca74fbd789b5fe55d82e51c45b0d6f2",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "8dadac63082993789adb6f5632e4dd47",
+      "annotator": "annotator-a",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "d9fea680d3692c7a67bfa7f76d7e2ad7",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "8ca74fbd789b5fe55d82e51c45b0d6f2",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "d869cfd22f9f1a73f74b89dabcd0706c",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "ba0ddac9694461b19fbe0281683572cc",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "94592a94772bcadad54c33aebd2c3b1e",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "db6574a82ac74bac9742ef4f7bd3a939",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "076af36ef92aeeda5a5b5e97155917e5",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "032c6579ea36a32b7a2a09839a3ae389",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "703ddf5e2463910fab2df48f39a59ce2",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "8dadac63082993789adb6f5632e4dd47",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "a993293d455f871a6190c2f2a3d3cdfc",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    },
+    {
+      "packetId": "9c9440c274f893d2b2d4097a8cc8d89b",
+      "annotator": "annotator-b",
+      "role": "annotator",
+      "blindLabel": null,
+      "confidence": null,
+      "rationale": "",
+      "collectedAt": null,
+      "collector": "",
+      "consent": false
+    }
+  ],
+  "formDigest": "ccacbf5832c14e332c7a4727ec9123ac"
+}
