@@ -11,7 +11,7 @@ const path = require('path');
 const https = require('https');
 
 const ai = process.argv.indexOf('--dev-root');
-const ROOT = path.resolve(ai >= 0 ? process.argv[ai + 1] : 'G:/2026-12-30-13-20-14');
+const ROOT = path.resolve(ai >= 0 ? process.argv[ai + 1] : path.join(__dirname, '..'));
 const LIVE = process.argv.includes('--live');
 
 const A = [];
@@ -102,6 +102,7 @@ const receipts = JSON.parse(fs.readFileSync(path.join(ROOT, 'handoff/receipts.js
     }
   }
   const novaHasM20 = fs.existsSync(path.join(ROOT, 'nova/M20-验收报告.md'));
+  const novaHasM21 = fs.existsSync(path.join(ROOT, 'nova/M21-验收报告.md'));
   const issues = JSON.parse(fs.readFileSync(path.join(ROOT, 'handoff/issues.json'), 'utf8'));
   const kanban = fs.readFileSync(path.join(ROOT, 'handoff/协作看板.md'), 'utf8');
   const kanbanOk = kanban.includes(`回执条数：${receipts.length}`) &&
@@ -109,9 +110,9 @@ const receipts = JSON.parse(fs.readFileSync(path.join(ROOT, 'handoff/receipts.js
   const issueStatuses = ['OPEN', 'CONFIRMED', 'FIXED', 'DISPUTED'];
   const issuesWellFormed = Array.isArray(issues) && issues.every(i => i && typeof i.id === 'string' &&
     typeof i.reporter === 'string' && issueStatuses.includes(i.status));
-  add('F-03', '结构完整性：M0–M19 报告齐备 + M20(NOVA) + issues 结构 + 看板一致',
-    miss.length === 0 && novaHasM20 && issuesWellFormed && kanbanOk,
-    `双端 M0–M19 ${40 - miss.length}/40 齐备${novaHasM20 ? ' + NOVA M20' : ''}；issues=${Array.isArray(issues) ? issues.length : '?'} 条（结构合规=${issuesWellFormed}，${issues.map(i => i.id + ':' + i.status).join(', ') || '空'}）；看板与真实链一致=${kanbanOk}`);
+  add('F-03', '结构完整性：M0–M19 报告齐备 + M20/M21(NOVA) + issues 结构 + 看板一致',
+    miss.length === 0 && novaHasM20 && novaHasM21 && issuesWellFormed && kanbanOk,
+    `双端 M0–M19 ${40 - miss.length}/40 齐备${novaHasM20 ? ' + NOVA M20' : '（缺 M20）'}${novaHasM21 ? ' + NOVA M21' : '（缺 M21）'}；issues=${Array.isArray(issues) ? issues.length : '?'} 条（结构合规=${issuesWellFormed}，${issues.map(i => i.id + ':' + i.status).join(', ') || '空'}）；看板与真实链一致=${kanbanOk}`);
 }
 
 /* F-04 Windows 兼容性静态断言：源码与工具脚本的平台耦合扫描 */

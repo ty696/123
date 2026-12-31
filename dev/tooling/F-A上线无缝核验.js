@@ -43,16 +43,19 @@ add('F02_ROLES', roles && typeof roles.version === 'string' &&
 add('F03_ISSUES', Array.isArray(issues), `issues=${issues.length}`);
 add('F04_A_SIGNATURES_INTACT', aReport.includes('署名') && aScript.includes('A 补位'),
   `A 署名补位复算报告与脚本均原样保留（${aReport.length}/${aScript.length} 字节）`);
-const noProxy = !/署名[：:]\s*[CDE]\b/.test(catchup) && !cScriptExists &&
-  catchup.includes('署名：F') && (cReport === '' || /\bC\b/.test(cReport));
+const cSigned = /署名[：:]\s*C\b/.test(catchup);
+const noProxy = !/署名[：:]\s*[DE]\b/.test(catchup) && !cScriptExists &&
+  catchup.includes('署名：F') && catchup.includes('署名：B') &&
+  (!cSigned || cReport !== '');
 add('F05_NO_PROXY_SIGNATURE', noProxy,
-  noProxy ? 'C 为独立在线端，未代理 C/D/E 署名；F 署名存在；C 独立复算报告由 C 本人交付（当前缺口如实保留）'
-          : '检测到疑似代理署名，须撤回');
+  noProxy ? 'B/F 署名真实存在，未代理 D/E 署名；C 独立验收由 C 本人交付（当前缺口如实保留）'
+          : '检测到疑似代理署名或 C 交付缺失却署名，须撤回');
 add('F06_B_CATCHUP', catchup.includes('署名：B') && catchup.includes('B_CATCHUP_SIGNED') &&
-  catchup.includes('CATCHUP_READY'), 'B 署名补同步签收与线上实值回填存在');
+  catchup.includes('CATCHUP_READY'), 'B 署名补同步签收与线上实值回填存在（历史留存）');
 add('F07_MILESTONES', ['M10', 'M12', 'M14', 'M19'].every(m =>
-  fs.existsSync(P('loom0', m + '-验收报告.md')) && fs.existsSync(P('nova', m + '-验收报告.md'))),
-  '双端 M0–M20 里程碑报告抽查存在');
+  fs.existsSync(P('loom0', m + '-验收报告.md')) && fs.existsSync(P('nova', m + '-验收报告.md'))) &&
+  fs.existsSync(P('nova', 'M21-验收报告.md')),
+  '双端 M0–M20 里程碑报告与 NOVA M21 存在');
 
 const secretRe = /(Bearer\s+[A-Za-z0-9._-]{16,}|NOVA_LLM_API_KEY\s*=\s*['"]?[A-Za-z0-9._-]{16,})/i;
 const leaks = [];
@@ -72,14 +75,14 @@ function finish(extra = []) {
   const blocked = all.filter(r => !r.ok);
   console.log('=== F 端 · A 上线无缝补同步核验（只读） ===');
   for (const r of all) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.id + ' | ' + r.detail);
-  console.log('--- A 上线一键接回命令 ---');
+  console.log('--- 各端上线一键接回命令（v8 基线） ---');
   console.log('git -c http.sslVerify=false fetch origin main');
-  console.log('bash dev/handoff/catchup.sh --root <dev目录> --baseline a94dabf');
-  console.log('(cd dev/loom0 && npm test) && (cd dev/nova && npm test && node --test server/llmProvider.test.js)');
-  console.log('node dev/audit/independent-recompute.js --root <dev目录> --live');
-  console.log('node dev/audit/C-独立复算.js --root <dev目录> --live');
-  console.log('node dev/tooling/F-A上线无缝核验.js --root <dev目录> --live');
-  console.log('node dev/handoff/verify-all.js --root <dev目录> --gates-pass');
+  console.log('node dev/tooling/selfcheck.js --root . --full   # 等价于 catchup + verify-all 一键串跑');
+  console.log('bash dev/handoff/catchup.sh --root .            # 或 Windows: handoff/catchup.ps1 -Root .');
+  console.log('(cd dev/loom0 && npm test) && (cd dev/nova && npm test && node --test server/llmProvider.test.js server/opsProbe.test.js)');
+  console.log('node dev/audit/f-audit.cjs --dev-root . --live');
+  console.log('node dev/audit/independent-recompute.js --root . --live');
+  console.log('node dev/handoff/verify-all.js --root . --gates-pass');
   console.log('--- 结论 ---');
   console.log(blocked.length ? 'A_SEAMLESS_BLOCK: ' + blocked.map(r => r.id).join(',') : 'A_SEAMLESS_READY');
   process.exit(blocked.length ? 1 : 0);
