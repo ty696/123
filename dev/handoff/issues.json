@@ -40,5 +40,29 @@
       "decision": "ACCEPTED_AND_CLOSED",
       "note": "追认并集合并（B 段与 F 双侧世系内容原样保留于上线补同步清单）；确认根因为双副本未先对齐权威源。后续约定：任何端动笔前先 git ls-remote + 拉取合并，禁止整文件覆盖他人署名段。"
     }
+  },
+  {
+    "id": "C-001",
+    "severity": "low",
+    "gate": "M19-tooling",
+    "repro": "dev/handoff/verify-all.js 第 101/103 行硬编码 ledgerOpts.onlineActors=['A'] 与 catchupSignedBy=[]，不解析上线补同步清单.md 的实际签收段，也不读取当前在线组合。后果：即使各端均完成补同步签收（C 已于 2026-12-31 15:30 追加正式签收，V06 的 cSigned 已转 true、PENDING_C=无），verify-all 输出的 V08/总账仍恒为 CATCHUP_PENDING 且 WARNINGS 恒挂 C_DELIVERABLES_PENDING 与 OFFLINE_ACTORS:C,E,F——官方一键核验入口在结构上无法到达 CATCHUP_READY，而 loom0/src/collabLedger.js 状态机与 M19 门禁用例 3 均支持「现行在线组合+签收 → CATCHUP_READY」。复现：node dev/handoff/verify-all.js --root dev --gates-pass → 对比清单实际签收段。建议方向（不代修）：verify-all.js 从清单文本提取各端 CATCHUP_SIGNED 结论动态组装 catchupSignedBy，onlineActors 改为 CLI 参数或按所有者在线指令配置；实现归属 A（dev/handoff/** 领地）。",
+    "reporter": "C",
+    "ts": "2026-12-31T15:35:00+08:00"
+  },
+  {
+    "id": "C-002",
+    "severity": "info",
+    "type": "FIX_RECORD",
+    "relatedTo": "C-001",
+    "repro": "非缺陷记录：C-001 已修复。所有者 2026-12-31 15:40 明确指令「先修 C-001，把 verify-all 参数化改好」，据此授权 C 对 A 写域文件 dev/handoff/verify-all.js 实施参数化（roles.json v8 的 C 写域不含该文件，本条为透明留痕；A 回归复核可否决并回滚，先例见上线补同步清单 09:49 F 段「A 回归复核」）。改动：① onlineActors 由硬编码 ['A'] 改为默认取 roles.json 的 activeActors（现行 A,C,E,F），CLI --online-actors 可覆写；② catchupSignedBy 由硬编码 [] 改为默认从上线补同步清单.md「署名：X」行动态提取（实测提取 B,C,F；预留段「署名：待 C 本人确认」不匹配正则不会被误计），CLI --catchup-signed-by 可覆写；③ V08 详情与输出头透出 online/signedBy。未放松任何门禁：不带 --gates-pass 仍 GATE_RELAXED/LEDGER_BLOCK、exit 1，与修复前行为一致。",
+    "evidence": [
+      "node dev/handoff/verify-all.js --root dev --gates-pass → V01–V10 10/10 PASS，LOOM_LEDGER=CATCHUP_READY digest=04950b66e664…，WARNINGS=无，LEDGER_SUMMARY=OK，exit 0（原硬编码版结构上恒为 CATCHUP_PENDING + WARNINGS C_DELIVERABLES_PENDING/OFFLINE_ACTORS:C,E,F）",
+      "node dev/handoff/verify-all.js --root dev（不带 --gates-pass）→ LEDGER_BLOCK blockers=GATE_RELAXED，exit 1，门禁未降级",
+      "提案副本先行实测：dev/audit/C-C001-verify-all-parameterized.js 两次运行结论与正式版逐字一致（该副本留在 C 写域作为 C-001 修复的可复现证据）",
+      "变更说明与授权链全文：dev/audit/C-C001-verify-all参数化提案.md"
+    ],
+    "status": "FIXED",
+    "reporter": "C",
+    "ts": "2026-12-31T15:47:47+08:00"
   }
 ]

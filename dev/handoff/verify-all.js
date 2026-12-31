@@ -2,6 +2,10 @@
 /* LOOM-0 / NOVA · M19 全链只读核验入口
  * 供 A/B/D 任一端在上线补同步或发布前一键核对真实文件证据：
  * M0–M18 双端报告、roles.json 摘要、M9 回执链、issues.json、D 署名交付、NOVA 诚实披露。
+ * C-001 参数化（2026-12-31，所有者指令授权，C 实施并留痕于 dev/audit/C-C001-verify-all参数化提案.md）：
+ *   1. onlineActors 默认取 roles.json 的 activeActors（治理声明的现行在线组合），--online-actors A,C,E,F 可覆写；
+ *   2. catchupSignedBy 默认从上线补同步清单.md 的「署名：X」行动态提取，--catchup-signed-by B,C,F 可覆写。
+ * 预留段「署名：待 C 本人确认」不匹配提取正则，不会被误计为签收。
  * 红线：纯只读、不推送、不发网络请求、不写凭据；--gates-pass 须由调用方在全部测试通过后显式传入。
  */
 const fs = require('node:fs');
@@ -9,9 +13,17 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 
+const ACTORS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const argv = process.argv.slice(2);
 const rootArg = argv.includes('--root') ? argv[argv.indexOf('--root') + 1] : null;
 const gatesPass = argv.includes('--gates-pass');
+function csvArg(name) {
+  if (!argv.includes(name)) return null;
+  const raw = argv[argv.indexOf(name) + 1] || '';
+  return raw.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+}
+const onlineArg = csvArg('--online-actors');
+const signedArg = csvArg('--catchup-signed-by');
 const start = rootArg || process.cwd();
 const ROOT = fs.existsSync(path.join(start, 'dev', 'loom0')) ? path.join(start, 'dev')
   : fs.existsSync(path.join(start, 'loom0')) ? start : null;
@@ -24,6 +36,12 @@ function readJson(p, fallback = null) {
 }
 function readText(p) {
   try { return fs.readFileSync(p, 'utf8'); } catch { return ''; }
+}
+/* C-001：从补同步清单提取补同步签收方（仅匹配「署名：X」直接署名行；预留段不匹配） */
+function parseCatchupSignatories(text) {
+  const found = new Set();
+  for (const m of text.matchAll(/署名[：:]\s*([A-F])\b/g)) found.add(m[1]);
+  return ACTORS.filter(a => found.has(a));
 }
 
 (async () => {
@@ -86,6 +104,12 @@ function readText(p) {
   add('V06_C_DELIVERABLES', cAuthOk && fKeep,
     `C 署名合规=${cAuthOk} 独立复算报告=${cReport} C 补同步签收=${cSigned} F 留档保留=${fKeep} 缺口=${pending.join(' | ') || '无'}`);
 
+  /* C-001 参数化：onlineActors 默认取 roles.activeActors，catchupSignedBy 默认从清单提取，均可 CLI 覆写 */
+  const catchupSignedBy = (signedArg || parseCatchupSignatories(cCatchupText)).filter(a => ACTORS.includes(a));
+  const onlineActors = Array.from(new Set(
+    (onlineArg || (roles && Array.isArray(roles.activeActors) ? roles.activeActors : []))
+      .filter(a => ACTORS.includes(a))
+  ));
   const gates = {
     loomTests: gatesPass, novaTests: gatesPass,
     llmProviderTests: gatesPass, independentRecompute: gatesPass
@@ -98,15 +122,15 @@ function readText(p) {
   const ledgerOpts = {
     rolesConfig: roles || {}, milestones, receiptChain: receipts,
     baselineReceiptTip: tip, issues, baselineIssueIds: [],
-    gateResults: gates, onlineActors: ['A'],
+    gateResults: gates, onlineActors,
     dDeliverables: cReport ? ['dev/audit/M0-M15-独立复算报告.md'] : [],
-    catchupSignedBy: []
+    catchupSignedBy
   };
   const loomLedgerReport = loomLedger.evaluateCollabLedger(ledgerOpts);
   const loomVerify = loomLedger.verifyCollabLedger(loomLedgerReport);
   add('V07_LEDGER_SELF_VERIFY', loomVerify.ok, `verify=${loomVerify.ok} reason=${loomVerify.reason || '-'}`);
   add('V08_LEDGER_STATUS', loomLedgerReport.status !== 'LEDGER_BLOCK',
-    `status=${loomLedgerReport.status} blockers=${loomLedgerReport.blockers.join(',') || '无'}`);
+    `status=${loomLedgerReport.status} blockers=${loomLedgerReport.blockers.join(',') || '无'} online=${onlineActors.join(',') || '-'} signedBy=${catchupSignedBy.join(',') || '-'}`);
 
   const m16Text = readText(path.join(nova, 'M16-验收报告.md'));
   const m17Text = readText(path.join(nova, 'M17-验收报告.md'));
@@ -124,6 +148,7 @@ function readText(p) {
 
   console.log('=== LOOM-0 / NOVA M19 全链只读核验 ===');
   console.log('ROOT=' + ROOT + ' gatesPass=' + gatesPass);
+  console.log('ONLINE_ACTORS=' + onlineActors.join(',') + ' CATCHUP_SIGNED_BY=' + catchupSignedBy.join(','));
   for (const r of rows) console.log((r.ok ? 'PASS ' : 'FAIL ') + r.id + ' | ' + r.detail);
   console.log('--- 总账状态 ---');
   console.log('LOOM_LEDGER=' + loomLedgerReport.status + ' digest=' + loomLedgerReport.ledgerDigest);
