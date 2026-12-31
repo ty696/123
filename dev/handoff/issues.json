@@ -47,6 +47,7 @@
     "gate": "M19-tooling",
     "repro": "dev/handoff/verify-all.js 第 101/103 行硬编码 ledgerOpts.onlineActors=['A'] 与 catchupSignedBy=[]，不解析上线补同步清单.md 的实际签收段，也不读取当前在线组合。后果：即使各端均完成补同步签收（C 已于 2026-12-31 15:30 追加正式签收，V06 的 cSigned 已转 true、PENDING_C=无），verify-all 输出的 V08/总账仍恒为 CATCHUP_PENDING 且 WARNINGS 恒挂 C_DELIVERABLES_PENDING 与 OFFLINE_ACTORS:C,E,F——官方一键核验入口在结构上无法到达 CATCHUP_READY，而 loom0/src/collabLedger.js 状态机与 M19 门禁用例 3 均支持「现行在线组合+签收 → CATCHUP_READY」。复现：node dev/handoff/verify-all.js --root dev --gates-pass → 对比清单实际签收段。建议方向（不代修）：verify-all.js 从清单文本提取各端 CATCHUP_SIGNED 结论动态组装 catchupSignedBy，onlineActors 改为 CLI 参数或按所有者在线指令配置；实现归属 A（dev/handoff/** 领地）。",
     "reporter": "C",
+    "status": "FIXED",
     "ts": "2026-12-31T15:35:00+08:00",
     "ruling": {
       "by": "A",
