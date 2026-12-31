@@ -9,9 +9,10 @@ import { api, STATIC_MODE } from './api.js';
 import { loadProgress, saveProgress, ensurePlayerId, isUnlocked, totalStars, clearedCount, recordClear } from './progress.js';
 import { renderStage, gateShort } from './stage.js';
 import { renderStateView, renderTargetView } from './state-view.js';
-import { setSound, playGateCue, playNamed } from './audio.js';
+import { setSound, playGateCue, playNamed, playAchievement } from './audio.js';
 import { renderRankScreen } from './rank.js';
 import { renderWorkshop, buildShare, parseShare, normalizeDraft, MAX_REF } from './workshop.js';
+import { evaluateAchievements, achievementList } from './achievements.js';
 
 const TIER_NAMES = {
   1: '教学 · 分束', 2: '教学 · 干涉', 3: '进阶 · 同步',
@@ -19,6 +20,11 @@ const TIER_NAMES = {
 };
 const GLYPH = { H: 'H', S: 'S', SDG: 'S†', CNOT: '⊕' };
 const MAX_INSTRS = 32;
+const THEMES = [
+  { id: 'deep', icon: '🌌', label: '深空织机' },
+  { id: 'jade', icon: '🌿', label: '翡翠织机' },
+  { id: 'paper', icon: '📜', label: '宣纸白' }
+];
 
 const S = {
   screen: 'home',
@@ -69,6 +75,96 @@ function starsText(n) {
   return '★'.repeat(n) + '☆'.repeat(3 - n);
 }
 
+/* ── 主题 / 成就 / 分享 ── */
+function applyTheme(theme) {
+  const t = THEMES.some((x) => x.id === theme) ? theme : 'deep';
+  document.body.dataset.theme = t;
+  return t;
+}
+
+function cycleTheme() {
+  const cur = applyTheme(S.progress.theme);
+  const next = THEMES[(THEMES.findIndex((t) => t.id === cur) + 1) % THEMES.length];
+  S.progress.theme = next.id;
+  saveProgress(S.progress);
+  applyTheme(next.id);
+  refreshCurrentScreen();
+  toast('皮肤已切换：' + next.icon + ' ' + next.label, 'ok');
+}
+
+function checkAchievements() {
+  const newly = evaluateAchievements(S.progress, S.campaign.length || 30);
+  if (!newly.length) return;
+  saveProgress(S.progress);
+  newly.forEach((a, i) => setTimeout(() => {
+    toast(a.icon + ' 成就点亮：' + a.name + ' — ' + a.desc, 'ach');
+    playAchievement();
+  }, i * 950));
+  if (S.screen === 'home') renderHome();
+}
+
+function bumpStat(key) {
+  S.progress.stats = S.progress.stats || { shareCodes: 0, boardSubmits: 0, parClears: 0 };
+  S.progress.stats[key] = (S.progress.stats[key] || 0) + 1;
+  saveProgress(S.progress);
+}
+
+async function doShare(payload) {
+  if (navigator.share) {
+    try {
+      await navigator.share(payload);
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; /* 用户主动取消 */
+    }
+  }
+  const ok = await copyText(payload.text + ' ' + payload.url);
+  toast(ok ? '分享文案已复制，粘贴给好友即可' : '复制失败，请手动复制地址', ok ? 'ok' : 'warn');
+}
+
+async function shareGame() {
+  await doShare({
+    title: 'LOOM-0 · 量子织机',
+    text: '我在玩 LOOM-0 量子织机：用 Clifford 门把 |0…0⟩ 织成目标态，30 关 + 每日挑战 + 玩家工坊。来跟我比比谁织得省门数：',
+    url: location.href.split('#')[0]
+  });
+}
+
+async function shareResult() {
+  const cur = S.cur;
+  if (!cur || !cur.result) { await shareGame(); return; }
+  const r = cur.result;
+  await doShare({
+    title: 'LOOM-0 · 量子织机',
+    text: '我在 LOOM-0 织成了「' + shortName(cur.level.name) + '」，' + r.stars + ' 星、' + r.gates + ' 道门（par ' + r.par + '）。你也来试试：',
+    url: location.href.split('#')[0]
+  });
+}
+
+function openAchievements() {
+  const list = achievementList(S.progress, S.campaign.length || 30);
+  const done = list.filter((a) => a.unlocked).length;
+  const root = $('#modal-root');
+  root.innerHTML = `<div class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="织者成就">
+      <div class="r-kicker">ACHIEVEMENTS</div>
+      <h2>织者成就</h2>
+      <div class="ach-head">
+        <span class="ach-count">${done} / ${list.length} 已点亮</span>
+        <p>通关、星数、每日挑战、造关、上榜都会点亮成就。成就与进度一样只保存在本机浏览器。</p>
+      </div>
+      <div class="ach-grid">${list.map((a) => `<div class="ach-card${a.unlocked ? ' on' : ''}">
+        <span class="ach-ico">${a.icon}</span>
+        <span class="ach-name">${esc(a.name)}</span>
+        <span class="ach-desc">${esc(a.desc)}</span>
+        ${a.unlocked ? `<span class="ach-date">${esc(a.date.slice(0, 10))} 点亮</span>` : '<span class="ach-date">尚未点亮</span>'}
+      </div>`).join('')}</div>
+      <div class="r-actions"><button class="btn primary" data-act="close-modal">继续织造</button></div>
+    </div>
+  </div>`;
+  if (S.cur) S.cur.modalOpen = true;
+}
+
 /* ── 内核薄封装 ── */
 function tableauAt(n, instrs, step) {
   const tab = new StabilizerTableau(n);
@@ -112,6 +208,7 @@ function renderHome() {
   const stars = totalStars(p);
   const total = S.campaign.length || 30;
   const soundOn = p.sound !== false;
+  const theme = THEMES.find((t) => t.id === (p.theme || 'deep')) || THEMES[0];
   let tierHtml = '';
   if (S.campaignError) {
     tierHtml = `<div class="err-box">
@@ -143,6 +240,9 @@ function renderHome() {
       <div class="top-actions">
         <button class="btn ghost" data-act="workshop">✦ 玩家工坊</button>
         <button class="btn ghost rank-btn" data-act="rank" data-tab="daily">★ 排行榜</button>
+        <button class="btn ghost" data-act="achievements">🏅 成就</button>
+        <button class="btn ghost" data-act="cycle-theme" title="切换皮肤主题">${theme.icon} ${theme.label}</button>
+        <button class="btn ghost" data-act="share-game">⤴ 分享</button>
         <button class="btn ghost" data-act="toggle-sound">${soundOn ? '♪ 音效 开' : '♪ 音效 关'}</button>
         <button class="btn ghost" data-act="toggle-unlock">${p.unlockAll ? '试玩模式：已全解锁' : '试玩模式：关'}</button>
       </div>
@@ -293,6 +393,7 @@ function startLevel(level, dailyCtx = null, custom = false) {
     instrs: [], undo: [], redo: [], viewStep: 0,
     tool: level.gateSet[0] || null, cnotControl: null,
     hintsShown: 0, assisted: false, solved: false, running: false, modalOpen: false,
+    freshStep: null,
     tab: (!isCustom && level.tier === 1 && firstTime) ? 'guide' : 'state',
     targetLabels: stabilizerLabels(target),
     overToastAt: -1
@@ -460,7 +561,8 @@ function refreshPlay() {
   $('#palette').innerHTML = paletteHtml(cur);
   $('#stage-host').innerHTML = renderStage({
     n: lv.n, instrs: cur.instrs, viewStep: cur.viewStep,
-    tool: cur.tool, cnotControl: cur.cnotControl, maxInstrs: MAX_INSTRS
+    tool: cur.tool, cnotControl: cur.cnotControl, maxInstrs: MAX_INSTRS,
+    freshIndex: cur.freshStep === undefined ? null : cur.freshStep
   });
   const undoBtn = $('#btn-undo'), redoBtn = $('#btn-redo'), runBtn = $('#btn-run');
   if (undoBtn) undoBtn.disabled = cur.undo.length === 0 || cur.running;
@@ -495,8 +597,10 @@ function appendInstr(instr) {
   cur.instrs = [...cur.instrs, instr];
   cur.viewStep = cur.instrs.length;
   cur.solved = false;
+  cur.freshStep = cur.instrs.length - 1;
   playGateCue(instr.g);
   refreshPlay();
+  cur.freshStep = null;
   afterChange();
 }
 
@@ -573,8 +677,10 @@ function redo() {
   cur.cnotControl = null;
   cur.solved = false;
   closeModal();
+  cur.freshStep = cur.instrs.length - 1;
   playGateCue(cur.instrs[cur.instrs.length - 1].g);
   refreshPlay();
+  cur.freshStep = null;
   afterChange();
 }
 
@@ -684,8 +790,11 @@ function finishLevel(m) {
   } else {
     saved = recordClear(S.progress, lv.id, { gates: m.gates, coherence: m.coherence, depth: m.depth, stars, assisted: cur.assisted });
   }
+  cur.result = { stars, gates: m.gates, par };
+  if (!cur.custom && stars === 3 && !cur.assisted && m.gates === par) bumpStat('parClears');
   playNamed('success');
   showResultModal(m, par, stars, saved);
+  checkAchievements();
 }
 
 function showResultModal(m, par, stars, saved) {
@@ -720,6 +829,7 @@ function showResultModal(m, par, stars, saved) {
             ? `<button class="btn primary" data-act="next">下一关 →</button>`
             : `<button class="btn primary" data-act="home">${cur.daily ? '返回关卡' : '全部通关 · 返回关卡'}</button>`}
         <button class="btn" data-act="retry">再玩一次</button>
+        <button class="btn" data-act="share-result">⤴ 分享成绩</button>
         ${isCustom ? '' : `<button class="btn ghost" data-act="rank" data-tab="${cur.daily ? 'daily' : 'level'}" data-level="${cur.daily ? '' : lv.id}">查看排行榜</button>`}
         ${nextId ? '<button class="btn ghost" data-act="home">关卡列表</button>' : ''}
       </div>
@@ -780,7 +890,9 @@ async function submitScore() {
       out.textContent = (STATIC_MODE ? '已写入本机榜单' : '已写入榜单') + (seq ? ' · 第 ' + seq + ' 条' : '') + (STATIC_MODE ? ' · 内核重放校验通过' : ' · 服务端重放校验通过');
       out.className = 'submit-out ok-text';
     }
+    bumpStat('boardSubmits');
     toast('成绩已上榜', 'ok');
+    checkAchievements();
   } else {
     if (out) {
       out.textContent = '提交失败：' + (res.data.detail || res.data.code || ('HTTP_' + res.http));
@@ -853,7 +965,9 @@ function runBuild() {
     w.buildErr = '';
     w.publish.msg = '';
     w.publish.msgKind = '';
+    bumpStat('shareCodes');
     toast('分享码已生成', 'ok');
+    checkAchievements();
   } else {
     w.built = null;
     w.buildErr = r.error;
@@ -1127,6 +1241,11 @@ async function onGlobalClick(e) {
       case 'next': await nextLevel(); break;
       case 'retry': await retryLevel(); break;
       case 'submit': await submitScore(); break;
+      case 'achievements': closeModal(); openAchievements(); break;
+      case 'close-modal': closeModal(); break;
+      case 'cycle-theme': cycleTheme(); break;
+      case 'share-game': await shareGame(); break;
+      case 'share-result': await shareResult(); break;
       default: break;
     }
     return;
@@ -1187,6 +1306,7 @@ function boot() {
   S.progress = loadProgress();
   ensurePlayerId(S.progress);
   setSound(S.progress.sound !== false);
+  applyTheme(S.progress.theme);
   renderHome();
   document.addEventListener('click', (e) => { onGlobalClick(e); });
   document.addEventListener('keydown', onGlobalKey);
@@ -1240,7 +1360,7 @@ function boot() {
     else if (t.id === 'ws-tags') w.publish.tags = t.value.slice(0, 80);
   });
   setupOffline();
-  loadCampaign().then(() => loadDaily());
+  loadCampaign().then(() => { loadDaily(); checkAchievements(); });
   // 首次交互时刷新一次 daily（如果先前失败）
   const retryDaily = () => {
     if (!S.daily && !S.dailyLoading) loadDaily();
