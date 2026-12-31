@@ -298,7 +298,8 @@
         "静态版功能：通关提交「已写入本机榜单」、排行榜全榜复核通过、每日挑战本地复算、工坊造关/分享码/社区、坏码拦截、离线重载 30 关、移动端 390px 无横向溢出",
         "浏览器控制台/页面异常 0；本地 python -m http.server 起 games/loom0 可达；界面存在「静态托管版」如实提示",
         "旧小游戏文件（game2.html、卡牌.html 等 6 个）404 且首页无入口；CNAME 与 upload/ 原图未被破坏",
-        "结论落 audit/E-LOOM0-静态线上版-验收.md 并署名 E；不得改 A 写域文件"
+        "结论落 audit/E-LOOM0-静态线上版-验收.md 并署名 E；不得改 A 写域文件",
+        "品牌文化区：4 篇微信公众号文章链接与老站 href 一致，新窗口打开带 noopener，点击确跳对应 mp.weixin.qq.com 文章（电脑与手机均可点）"
       ],
       "verify": "node handoff/coordinator.mjs verify T-19"
     },
