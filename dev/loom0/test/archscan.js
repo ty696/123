@@ -44,10 +44,33 @@ for (const f of KERNEL) {
   if (/sim\.js/.test(src)) violations.push(`${f} 引用了参考实现 sim.js`);
 }
 
-// 对外发布目录不得包含半成品
+// 对外发布目录：只允许经 tools/build-static.mjs 产出的完整静态发布包，其它半成品一律不得出现
 const gamesDir = path.join(ROOT, '..', 'myjzl-v2', 'games');
-if (fs.existsSync(gamesDir) && fs.readdirSync(gamesDir).length > 0)
-  violations.push('myjzl-v2/games 非空：半成品不应对外发布');
+if (fs.existsSync(gamesDir)) {
+  const entries = fs.readdirSync(gamesDir);
+  const extra = entries.filter((e) => e !== 'loom0');
+  if (extra.length) violations.push('myjzl-v2/games 含未授权的对外发布物：' + extra.join(', '));
+  if (entries.includes('loom0')) {
+    const base = path.join(gamesDir, 'loom0');
+    const need = ['play/index.html', 'play/app.js', 'play/local-api.js', 'play/sw.js', 'kernel/tableau.js', 'data/campaign.json'];
+    const missing = need.filter((f) => !fs.existsSync(path.join(base, f)));
+    if (missing.length) {
+      violations.push('myjzl-v2/games/loom0 发布包不完整，缺少：' + missing.join(', '));
+    } else {
+      const html = fs.readFileSync(path.join(base, 'play/index.html'), 'utf8');
+      if (!html.includes('__LOOM0_STATIC__')) violations.push('myjzl-v2/games/loom0 未带静态托管标记');
+      let shipped = null;
+      try {
+        shipped = JSON.parse(fs.readFileSync(path.join(base, 'data', 'campaign.json'), 'utf8'));
+      } catch (e) {
+        violations.push('myjzl-v2/games/loom0 关卡数据不可解析');
+      }
+      const local = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'campaign.json'), 'utf8'));
+      if (shipped && JSON.stringify(shipped) !== JSON.stringify(local))
+        violations.push('myjzl-v2/games/loom0 关卡数据与源数据不一致（请重新运行 build-static）');
+    }
+  }
+}
 
 console.log('=== M0 内核架构静态扫描 ===');
 console.log(`  扫描内核文件: ${KERNEL.length} 个`);

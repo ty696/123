@@ -186,7 +186,7 @@
   {
    "schemaVersion": 1,
    "id": 3,
-   "name": "L03 · 初光入纬",
+   "name": "L03 · 叠影初生",
    "tier": 1,
    "tierName": "教学 · 分束",
    "seed": "23261239",
@@ -285,7 +285,7 @@
   {
    "schemaVersion": 1,
    "id": 4,
-   "name": "L04 · 双丝分束",
+   "name": "L04 · 并蒂双缝",
    "tier": 1,
    "tierName": "教学 · 分束",
    "seed": "24261242",
@@ -375,7 +375,7 @@
   {
    "schemaVersion": 1,
    "id": 5,
-   "name": "L05 · 双丝分束",
+   "name": "L05 · 分岔成林",
    "tier": 1,
    "tierName": "教学 · 分束",
    "seed": "25261245",
@@ -583,7 +583,7 @@
   {
    "schemaVersion": 1,
    "id": 7,
-   "name": "L07 · 对称回廊",
+   "name": "L07 · 相位校准",
    "tier": 2,
    "tierName": "教学 · 干涉",
    "seed": "27261251",
@@ -797,7 +797,7 @@
   {
    "schemaVersion": 1,
    "id": 9,
-   "name": "L09 · 三丝合流",
+   "name": "L09 · 镜像干涉",
    "tier": 2,
    "tierName": "教学 · 干涉",
    "seed": "29300852",
@@ -907,7 +907,7 @@
   {
    "schemaVersion": 1,
    "id": 10,
-   "name": "L10 · 三丝合流",
+   "name": "L10 · 涟漪相消",
    "tier": 2,
    "tierName": "教学 · 干涉",
    "seed": "30348369",
@@ -1128,7 +1128,7 @@
   {
    "schemaVersion": 1,
    "id": 12,
-   "name": "L12 · 纠缠同步",
+   "name": "L12 · 双端回响",
    "tier": 3,
    "tierName": "进阶 · 同步",
    "seed": "32292942",
@@ -1239,7 +1239,7 @@
   {
    "schemaVersion": 1,
    "id": 13,
-   "name": "L13 · 双端回响",
+   "name": "L13 · 相位锁",
    "tier": 3,
    "tierName": "进阶 · 同步",
    "seed": "33285026",
@@ -1353,7 +1353,7 @@
   {
    "schemaVersion": 1,
    "id": 14,
-   "name": "L14 · 纠缠同步",
+   "name": "L14 · 跨距耦合",
    "tier": 3,
    "tierName": "进阶 · 同步",
    "seed": "34261272",
@@ -1463,7 +1463,7 @@
   {
    "schemaVersion": 1,
    "id": 15,
-   "name": "L15 · 相位锁",
+   "name": "L15 · 三拍共振",
    "tier": 3,
    "tierName": "进阶 · 同步",
    "seed": "35300870",
@@ -1821,7 +1821,7 @@
   {
    "schemaVersion": 1,
    "id": 18,
-   "name": "L18 · 零冗余制备",
+   "name": "L18 · 四丝经纬",
    "tier": 4,
    "tierName": "进阶 · 相干",
    "seed": "38261284",
@@ -1946,7 +1946,7 @@
   {
    "schemaVersion": 1,
    "id": 19,
-   "name": "L19 · 零冗余制备",
+   "name": "L19 · 紧凑窗口",
    "tier": 4,
    "tierName": "进阶 · 相干",
    "seed": "39269206",
@@ -2066,7 +2066,7 @@
   {
    "schemaVersion": 1,
    "id": 20,
-   "name": "L20 · 零冗余制备",
+   "name": "L20 · 四面回声",
    "tier": 4,
    "tierName": "进阶 · 相干",
    "seed": "40261290",
@@ -2187,7 +2187,7 @@
   {
    "schemaVersion": 1,
    "id": 21,
-   "name": "L21 · 张量织网",
+   "name": "L21 · 窗口对齐",
    "tier": 5,
    "tierName": "硬核 · 织网",
    "seed": "41285050",
@@ -2317,7 +2317,7 @@
   {
    "schemaVersion": 1,
    "id": 22,
-   "name": "L22 · 干涉窗口对齐",
+   "name": "L22 · 深度纠缠",
    "tier": 5,
    "tierName": "硬核 · 织网",
    "seed": "42269215",
@@ -2450,7 +2450,7 @@
   {
    "schemaVersion": 1,
    "id": 23,
-   "name": "L23 · 张量织网",
+   "name": "L23 · 多产物配平",
    "tier": 5,
    "tierName": "硬核 · 织网",
    "seed": "43308813",
@@ -2582,7 +2582,7 @@
   {
    "schemaVersion": 1,
    "id": 24,
-   "name": "L24 · 深度纠缠",
+   "name": "L24 · 张量织网",
    "tier": 5,
    "tierName": "硬核 · 织网",
    "seed": "44292978",
@@ -2706,7 +2706,7 @@
   {
    "schemaVersion": 1,
    "id": 25,
-   "name": "L25 · 张量织网",
+   "name": "L25 · 稳定子编织",
    "tier": 5,
    "tierName": "硬核 · 织网",
    "seed": "45300900",
@@ -2976,7 +2976,7 @@
   {
    "schemaVersion": 1,
    "id": 27,
-   "name": "L27 · 最短周期间隔",
+   "name": "L27 · 最短周期",
    "tier": 6,
    "tierName": "大师 · 极简相干",
    "seed": "47308825",
@@ -3250,7 +3250,7 @@
   {
    "schemaVersion": 1,
    "id": 29,
-   "name": "L29 · 五丝共振",
+   "name": "L29 · 边界压缩",
    "tier": 6,
    "tierName": "大师 · 极简相干",
    "seed": "49261317",

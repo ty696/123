@@ -8,10 +8,10 @@ function fmtScore(n) {
   return Number.isFinite(v) ? v.toLocaleString('zh-CN') : '—';
 }
 
-function verifyBoxHtml(verify) {
+function verifyBoxHtml(verify, local) {
   if (!verify) {
     return `<div class="verify-line"><span class="verify-dot idle"></span><span>全榜复核：尚未运行</span></div>
-      <p class="verify-note">复核会由服务端按 M0 稳定子内核逐条重放历史成绩，检出任何伪造或篡改。</p>`;
+      <p class="verify-note">${local ? '复核会按 M0 稳定子内核逐条重放本机成绩，检出任何伪造或篡改（只复核本机浏览器里的记录）。' : '复核会由服务端按 M0 稳定子内核逐条重放历史成绩，检出任何伪造或篡改。'}</p>`;
   }
   if (verify.loading) {
     return `<div class="verify-line"><span class="verify-dot loading"></span><span>正在全榜复核…</span></div>`;
@@ -88,6 +88,7 @@ function rowsHtml(rank, ctx) {
 export function renderRankScreen(rank, ctx) {
   const campaign = ctx.campaign || [];
   const isDaily = rank.tab === 'daily';
+  const local = !!ctx.local;
   const options = campaign.map((l) =>
     `<option value="${l.id}"${l.id === rank.levelId ? ' selected' : ''}>L${String(l.id).padStart(2, '0')} · ${esc(shortName(l.name))}（par ${l.parGates}）</option>`).join('');
   return `
@@ -101,10 +102,11 @@ export function renderRankScreen(rank, ctx) {
       <div class="rank-hero-copy">
         <div class="kicker">LEADERBOARD · 全榜可复验</div>
         <h1>织机排行榜</h1>
-        <p>每一条成绩都经过服务端按 M0 稳定子内核重放校验：客户端声称的门数、相干、周期一律不采信。</p>
+        <p>每一条成绩都经过${local ? '本机内核' : '服务端'}按 M0 稳定子内核重放校验：客户端声称的门数、相干、周期一律不采信。</p>
+        ${local ? '<div class="rank-local-note">静态托管版 · 榜单只保存在本机浏览器，不上传服务器，也不代表全站排名</div>' : ''}
       </div>
       <div class="verify-box" id="verify-box">
-        ${verifyBoxHtml(rank.verify)}
+        ${verifyBoxHtml(rank.verify, local)}
         <button class="btn" data-act="verify-board" ${rank.verify && rank.verify.loading ? 'disabled' : ''}>全榜复核</button>
       </div>
     </section>

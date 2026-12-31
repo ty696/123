@@ -3,7 +3,7 @@
  * 策略：导航 network-first 回落缓存的 index；API GET network-first 并缓存成功响应；静态资源 cache-first。
  * 版本：资源或策略变更时递增 CACHE_VERSION。
  */
-const CACHE_VERSION = 'loom0-play-v3';
+const CACHE_VERSION = 'loom0-play-v4';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 const SCOPE = new URL('./', self.location.href).href;
@@ -17,6 +17,7 @@ const PRECACHE = [
   './rank.js',
   './workshop.js',
   './api.js',
+  './local-api.js',
   './progress.js',
   './audio.js',
   './stage.js',
@@ -41,7 +42,8 @@ const PRECACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      /* 逐项预缓存：个别条目缺失（例如静态托管下没有 /api/levels）不拖垮整份离线外壳 */
+      .then((cache) => Promise.allSettled(PRECACHE.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });

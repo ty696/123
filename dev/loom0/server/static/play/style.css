@@ -623,3 +623,10 @@ h1, h2, h3, p { margin: 0; }
   .ws-tabs { max-width: none; }
   .ws-tabs button { min-height: 44px; }
 }
+
+/* 静态托管版提示（榜单只存本机） */
+.rank-local-note {
+  display: inline-block; margin: 12px 0 0; padding: 7px 12px; border-radius: 10px;
+  border: 1px dashed rgba(232, 197, 143, .4); background: rgba(232, 197, 143, .08);
+  color: #e8c58f; font-size: 12px; line-height: 1.6;
+}

@@ -104,7 +104,7 @@ DOCS=(
 )
 FINGERPRINT=$(
   {
-    (cd "$SRC" && find src test bench worker data server -type f 2>/dev/null | sort |
+    (cd "$SRC" && find src test bench worker data server tools -type f 2>/dev/null | sort |
       while IFS= read -r f; do printf '%s ' "$f"; sha256sum "$SRC/$f" | cut -d' ' -f1; done)
     printf '%s ' package.json; sha256sum "$SRC/package.json" | cut -d' ' -f1
     for r in M0-验收报告.md M1-验收报告.md M2-验收报告.md M3-验收报告.md M3-难度曲线报告.md M4-验收报告.md M5-验收报告.md M6-验收报告.md M7-验收报告.md M8-验收报告.md M9-验收报告.md M10-验收报告.md M11-验收报告.md M12-验收报告.md M13-验收报告.md M14-验收报告.md M15-验收报告.md M16-验收报告.md M17-验收报告.md M18-验收报告.md M19-验收报告.md; do
@@ -212,7 +212,7 @@ log "→ 同步 dev/loom0 与 dev/nova ..."
 mkdir -p dev/loom0 dev/nova
 find dev/loom0 -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 find dev/nova  -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-cp -r "$SRC"/src "$SRC"/test "$SRC"/bench "$SRC"/worker "$SRC"/data "$SRC"/server dev/loom0/
+cp -r "$SRC"/src "$SRC"/test "$SRC"/bench "$SRC"/worker "$SRC"/data "$SRC"/server "$SRC"/tools dev/loom0/
 cp "$SRC"/package.json "$SRC"/M0-验收报告.md "$SRC"/M1-验收报告.md "$SRC"/M2-验收报告.md "$SRC"/M3-验收报告.md "$SRC"/M4-验收报告.md "$SRC"/M5-验收报告.md "$SRC"/M6-验收报告.md "$SRC"/M7-验收报告.md "$SRC"/M8-验收报告.md "$SRC"/M9-验收报告.md "$SRC"/M10-验收报告.md "$SRC"/M11-验收报告.md "$SRC"/M12-验收报告.md "$SRC"/M13-验收报告.md "$SRC"/M14-验收报告.md "$SRC"/M15-验收报告.md "$SRC"/M16-验收报告.md "$SRC"/M17-验收报告.md "$SRC"/M18-验收报告.md "$SRC"/M19-验收报告.md dev/loom0/
 [ -f "$SRC/M3-难度曲线报告.md" ] && cp "$SRC/M3-难度曲线报告.md" dev/loom0/
 cp -r "$NOVA_SRC"/src "$NOVA_SRC"/test "$NOVA_SRC"/data "$NOVA_SRC"/eval "$NOVA_SRC"/server dev/nova/

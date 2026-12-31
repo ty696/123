@@ -5,7 +5,7 @@ import { StabilizerTableau } from '../kernel/tableau.js';
 import { gateMetrics } from '../kernel/solver.js';
 import { tutorialForLevel, MECHANICS } from '../kernel/tutorial.js';
 import { stabilizerLabels } from '../kernel/visual.js';
-import { api } from './api.js';
+import { api, STATIC_MODE } from './api.js';
 import { loadProgress, saveProgress, ensurePlayerId, isUnlocked, totalStars, clearedCount, recordClear } from './progress.js';
 import { renderStage, gateShort } from './stage.js';
 import { renderStateView, renderTargetView } from './state-view.js';
@@ -168,7 +168,7 @@ function renderHome() {
     </section>
     <main class="tiers" id="tiers">${tierHtml}</main>
     <footer class="home-foot">
-      <span>进度只保存在本机浏览器 · 支持离线游玩</span><span>·</span><span>操作：点门 → 点比特线；撤销 Ctrl+Z；Esc 取消</span>
+      <span>${STATIC_MODE ? '静态托管版：进度、榜单与社区仅存本机浏览器 · 支持离线游玩' : '进度只保存在本机浏览器 · 支持离线游玩'}</span><span>·</span><span>操作：点门 → 点比特线；撤销 Ctrl+Z；Esc 取消</span>
     </footer>`;
 }
 
@@ -777,7 +777,7 @@ async function submitScore() {
   if (res.ok) {
     const seq = res.data.record && res.data.record.seq;
     if (out) {
-      out.textContent = '已写入榜单' + (seq ? ' · 第 ' + seq + ' 条' : '') + ' · 服务端重放校验通过';
+      out.textContent = (STATIC_MODE ? '已写入本机榜单' : '已写入榜单') + (seq ? ' · 第 ' + seq + ' 条' : '') + (STATIC_MODE ? ' · 内核重放校验通过' : ' · 服务端重放校验通过');
       out.className = 'submit-out ok-text';
     }
     toast('成绩已上榜', 'ok');
@@ -977,7 +977,7 @@ async function openRank(tab = 'daily', levelId = 0) {
 function renderRank() {
   if (S.screen !== 'rank') return;
   const host = $('#screen-rank');
-  host.innerHTML = renderRankScreen(S.rank, { campaign: S.campaign, playerId: S.progress.playerId });
+  host.innerHTML = renderRankScreen(S.rank, { campaign: S.campaign, playerId: S.progress.playerId, local: STATIC_MODE });
 }
 
 async function loadRank() {

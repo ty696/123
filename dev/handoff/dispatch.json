@@ -278,6 +278,50 @@
         "结论落 audit/C-LOOM0-里程碑3-对抗验收.md 并署名 C"
       ],
       "verify": "node handoff/coordinator.mjs verify T-18"
+    },
+    {
+      "id": "T-19",
+      "owner": "E",
+      "title": "LOOM-0 静态托管版（myjzl.com/games/loom0/）与改版首页独立验收",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "E-LOOM0-静态线上版",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "线上只读复验 https://myjzl.com/（首屏 LOOM-0、119 商品、无旧小游戏入口）与 https://myjzl.com/games/loom0/play/（30 关、关卡名 30 个互不重复）",
+        "静态版功能：通关提交「已写入本机榜单」、排行榜全榜复核通过、每日挑战本地复算、工坊造关/分享码/社区、坏码拦截、离线重载 30 关、移动端 390px 无横向溢出",
+        "浏览器控制台/页面异常 0；本地 python -m http.server 起 games/loom0 可达；界面存在「静态托管版」如实提示",
+        "旧小游戏文件（game2.html、卡牌.html 等 6 个）404 且首页无入口；CNAME 与 upload/ 原图未被破坏",
+        "结论落 audit/E-LOOM0-静态线上版-验收.md 并署名 E；不得改 A 写域文件"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-19"
+    },
+    {
+      "id": "T-20",
+      "owner": "C",
+      "title": "静态线上版对抗验收（local-api 校验不降级 / 分享码 / 站点改版）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "C-LOOM0-静态线上版",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "local-api 对抗：伪造 playerId/levelId/instrs/声称指标 → 必须被内核重放拒绝；篡改 localStorage 榜单/社区记录 → verifyAll 检出 FAIL_DIGEST",
+        "分享码：篡改正文/校验位/超长/非法字符 在静态版前端与生产层都必须拒绝，错误提示不泄露堆栈",
+        "站点：index.html 无旧小游戏入口；静态资源相对路径在 /games/loom0/ 子路径正确；无密钥/内部路径/eval 注入",
+        "离线缓存：SW 不缓存 POST、不跨作用域；静态版缓存版本独立（loom0-play-static-v1）",
+        "结论落 audit/C-LOOM0-静态线上版-对抗验收.md 并署名 C"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-20"
     }
   ]
 }
