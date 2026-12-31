@@ -9,7 +9,7 @@ export function gateShort(ins) {
   return ins.g === 'CNOT' ? `CNOT ${ins.c}→${ins.t}` : `${ins.g} q${ins.q}`;
 }
 
-export function renderStage({ n, instrs, viewStep, tool, cnotControl, maxInstrs = 32 }) {
+export function renderStage({ n, instrs, viewStep, tool, cnotControl, maxInstrs = 32, freshIndex = null }) {
   const { padL, padR, padT, rowH, colW, padB } = STAGE;
   const cols = Math.max(6, instrs.length + 2);
   const W = padL + cols * colW + padR;
@@ -46,11 +46,12 @@ export function renderStage({ n, instrs, viewStep, tool, cnotControl, maxInstrs 
   instrs.forEach((ins, i) => {
     const cx = xOf(i);
     const dim = i >= viewStep ? ' dim' : '';
+    const fresh = i === freshIndex ? ' fresh' : '';
     const title = i === last ? '点击撤下最后一道门' : `第 ${i + 1} 步：点击回看`;
     if (ins.g === 'CNOT') {
       const y1 = yOf(ins.c), y2 = yOf(ins.t);
       const top = Math.min(y1, y2), bot = Math.max(y1, y2);
-      gates += `<g class="gate gate-CNOT${dim}" data-step="${i}">
+      gates += `<g class="gate gate-CNOT${dim}${fresh}" data-step="${i}">
         <title>${title}</title>
         <line class="cnot-line" x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}"/>
         <circle class="cnot-ctl" cx="${cx}" cy="${y1}" r="5.5"/>
@@ -61,7 +62,7 @@ export function renderStage({ n, instrs, viewStep, tool, cnotControl, maxInstrs 
       </g>`;
     } else {
       const y = yOf(ins.q);
-      gates += `<g class="gate gate-${ins.g}${dim}" data-step="${i}">
+      gates += `<g class="gate gate-${ins.g}${dim}${fresh}" data-step="${i}">
         <title>${title}</title>
         <rect class="gate-box" x="${cx - 18}" y="${y - 17}" width="36" height="34" rx="10"/>
         <text class="gate-text" x="${cx}" y="${y + 5}">${GLYPH[ins.g] || ins.g}</text>

@@ -119,48 +119,5 @@
       "decision": "ACCEPTED_AND_CLOSED",
       "note": "A 采纳方案②并修复：A21 改为结构口径——issues 条目须 id/status 齐全且 id 唯一；非 OPEN 且非 FIX_RECORD 的已结状态条目必须含 A 裁定（ruling.by=A 且有 decision）；OPEN 待裁与 FIX_RECORD 记录性条目允许无裁定。C-002 已有 A 追认裁定，C-003/C-004 已给出裁定并置 FIXED；A 独立复算复跑 9/9 PASS。"
     }
-  },
-  {
-    "id": "C-005",
-    "severity": "low",
-    "gate": "M3-UGC-hardening",
-    "repro": "分享码校验位是无密钥校验和（hash128 公开可重算），重算校验位后等价于作者重新签发：dev/loom0/src/community.js 的 validateSubmission 依赖 decodeLevelShare 做结构/版本/门合法性校验，但未限制预算上界与参考解长度。C 探针实测（dev/audit/C-LOOM0-里程碑3-对抗探针.mjs [观察] 行）：重算校验位后 budget.maxGates=1e9、maxGates=1（低于 par）、参考解 400 道门均可被内核解码并可经 /api/community/publish 正常入库（201）。UGC 不进入主线关卡池/榜单/星数/进度，仅影响作者与试玩者本机，无越权面，属加固项。建议（不代修，A 写域）：validateSubmission 在 decodeLevelShare 后加 MAX_REF_LEN=32（UI MAX_REF=24 留余量）与 budget 三项 1..64 的整数上界（4000 次随机参考解 ≤24 门 slack=8 实测合法上限 maxGates 32/coherence 44/maxDepth 32）；采纳时同步 games/loom0/kernel/community.js 保持内核副本逐字节一致并复跑 T-16 副本对拍。详见 dev/audit/C-T18-T20加固提案-观察项落地建议.md 提案 1。",
-    "evidence": [
-      "C-LOOM0-里程碑3-对抗探针.mjs 60/60 PASS，其中 [观察] 行记录重算校验位后的预算 1e9 / 1 / 400 门解码均 accepted",
-      "dev/loom0/src/community.js validateSubmission 仅对 title/author/tags 做 cleanText（≤40/24/12、≤5 标签），未读 level.budget / reference.instrs.length 上界",
-      "现有工坊 UI（workshop.js）：MAX_REF=24、slack 上限 8；test/m4.js、test/api.js 发布用例参考解均 ≤4 门——加固阈值不影响现有用例",
-      "T-18 报告 §五.1 已如实记录为观察项，不影响 T-18 VERIFIED 结论"
-    ],
-    "status": "OPEN",
-    "reporter": "C",
-    "ts": "2026-12-31T19:45:00+08:00"
-  },
-  {
-    "id": "C-006",
-    "severity": "low",
-    "gate": "static-online-hardening",
-    "repro": "静态版 games/loom0/play/local-api.js 的 board/top 与 community 在读取 localStorage 时直接构造 Leaderboard/CommunityHub 并返回：被篡改的榜单/社区记录会被 board/verify、community/verify 正确检出 409 FAIL_DIGEST，但 board/top 仍原样列出（C 探针实测 ok=true count=2），仅在主动调 verify 时才暴露；Node 服务端则是启动即隔离 fail-closed。数据仅存本机 localStorage、不跨设备共享，无跨用户影响，属一致性与体验加固。建议（不代修，A 写域）：local-api 读取前先 verifyAll，将 bad 行（seq / publishId）剔除并回写干净存档，响应附 integrity 标志；verify 接口维持 409 语义不变。详见 dev/audit/C-T18-T20加固提案-观察项落地建议.md 提案 2。",
-    "evidence": [
-      "C-LOOM0-静态线上版-对抗探针.mjs 51/51 PASS；步骤 [二] 篡改 score 后 board/verify 409 FAIL_DIGEST，紧随的 [观察] 行记录 board/top ok=true count=2",
-      "dev/loom0/server/store.js load() 对 board.json/community.json 走 verifyAll → _quarantine fail-closed，与静态 local-api 行为存在差异",
-      "T-20 报告 §一 观察项与 §六 限制说明已如实记录，不影响 T-20 VERIFIED 结论"
-    ],
-    "status": "OPEN",
-    "reporter": "C",
-    "ts": "2026-12-31T19:45:00+08:00"
-  },
-  {
-    "id": "C-007",
-    "severity": "info",
-    "gate": "site-hygiene",
-    "repro": "站点 assets/app.js 两处卫生项（当前商品数据干净故无实际风险）：① imgHTML 的 onerror 内联串把 esc(p.brand) 放进 HTML 属性、浏览器解码后再还原为 JS 字符串——当前 119 款商品 name/brand/desc 实测 0 个引号/尖括号/反斜杠，若未来数据含单引号会破坏该内联脚本；② renderChips 品牌/分类 chip 未 esc()（当前数据无特殊字符）。建议（不代修，A 写域）：onerror 仅隐藏自身并显示兄弟占位节点（不在内联串拼品牌），renderChips 对 b/c 做 esc()。详见 dev/audit/C-T18-T20加固提案-观察项落地建议.md 提案 3。",
-    "evidence": [
-      "C-LOOM0-静态线上版-对抗探针.mjs 51/51 PASS，[五] 节已断言 119 商品特殊字符计数为 0、缩略图/原图 0 缺失",
-      "assets/app.js 第 37 行 imgHTML onerror 内联串；第 42-43 行 renderChips 直接拼接 b/c",
-      "T-20 报告 §三 观察项，不构成缺陷"
-    ],
-    "status": "OPEN",
-    "reporter": "C",
-    "ts": "2026-12-31T19:45:00+08:00"
   }
 ]

@@ -64,3 +64,10 @@ export function playNamed(name) {
     tone(c);
   }
 }
+
+/* 成就点亮：上行四音琶音（程序化合成，不依赖内核 cue 表） */
+export function playAchievement() {
+  if (!enabled) return;
+  const seq = [523.25, 659.25, 783.99, 1046.5];
+  seq.forEach((freq, i) => tone({ sound: 'shimmer', freq, ms: 190, gain: 0.26 }, i * 0.09, 1));
+}

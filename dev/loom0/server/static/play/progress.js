@@ -10,14 +10,25 @@ function rawSet(k, v) {
 }
 
 export function defaultProgress() {
-  return { version: 1, playerId: '', sound: true, unlockAll: false, lastLevelId: 1, levels: {}, daily: {} };
+  return {
+    version: 1, playerId: '', sound: true, unlockAll: false, theme: 'deep', lastLevelId: 1,
+    levels: {}, daily: {}, achievements: {},
+    stats: { shareCodes: 0, boardSubmits: 0, parClears: 0 }
+  };
 }
 
 export function loadProgress() {
   try {
     const d = JSON.parse(rawGet(KEY) || 'null');
     if (!d || typeof d !== 'object') return defaultProgress();
-    return { ...defaultProgress(), ...d, levels: { ...(d.levels || {}) }, daily: { ...(d.daily || {}) } };
+    const base = defaultProgress();
+    return {
+      ...base, ...d,
+      levels: { ...(d.levels || {}) },
+      daily: { ...(d.daily || {}) },
+      achievements: { ...(d.achievements || {}) },
+      stats: { ...base.stats, ...(d.stats || {}) }
+    };
   } catch {
     return defaultProgress();
   }

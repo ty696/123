@@ -1,330 +1,353 @@
 {
-  "version": "loom0-dispatch-1.0.0",
-  "by": "A",
-  "updatedAt": "2026-12-31",
-  "note": "A 协调者机器可读派单。人类可读叙述见 handoff/任务派发板.md；本文件只放可自动验收的卡片，状态由 handoff/coordinator.mjs 按磁盘实况派生，不手填。",
-  "cards": [
+ "version": "loom0-dispatch-1.0.0",
+ "by": "A",
+ "updatedAt": "2026-12-31 19:43",
+ "note": "A 协调者机器可读派单。人类可读叙述见 handoff/任务派发板.md；本文件只放可自动验收的卡片，状态由 handoff/coordinator.mjs 按磁盘实况派生，不手填。",
+ "cards": [
+  {
+   "id": "T-08",
+   "owner": "C",
+   "title": "C 端 M0–M15 独立复算报告与本人签收",
+   "kind": "deliverable",
+   "done": [
     {
-      "id": "T-08",
-      "owner": "C",
-      "title": "C 端 M0–M15 独立复算报告与本人签收",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "file",
-          "path": "audit/M0-M15-独立复算报告.md",
-          "contains": "C"
-        },
-        {
-          "kind": "regexIn",
-          "path": "handoff/上线补同步清单.md",
-          "regex": "^- 署名[：:]\\s*C\\b"
-        }
-      ],
-      "howto": [
-        "按 dev/handoff/C-衔接包.md 独立实现复算，不 import A/F 的 src/eval/test 或断言",
-        "产出 dev/audit/M0-M15-独立复算报告.md（正文含 C 署名与本人复算数字）",
-        "在 dev/handoff/上线补同步清单.md 追加 C 端签收段（不改写历史段落）",
-        "自验：node dev/handoff/coordinator.mjs verify T-08"
-      ],
-      "verify": "node dev/handoff/coordinator.mjs verify T-08"
+     "kind": "file",
+     "path": "audit/M0-M15-独立复算报告.md",
+     "contains": "C"
     },
     {
-      "id": "T-09",
-      "owner": "E",
-      "title": "E 端首轮独立断言报告（在线协作与工具链验收）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "E-",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "先跑 node dev/audit/A-M17-M21-独立复算.js --root . 复跑 A 的 M17–M21 复算（预期 9/9，只作对照）",
-        "按 dev/handoff/E-衔接包.md 独立实现断言（不复用 A/F 实现），落盘 dev/audit/E-*.md",
-        "自验：node dev/handoff/coordinator.mjs verify T-09"
-      ],
-      "verify": "node dev/handoff/coordinator.mjs verify T-09"
-    },
-    {
-      "id": "T-11",
-      "owner": "E",
-      "title": "S03–S06 流水线负向验收（E 独立复跑）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "file",
-          "path": "audit/E-流水线负向验收.md",
-          "contains": "E"
-        }
-      ],
-      "howto": [
-        "无凭据 → node dev/handoff/nova-activation-pipeline.mjs admission 应 exit 3 且报 S01_NOT_READY",
-        "标注未填 → publish 应阻断；未传 --gates-pass → ledger 应拒绝",
-        "每项把命令、实际输出、退出码与独立判断写入 dev/audit/E-流水线负向验收.md（不伪造凭据/标注，临时夹具仅 /tmp）",
-        "自验：node dev/handoff/coordinator.mjs verify T-11"
-      ],
-      "verify": "node dev/handoff/coordinator.mjs verify T-11"
-    },
-    {
-      "id": "T-10",
-      "owner": "F",
-      "title": "新门禁只读看护（A 离线时接手指派协调）",
-      "kind": "watch",
-      "done": [],
-      "howto": [
-        "只读看护 A-M17-M21-独立复算.js 与 npm 门禁一致性；不改写 A/C/E 署名文件",
-        "A 离线时按授权接手指派协调，在任务派发板追加派发（不代签）"
-      ],
-      "verify": "node dev/audit/A-M17-M21-独立复算.js --root ."
-    },
-    {
-      "id": "S01",
-      "owner": "A",
-      "title": "真实 LLM 凭据注入与探针（S01）",
-      "kind": "external",
-      "probe": "credentials",
-      "done": [],
-      "howto": [
-        "真实三项由用户侧提供：bash handoff/nova-llm-wizard.sh",
-        "或写入 600 文件后：bash handoff/nova-llm-setup.sh install && bash handoff/nova-llm-setup.sh probe",
-        "禁止伪造或复用模拟密钥"
-      ],
-      "verify": "bash handoff/nova-llm-setup.sh check"
-    },
-    {
-      "id": "S02",
-      "owner": "A",
-      "title": "真实人工标注录入（S02）",
-      "kind": "external",
-      "probe": "human_annotations",
-      "done": [],
-      "howto": [
-        "两位真人各自打开 .nova-annotation-exchange/annotate-annotator-{a,b}.html 独立填写并导出",
-        "node handoff/nova-annotation-kit.mjs merge --a <a.json> --b <b.json> --out .nova-annotation-exchange/merged.json",
-        "node handoff/nova-annotation-kit.mjs scores",
-        "node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/merged.json --scores .nova-annotation-exchange/nova-b-track-scores.json",
-        "A 不代填、不伪造 consent 与标签"
-      ],
-      "verify": "node handoff/coordinator.mjs verify S02"
-    },
-    {
-      "id": "T-12",
-      "owner": "A",
-      "title": "LOOM-0 可玩版 B 档 · 里程碑 1：可玩客户端核心（/play/）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "file",
-          "path": "loom0/server/static/play/index.html",
-          "contains": "LOOM-0"
-        },
-        {
-          "kind": "file",
-          "path": "loom0/server/static/play/app.js",
-          "contains": "startLevel"
-        },
-        {
-          "kind": "file",
-          "path": "loom0/server/static/play/stage.js",
-          "contains": "renderStage"
-        },
-        {
-          "kind": "file",
-          "path": "loom0/server/static/play/state-view.js",
-          "contains": "renderStateView"
-        },
-        {
-          "kind": "file",
-          "path": "loom0/server/static/play/style.css",
-          "contains": "--cyan"
-        }
-      ],
-      "howto": [
-        "cd loom0 && PORT=4199 LOOM0_DATA_DIR=/tmp/loom0-web-test node server/index.js",
-        "浏览器打开 /play/：选关 → 选门 → 点比特线 → 结算 → 提交榜单",
-        "npm test M0–M19 全量门禁"
-      ],
-      "verify": "cd loom0 && node --test test/m8.js && node --test test/m4.js"
-    },
-    {
-      "id": "T-13",
-      "owner": "E",
-      "title": "LOOM-0 可玩版客户端独立验收（真机/移动端/反向用例）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "E-LOOM0-可玩版",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "按 B 档口径验证 /play/：首屏 30 关、每日挑战、门编辑、撤销/重做/回看、参考解 1 星上限、榜单服务端重放、移动端 390px、键盘快捷键",
-        "反向用例：越界关卡加载、锁关点击、重复提交、断网提交、超预算结算不触发",
-        "结论落 audit/E-LOOM0-可玩版-验收报告.md 并署名 E；不得改 A 写域文件"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-13"
-    },
-    {
-      "id": "T-14",
-      "owner": "C",
-      "title": "LOOM-0 可玩版对抗性验收（状态一致性/作弊面/边界）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "C-LOOM0-可玩版",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "独立复算：客户端展示的布洛赫向量/纠缠关系/稳定子标签与内核 tableau 逐关抽查一致",
-        "作弊面：绕过前端直接 POST /api/board/submit 伪造指标/关卡 hash/每日挑战，应被服务端拒绝",
-        "边界：32 步上限、CNOT 同位、门集外门、超预算目标态",
-        "结论落 audit/C-LOOM0-可玩版-对抗验收.md 并署名 C"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-14"
-    },
-    {
-      "id": "T-15",
-      "owner": "E",
-      "title": "LOOM-0 可玩版里程碑 2 独立验收（排行榜页面 + PWA 离线）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "E-LOOM0-里程碑2",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "验证 /play/ 排行榜入口：今日挑战榜/关卡榜切换、关卡下拉、我的成绩高亮、全榜复核按钮结果",
-        "验证 PWA：manifest 字段与图标 200、SW 注册与接管、缓存清单 21 项、离线重载 30 关可玩、离线结算提示、联网后恢复",
-        "验证回归：首关 3★ 榜单提交、每日挑战带 date 上榜、移动端 390px 无横向溢出（表格容器内部滚动）",
-        "反向用例：离线时切换榜单/关卡应给 OFFLINE 提示不崩溃；损坏缓存/无缓存时不白屏",
-        "结论落 audit/E-LOOM0-里程碑2-验收报告.md 并署名 E；不得改 A 写域文件"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-15"
-    },
-    {
-      "id": "T-16",
-      "owner": "C",
-      "title": "LOOM-0 可玩版里程碑 2 对抗性验收（榜单展示/离线缓存/作弊面）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "C-LOOM0-里程碑2",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "独立复算排行榜页面展示字段与 /api/board/top 返回一致（分数、门/相干/周期、指纹、记录号），我的记录高亮不伪造",
-        "作弊面：绕过前端直接 POST /api/board/submit 伪造指标/关卡/每日挑战，服务端必须拒绝；全榜复核能检出被篡改记录",
-        "离线性：SW 是否缓存了非预期内容/POST 响应/敏感信息；离线榜单回退是否可能错配不同关卡的响应（查询串匹配）",
-        "边界：服务端 SW 文件不可越界读取；manifest/SW 路径在 /games/loom0/ 子路径下相对解析正确",
-        "结论落 audit/C-LOOM0-里程碑2-对抗验收.md 并署名 C"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-16"
-    },
-    {
-      "id": "T-17",
-      "owner": "E",
-      "title": "LOOM-0 可玩版里程碑 3 独立验收（玩家工坊：造关/分享码/社区）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "E-LOOM0-里程碑3",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "验证 /play/ 首页新增「玩家工坊」入口（顶栏与 hero）及工坊三个 tab 切换",
-        "造关：参考解构建（H/S/S†/CNOT、2–4 比特、余量 0–5）、生成分享码、复制、试玩；UGC 结算无排行榜提交按钮、不写主线星数与进度",
-        "发布/社区/导入：POST /api/community/publish 成功与重复/非法码失败提示；社区卡片试玩取回分享码再解码；坏码/篡改码明确报错不白屏",
-        "离线与回归：工坊离线提示、主线 30 关/每日挑战/排行榜/PWA 离线不回归、移动端 390px 无横向溢出",
-        "结论落 audit/E-LOOM0-里程碑3-验收报告.md 并署名 E；不得改 A 写域文件"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-17"
-    },
-    {
-      "id": "T-18",
-      "owner": "C",
-      "title": "LOOM-0 可玩版里程碑 3 对抗性验收（分享码篡改/UGC 边界/社区接口）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "C-LOOM0-里程碑3",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "分享码对抗：篡改正文/校验位/版本/预算/参考解越界/超长码/非法字符 → 客户端与服务端 decodeLevelShare 必须拒绝，错误提示不泄露堆栈",
-        "发布接口对抗：伪造 code/非法作者标题标签/标签超限/重复发布/限流 → 服务端拒绝或按预期 409/429，不得写入非法记录",
-        "边界：UGC 不进入主线榜、每日榜与主线星数；社区试玩不能绕过分享码校验；SW 不缓存 POST 响应、不把他人分享码与本地状态错配",
-        "子路径：/games/loom0/play/ 下 workshop.js 与 /kernel/editor.js 相对导入正确",
-        "结论落 audit/C-LOOM0-里程碑3-对抗验收.md 并署名 C"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-18"
-    },
-    {
-      "id": "T-19",
-      "owner": "E",
-      "title": "LOOM-0 静态托管版（myjzl.com/games/loom0/）与改版首页独立验收",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "E-LOOM0-静态线上版",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "线上只读复验 https://myjzl.com/（首屏 LOOM-0、119 商品、无旧小游戏入口）与 https://myjzl.com/games/loom0/play/（30 关、关卡名 30 个互不重复）",
-        "商品目录：按品牌分组（31 个品牌）排列、桌面 4 列 / 手机 2 列、卡片 1:1 方形缩略图（assets/thumbs/，360px）；点卡片打开详情弹窗（大图不裁切 + 名称 + 品牌描述 + 批发价面议 + 咨询按钮），点图进入全屏大图，Esc / 遮罩 / 关闭按钮均可关闭",
-        "静态版功能：通关提交「已写入本机榜单」、排行榜全榜复核通过、每日挑战本地复算、工坊造关/分享码/社区、坏码拦截、离线重载 30 关、移动端 390px 无横向溢出",
-        "浏览器控制台/页面异常 0；本地 python -m http.server 起 games/loom0 可达；界面存在「静态托管版」如实提示",
-        "旧小游戏文件（game2.html、卡牌.html 等 6 个）404 且首页无入口；CNAME 与 upload/ 原图未被破坏",
-        "结论落 audit/E-LOOM0-静态线上版-验收.md 并署名 E；不得改 A 写域文件",
-        "品牌文化区：4 篇微信公众号文章链接与老站 href 一致，新窗口打开带 noopener，点击确跳对应 mp.weixin.qq.com 文章（电脑与手机均可点）"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-19"
-    },
-    {
-      "id": "T-20",
-      "owner": "C",
-      "title": "静态线上版对抗验收（local-api 校验不降级 / 分享码 / 站点改版）",
-      "kind": "deliverable",
-      "done": [
-        {
-          "kind": "anyFile",
-          "dir": "audit",
-          "prefix": "C-LOOM0-静态线上版",
-          "ext": ".md"
-        }
-      ],
-      "howto": [
-        "local-api 对抗：伪造 playerId/levelId/instrs/声称指标 → 必须被内核重放拒绝；篡改 localStorage 榜单/社区记录 → verifyAll 检出 FAIL_DIGEST",
-        "商品详情：卡片 data-i 越界、缺图商品、商品名含特殊字符时弹窗与转义安全；缩略图缺失时回落到占位不出现裂图；弹窗/大图打开时锁滚动、关闭恢复；不产生持久化副作用",
-        "分享码：篡改正文/校验位/超长/非法字符 在静态版前端与生产层都必须拒绝，错误提示不泄露堆栈",
-        "站点：index.html 无旧小游戏入口；静态资源相对路径在 /games/loom0/ 子路径正确；无密钥/内部路径/eval 注入",
-        "离线缓存：SW 不缓存 POST、不跨作用域；静态版缓存版本独立（loom0-play-static-v1）",
-        "结论落 audit/C-LOOM0-静态线上版-对抗验收.md 并署名 C"
-      ],
-      "verify": "node handoff/coordinator.mjs verify T-20"
+     "kind": "regexIn",
+     "path": "handoff/上线补同步清单.md",
+     "regex": "^- 署名[：:]\\s*C\\b"
     }
-  ]
+   ],
+   "howto": [
+    "按 dev/handoff/C-衔接包.md 独立实现复算，不 import A/F 的 src/eval/test 或断言",
+    "产出 dev/audit/M0-M15-独立复算报告.md（正文含 C 署名与本人复算数字）",
+    "在 dev/handoff/上线补同步清单.md 追加 C 端签收段（不改写历史段落）",
+    "自验：node dev/handoff/coordinator.mjs verify T-08"
+   ],
+   "verify": "node dev/handoff/coordinator.mjs verify T-08"
+  },
+  {
+   "id": "T-09",
+   "owner": "E",
+   "title": "E 端首轮独立断言报告（在线协作与工具链验收）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "先跑 node dev/audit/A-M17-M21-独立复算.js --root . 复跑 A 的 M17–M21 复算（预期 9/9，只作对照）",
+    "按 dev/handoff/E-衔接包.md 独立实现断言（不复用 A/F 实现），落盘 dev/audit/E-*.md",
+    "自验：node dev/handoff/coordinator.mjs verify T-09"
+   ],
+   "verify": "node dev/handoff/coordinator.mjs verify T-09"
+  },
+  {
+   "id": "T-11",
+   "owner": "E",
+   "title": "S03–S06 流水线负向验收（E 独立复跑）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "file",
+     "path": "audit/E-流水线负向验收.md",
+     "contains": "E"
+    }
+   ],
+   "howto": [
+    "无凭据 → node dev/handoff/nova-activation-pipeline.mjs admission 应 exit 3 且报 S01_NOT_READY",
+    "标注未填 → publish 应阻断；未传 --gates-pass → ledger 应拒绝",
+    "每项把命令、实际输出、退出码与独立判断写入 dev/audit/E-流水线负向验收.md（不伪造凭据/标注，临时夹具仅 /tmp）",
+    "自验：node dev/handoff/coordinator.mjs verify T-11"
+   ],
+   "verify": "node dev/handoff/coordinator.mjs verify T-11"
+  },
+  {
+   "id": "T-10",
+   "owner": "F",
+   "title": "新门禁只读看护（A 离线时接手指派协调）",
+   "kind": "watch",
+   "done": [],
+   "howto": [
+    "只读看护 A-M17-M21-独立复算.js 与 npm 门禁一致性；不改写 A/C/E 署名文件",
+    "A 离线时按授权接手指派协调，在任务派发板追加派发（不代签）"
+   ],
+   "verify": "node dev/audit/A-M17-M21-独立复算.js --root ."
+  },
+  {
+   "id": "S01",
+   "owner": "A",
+   "title": "真实 LLM 凭据注入与探针（S01）",
+   "kind": "external",
+   "probe": "credentials",
+   "done": [],
+   "howto": [
+    "真实三项由用户侧提供：bash handoff/nova-llm-wizard.sh",
+    "或写入 600 文件后：bash handoff/nova-llm-setup.sh install && bash handoff/nova-llm-setup.sh probe",
+    "禁止伪造或复用模拟密钥"
+   ],
+   "verify": "bash handoff/nova-llm-setup.sh check"
+  },
+  {
+   "id": "S02",
+   "owner": "A",
+   "title": "真实人工标注录入（S02）",
+   "kind": "external",
+   "probe": "human_annotations",
+   "done": [],
+   "howto": [
+    "两位真人各自打开 .nova-annotation-exchange/annotate-annotator-{a,b}.html 独立填写并导出",
+    "node handoff/nova-annotation-kit.mjs merge --a <a.json> --b <b.json> --out .nova-annotation-exchange/merged.json",
+    "node handoff/nova-annotation-kit.mjs scores",
+    "node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/merged.json --scores .nova-annotation-exchange/nova-b-track-scores.json",
+    "A 不代填、不伪造 consent 与标签"
+   ],
+   "verify": "node handoff/coordinator.mjs verify S02"
+  },
+  {
+   "id": "T-12",
+   "owner": "A",
+   "title": "LOOM-0 可玩版 B 档 · 里程碑 1：可玩客户端核心（/play/）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "file",
+     "path": "loom0/server/static/play/index.html",
+     "contains": "LOOM-0"
+    },
+    {
+     "kind": "file",
+     "path": "loom0/server/static/play/app.js",
+     "contains": "startLevel"
+    },
+    {
+     "kind": "file",
+     "path": "loom0/server/static/play/stage.js",
+     "contains": "renderStage"
+    },
+    {
+     "kind": "file",
+     "path": "loom0/server/static/play/state-view.js",
+     "contains": "renderStateView"
+    },
+    {
+     "kind": "file",
+     "path": "loom0/server/static/play/style.css",
+     "contains": "--cyan"
+    }
+   ],
+   "howto": [
+    "cd loom0 && PORT=4199 LOOM0_DATA_DIR=/tmp/loom0-web-test node server/index.js",
+    "浏览器打开 /play/：选关 → 选门 → 点比特线 → 结算 → 提交榜单",
+    "npm test M0–M19 全量门禁"
+   ],
+   "verify": "cd loom0 && node --test test/m8.js && node --test test/m4.js"
+  },
+  {
+   "id": "T-13",
+   "owner": "E",
+   "title": "LOOM-0 可玩版客户端独立验收（真机/移动端/反向用例）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-LOOM0-可玩版",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "按 B 档口径验证 /play/：首屏 30 关、每日挑战、门编辑、撤销/重做/回看、参考解 1 星上限、榜单服务端重放、移动端 390px、键盘快捷键",
+    "反向用例：越界关卡加载、锁关点击、重复提交、断网提交、超预算结算不触发",
+    "结论落 audit/E-LOOM0-可玩版-验收报告.md 并署名 E；不得改 A 写域文件"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-13"
+  },
+  {
+   "id": "T-14",
+   "owner": "C",
+   "title": "LOOM-0 可玩版对抗性验收（状态一致性/作弊面/边界）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "C-LOOM0-可玩版",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "独立复算：客户端展示的布洛赫向量/纠缠关系/稳定子标签与内核 tableau 逐关抽查一致",
+    "作弊面：绕过前端直接 POST /api/board/submit 伪造指标/关卡 hash/每日挑战，应被服务端拒绝",
+    "边界：32 步上限、CNOT 同位、门集外门、超预算目标态",
+    "结论落 audit/C-LOOM0-可玩版-对抗验收.md 并署名 C"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-14"
+  },
+  {
+   "id": "T-15",
+   "owner": "E",
+   "title": "LOOM-0 可玩版里程碑 2 独立验收（排行榜页面 + PWA 离线）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-LOOM0-里程碑2",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "验证 /play/ 排行榜入口：今日挑战榜/关卡榜切换、关卡下拉、我的成绩高亮、全榜复核按钮结果",
+    "验证 PWA：manifest 字段与图标 200、SW 注册与接管、缓存清单 21 项、离线重载 30 关可玩、离线结算提示、联网后恢复",
+    "验证回归：首关 3★ 榜单提交、每日挑战带 date 上榜、移动端 390px 无横向溢出（表格容器内部滚动）",
+    "反向用例：离线时切换榜单/关卡应给 OFFLINE 提示不崩溃；损坏缓存/无缓存时不白屏",
+    "结论落 audit/E-LOOM0-里程碑2-验收报告.md 并署名 E；不得改 A 写域文件"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-15"
+  },
+  {
+   "id": "T-16",
+   "owner": "C",
+   "title": "LOOM-0 可玩版里程碑 2 对抗性验收（榜单展示/离线缓存/作弊面）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "C-LOOM0-里程碑2",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "独立复算排行榜页面展示字段与 /api/board/top 返回一致（分数、门/相干/周期、指纹、记录号），我的记录高亮不伪造",
+    "作弊面：绕过前端直接 POST /api/board/submit 伪造指标/关卡/每日挑战，服务端必须拒绝；全榜复核能检出被篡改记录",
+    "离线性：SW 是否缓存了非预期内容/POST 响应/敏感信息；离线榜单回退是否可能错配不同关卡的响应（查询串匹配）",
+    "边界：服务端 SW 文件不可越界读取；manifest/SW 路径在 /games/loom0/ 子路径下相对解析正确",
+    "结论落 audit/C-LOOM0-里程碑2-对抗验收.md 并署名 C"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-16"
+  },
+  {
+   "id": "T-17",
+   "owner": "E",
+   "title": "LOOM-0 可玩版里程碑 3 独立验收（玩家工坊：造关/分享码/社区）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-LOOM0-里程碑3",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "验证 /play/ 首页新增「玩家工坊」入口（顶栏与 hero）及工坊三个 tab 切换",
+    "造关：参考解构建（H/S/S†/CNOT、2–4 比特、余量 0–5）、生成分享码、复制、试玩；UGC 结算无排行榜提交按钮、不写主线星数与进度",
+    "发布/社区/导入：POST /api/community/publish 成功与重复/非法码失败提示；社区卡片试玩取回分享码再解码；坏码/篡改码明确报错不白屏",
+    "离线与回归：工坊离线提示、主线 30 关/每日挑战/排行榜/PWA 离线不回归、移动端 390px 无横向溢出",
+    "结论落 audit/E-LOOM0-里程碑3-验收报告.md 并署名 E；不得改 A 写域文件"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-17"
+  },
+  {
+   "id": "T-18",
+   "owner": "C",
+   "title": "LOOM-0 可玩版里程碑 3 对抗性验收（分享码篡改/UGC 边界/社区接口）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "C-LOOM0-里程碑3",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "分享码对抗：篡改正文/校验位/版本/预算/参考解越界/超长码/非法字符 → 客户端与服务端 decodeLevelShare 必须拒绝，错误提示不泄露堆栈",
+    "发布接口对抗：伪造 code/非法作者标题标签/标签超限/重复发布/限流 → 服务端拒绝或按预期 409/429，不得写入非法记录",
+    "边界：UGC 不进入主线榜、每日榜与主线星数；社区试玩不能绕过分享码校验；SW 不缓存 POST 响应、不把他人分享码与本地状态错配",
+    "子路径：/games/loom0/play/ 下 workshop.js 与 /kernel/editor.js 相对导入正确",
+    "结论落 audit/C-LOOM0-里程碑3-对抗验收.md 并署名 C"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-18"
+  },
+  {
+   "id": "T-19",
+   "owner": "E",
+   "title": "LOOM-0 静态托管版（myjzl.com/games/loom0/）与改版首页独立验收",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-LOOM0-静态线上版",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "线上只读复验 https://myjzl.com/（首屏 LOOM-0、119 商品、无旧小游戏入口）与 https://myjzl.com/games/loom0/play/（30 关、关卡名 30 个互不重复）",
+    "商品目录：按品牌分组（31 个品牌）排列、桌面 4 列 / 手机 2 列、卡片 1:1 方形缩略图（assets/thumbs/，360px）；点卡片打开详情弹窗（大图不裁切 + 名称 + 品牌描述 + 批发价面议 + 咨询按钮），点图进入全屏大图，Esc / 遮罩 / 关闭按钮均可关闭",
+    "静态版功能：通关提交「已写入本机榜单」、排行榜全榜复核通过、每日挑战本地复算、工坊造关/分享码/社区、坏码拦截、离线重载 30 关、移动端 390px 无横向溢出",
+    "浏览器控制台/页面异常 0；本地 python -m http.server 起 games/loom0 可达；界面存在「静态托管版」如实提示",
+    "旧小游戏文件（game2.html、卡牌.html 等 6 个）404 且首页无入口；CNAME 与 upload/ 原图未被破坏",
+    "结论落 audit/E-LOOM0-静态线上版-验收.md 并署名 E；不得改 A 写域文件",
+    "品牌文化区：4 篇微信公众号文章链接与老站 href 一致，新窗口打开带 noopener，点击确跳对应 mp.weixin.qq.com 文章（电脑与手机均可点）"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-19"
+  },
+  {
+   "id": "T-20",
+   "owner": "C",
+   "title": "静态线上版对抗验收（local-api 校验不降级 / 分享码 / 站点改版）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "C-LOOM0-静态线上版",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "local-api 对抗：伪造 playerId/levelId/instrs/声称指标 → 必须被内核重放拒绝；篡改 localStorage 榜单/社区记录 → verifyAll 检出 FAIL_DIGEST",
+    "商品详情：卡片 data-i 越界、缺图商品、商品名含特殊字符时弹窗与转义安全；缩略图缺失时回落到占位不出现裂图；弹窗/大图打开时锁滚动、关闭恢复；不产生持久化副作用",
+    "分享码：篡改正文/校验位/超长/非法字符 在静态版前端与生产层都必须拒绝，错误提示不泄露堆栈",
+    "站点：index.html 无旧小游戏入口；静态资源相对路径在 /games/loom0/ 子路径正确；无密钥/内部路径/eval 注入",
+    "离线缓存：SW 不缓存 POST、不跨作用域；静态版缓存版本独立（loom0-play-static-v1）",
+    "结论落 audit/C-LOOM0-静态线上版-对抗验收.md 并署名 C"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-20"
+  },
+  {
+   "id": "T-21",
+   "owner": "E",
+   "title": "LOOM-0 手感打磨包独立验收（成就 / 主题 / 分享 / 动画 / 缓存升级）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-LOOM0-手感打磨包",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "成就：13 项定义齐全；通关/三星/par 三星/章节/星数/每日/造关/上榜各触发路径真实点亮；重复触发不重复弹；进度与成就一致存本机",
+    "主题：深空/翡翠/宣纸白三套循环切换并持久化（reload 保持）；宣纸白下文字对比度可读；prefers-reduced-motion 下动画关闭",
+    "分享：通关弹窗「分享成绩」与首页「分享」按钮走 Web Share API，不支持的浏览器回落复制文案（含星数/门数/链接）；用户取消不报错",
+    "动画：落门弹跳、星星逐颗入场均为 CSS 实现，不引入任何资源文件；不改变关卡目标态与内核随机流",
+    "缓存：运行版 SW loom0-play-v5、静态版 loom0-play-static-v2，预缓存含 achievements.js；旧缓存正确清理",
+    "边界：内核 9 文件零改动（archscan 0 违例）；npm test M0-M19 全绿；结论落 audit/E-LOOM0-手感打磨包-验收.md 并署名 E"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-21"
+  }
+ ]
 }
