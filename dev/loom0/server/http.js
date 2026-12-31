@@ -22,7 +22,8 @@ export const MAX_BODY_BYTES = 64 * 1024;
 const STATIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'static');
 const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8' };
+  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
 
 const REASON_STATUS = {
   DUPLICATE: 409,

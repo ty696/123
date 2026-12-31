@@ -10,6 +10,7 @@ import { loadProgress, saveProgress, ensurePlayerId, isUnlocked, totalStars, cle
 import { renderStage, gateShort } from './stage.js';
 import { renderStateView, renderTargetView } from './state-view.js';
 import { setSound, playGateCue, playNamed } from './audio.js';
+import { renderRankScreen } from './rank.js';
 
 const TIER_NAMES = {
   1: '教学 · 分束', 2: '教学 · 干涉', 3: '进阶 · 同步',
@@ -26,6 +27,7 @@ const S = {
   progress: loadProgress(),
   daily: null,
   dailyLoading: false,
+  rank: { tab: 'daily', levelId: 1, date: '', items: [], count: 0, loading: false, error: null, verify: null },
   cur: null,
   timer: null,
   navSeq: 0,
@@ -91,8 +93,10 @@ function renderHome() {
   S.cur = null;
   const home = $('#screen-home');
   const play = $('#screen-play');
+  const rank = $('#screen-rank');
   home.hidden = false;
   play.hidden = true;
+  if (rank) rank.hidden = true;
   $('#modal-root').innerHTML = '';
   const p = S.progress;
   const cleared = clearedCount(p);
@@ -128,6 +132,7 @@ function renderHome() {
     <header class="topbar">
       <div class="brand"><span class="brand-mark">◈</span><span class="brand-name">LOOM-0</span><span class="brand-sub">量子织机</span></div>
       <div class="top-actions">
+        <button class="btn ghost rank-btn" data-act="rank" data-tab="daily">★ 排行榜</button>
         <button class="btn ghost" data-act="toggle-sound">${soundOn ? '♪ 音效 开' : '♪ 音效 关'}</button>
         <button class="btn ghost" data-act="toggle-unlock">${p.unlockAll ? '试玩模式：已全解锁' : '试玩模式：关'}</button>
       </div>
@@ -152,7 +157,7 @@ function renderHome() {
     </section>
     <main class="tiers" id="tiers">${tierHtml}</main>
     <footer class="home-foot">
-      <span>进度只保存在本机浏览器</span><span>·</span><span>操作：点门 → 点比特线；撤销 Ctrl+Z；Esc 取消</span>
+      <span>进度只保存在本机浏览器 · 支持离线游玩</span><span>·</span><span>操作：点门 → 点比特线；撤销 Ctrl+Z；Esc 取消</span>
     </footer>`;
 }
 
@@ -260,7 +265,9 @@ function startLevel(level, dailyCtx = null) {
 function renderPlayShell() {
   const cur = S.cur, lv = cur.level;
   const home = $('#screen-home'), play = $('#screen-play');
+  const rank = $('#screen-rank');
   home.hidden = true;
+  if (rank) rank.hidden = true;
   play.hidden = false;
   const dailyTag = cur.daily ? ` · 每日挑战 ${esc(cur.daily.date)}` : '';
   const soundOn = S.progress.sound !== false;
@@ -657,6 +664,7 @@ function showResultModal(m, par, stars, saved) {
           ? `<button class="btn primary" data-act="next">下一关 →</button>`
           : `<button class="btn primary" data-act="home">${cur.daily ? '返回关卡' : '全部通关 · 返回关卡'}</button>`}
         <button class="btn" data-act="retry">再玩一次</button>
+        <button class="btn ghost" data-act="rank" data-tab="${cur.daily ? 'daily' : 'level'}" data-level="${cur.daily ? '' : lv.id}">查看排行榜</button>
         ${nextId ? '<button class="btn ghost" data-act="home">关卡列表</button>' : ''}
       </div>
     </div>
@@ -698,6 +706,12 @@ async function submitScore() {
   const input = $('#player-name');
   const name = (input && input.value || '').trim().slice(0, 24);
   if (name) { S.progress.playerId = name; saveProgress(S.progress); }
+  if (navigator.onLine === false) {
+    if (out) { out.textContent = '当前离线：成绩已保存在本机，联网后可再次点击写入排行榜'; out.className = 'submit-out err-text'; }
+    if (btn) btn.disabled = false;
+    toast('离线中，暂未写入排行榜', 'warn');
+    return;
+  }
   if (btn) btn.disabled = true;
   if (out) { out.textContent = '提交中…'; out.className = 'submit-out'; }
   const body = { playerId: ensurePlayerId(S.progress), levelId: cur.level.id, instrs: cur.instrs };
@@ -719,9 +733,68 @@ async function submitScore() {
   }
 }
 
+/* ── 排行榜 ── */
+async function openRank(tab = 'daily', levelId = 0) {
+  clearTimeout(S.timer);
+  S.screen = 'rank';
+  S.cur = null;
+  S.rank.tab = tab === 'level' ? 'level' : 'daily';
+  S.rank.date = todayStr();
+  if (levelId && levelId > 0) S.rank.levelId = levelId;
+  $('#screen-home').hidden = true;
+  $('#screen-play').hidden = true;
+  $('#screen-rank').hidden = false;
+  $('#modal-root').innerHTML = '';
+  if (!S.campaign.length) await loadCampaign();
+  await loadRank();
+}
+
+function renderRank() {
+  if (S.screen !== 'rank') return;
+  const host = $('#screen-rank');
+  host.innerHTML = renderRankScreen(S.rank, { campaign: S.campaign, playerId: S.progress.playerId });
+}
+
+async function loadRank() {
+  const r = S.rank;
+  r.loading = true;
+  r.error = null;
+  renderRank();
+  const q = r.tab === 'daily'
+    ? 'board/top?date=' + encodeURIComponent(r.date) + '&limit=50'
+    : 'board/top?levelId=' + encodeURIComponent(r.levelId) + '&limit=50';
+  const res = await api(q);
+  if (S.screen !== 'rank') return;
+  r.loading = false;
+  if (res.ok && Array.isArray(res.data.items)) {
+    r.items = res.data.items;
+    r.count = Number(res.data.count) || res.data.items.length;
+  } else {
+    r.items = [];
+    r.count = 0;
+    r.error = (res.data && (res.data.code || res.data.reason)) || ('HTTP_' + res.http);
+  }
+  renderRank();
+}
+
+async function verifyBoard() {
+  const r = S.rank;
+  r.verify = { loading: true };
+  renderRank();
+  const res = await api('board/verify');
+  if (S.screen !== 'rank') return;
+  if (res.ok) {
+    r.verify = { ok: true, checked: Number(res.data.checked) || 0, bad: Array.isArray(res.data.bad) ? res.data.bad : [] };
+  } else {
+    r.verify = { ok: false, error: (res.data && (res.data.code || res.data.reason)) || ('HTTP_' + res.http), bad: res.data && res.data.bad };
+  }
+  renderRank();
+}
+
 /* ── 全局事件 ── */
 function refreshCurrentScreen() {
   if (S.screen === 'home') renderHome();
+  else if (S.screen === 'rank') renderRank();
   else refreshPlay();
 }
 
@@ -736,6 +809,20 @@ async function onGlobalClick(e) {
   if (act) {
     switch (act) {
       case 'home': closeModal(); renderHome(); break;
+      case 'rank': {
+        const tab = el.getAttribute('data-tab') || 'daily';
+        const lv = Number(el.getAttribute('data-level')) || 0;
+        closeModal();
+        await openRank(tab, lv);
+        break;
+      }
+      case 'rank-tab': {
+        const tab = el.getAttribute('data-tab') === 'level' ? 'level' : 'daily';
+        if (S.rank.tab !== tab) { S.rank.tab = tab; await loadRank(); }
+        break;
+      }
+      case 'rank-reload': await loadRank(); break;
+      case 'verify-board': await verifyBoard(); break;
       case 'reload': await loadCampaign(); await loadDaily(true); break;
       case 'level': {
         const id = Number(el.getAttribute('data-id'));
@@ -824,6 +911,20 @@ function onGlobalKey(e) {
   }
 }
 
+/* ── PWA / 离线 ── */
+function setupOffline() {
+  const badge = $('#net-badge');
+  const sync = () => { if (badge) badge.hidden = navigator.onLine !== false; };
+  window.addEventListener('online', () => { sync(); toast('网络已恢复', 'ok'); });
+  window.addEventListener('offline', () => { sync(); toast('已离线 · 已缓存的关卡仍可继续游玩', 'warn'); });
+  sync();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+}
+
 /* ── 启动 ── */
 function boot() {
   S.progress = loadProgress();
@@ -832,6 +933,14 @@ function boot() {
   renderHome();
   document.addEventListener('click', (e) => { onGlobalClick(e); });
   document.addEventListener('keydown', onGlobalKey);
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t && t.id === 'rank-level') {
+      S.rank.levelId = Math.max(1, Number(t.value) || 1);
+      loadRank();
+    }
+  });
+  setupOffline();
   loadCampaign().then(() => loadDaily());
   // 首次交互时刷新一次 daily（如果先前失败）
   const retryDaily = () => {

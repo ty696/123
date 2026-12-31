@@ -190,6 +190,50 @@
         "结论落 audit/C-LOOM0-可玩版-对抗验收.md 并署名 C"
       ],
       "verify": "node handoff/coordinator.mjs verify T-14"
+    },
+    {
+      "id": "T-15",
+      "owner": "E",
+      "title": "LOOM-0 可玩版里程碑 2 独立验收（排行榜页面 + PWA 离线）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "E-LOOM0-里程碑2",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "验证 /play/ 排行榜入口：今日挑战榜/关卡榜切换、关卡下拉、我的成绩高亮、全榜复核按钮结果",
+        "验证 PWA：manifest 字段与图标 200、SW 注册与接管、缓存清单 21 项、离线重载 30 关可玩、离线结算提示、联网后恢复",
+        "验证回归：首关 3★ 榜单提交、每日挑战带 date 上榜、移动端 390px 无横向溢出（表格容器内部滚动）",
+        "反向用例：离线时切换榜单/关卡应给 OFFLINE 提示不崩溃；损坏缓存/无缓存时不白屏",
+        "结论落 audit/E-LOOM0-里程碑2-验收报告.md 并署名 E；不得改 A 写域文件"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-15"
+    },
+    {
+      "id": "T-16",
+      "owner": "C",
+      "title": "LOOM-0 可玩版里程碑 2 对抗性验收（榜单展示/离线缓存/作弊面）",
+      "kind": "deliverable",
+      "done": [
+        {
+          "kind": "anyFile",
+          "dir": "audit",
+          "prefix": "C-LOOM0-里程碑2",
+          "ext": ".md"
+        }
+      ],
+      "howto": [
+        "独立复算排行榜页面展示字段与 /api/board/top 返回一致（分数、门/相干/周期、指纹、记录号），我的记录高亮不伪造",
+        "作弊面：绕过前端直接 POST /api/board/submit 伪造指标/关卡/每日挑战，服务端必须拒绝；全榜复核能检出被篡改记录",
+        "离线性：SW 是否缓存了非预期内容/POST 响应/敏感信息；离线榜单回退是否可能错配不同关卡的响应（查询串匹配）",
+        "边界：服务端 SW 文件不可越界读取；manifest/SW 路径在 /games/loom0/ 子路径下相对解析正确",
+        "结论落 audit/C-LOOM0-里程碑2-对抗验收.md 并署名 C"
+      ],
+      "verify": "node handoff/coordinator.mjs verify T-16"
     }
   ]
 }
