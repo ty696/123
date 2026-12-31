@@ -15,20 +15,26 @@
 ## 二、步骤
 
 ```bash
-# 0) 生成/刷新空表单与双标注者盲态卷（确定性；若空表单已在 dev 中，可先 verify）
+# 0) 生成/刷新空表单、双标注者盲态卷与浏览器标注页（确定性；空表单已在 dev 中，先 verify）
 node handoff/nova-annotation-kit.mjs prepare
 node handoff/nova-annotation-kit.mjs verify-form
+```
 
-# 1) 两位标注者分别阅读交换目录中自己的盲态卷
-#    .nova-annotation-exchange/blind-sheet-annotator-a.md
-#    .nova-annotation-exchange/blind-sheet-annotator-b.md
+**方式 A（推荐，浏览器填写）**：两位标注者各自在浏览器打开
+`.nova-annotation-exchange/annotate-annotator-a.html` / `annotate-annotator-b.html`，
+逐条选择 0/1、填置信度与理由、填署名并勾选同意，点「校验并导出填写件」得到
+`nova-annotation-filled-annotator-<who>.json`（未填完会标红并阻断导出；草稿仅存本机浏览器）。
 
-# 2) 各自复制一份空表单为填写件（不要覆盖空表单），逐行补全：
-#    blindLabel (0|1) / confidence (0..1 数字) / rationale (非空) / collectedAt (ISO 时间) / collector (非空) / consent=true
-#    保存为 .nova-annotation-exchange/filled-<who>.json
+**方式 B（手写 JSON）**：各自复制一份空表单为填写件（不要覆盖空表单），逐行补全：
+`blindLabel (0|1) / confidence (0..1 数字) / rationale (非空) / collectedAt (ISO 时间) / collector (非空) / consent=true`，
+保存为 `.nova-annotation-exchange/filled-<who>.json`。
 
-# 3) 合并两人的填写件后提交导入（仅在全部行齐全、同意、无分歧时才会出具报告）
-node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/filled-all.json
+```bash
+# 1) 合并两位标注者的导出件（校验各自盲包摘要一致；缺失行保持空白）
+node handoff/nova-annotation-kit.mjs merge --a <a导出件.json> --b <b导出件.json> --out .nova-annotation-exchange/merged.json
+
+# 2) 提交导入（仅在全部行齐全、同意、无分歧时才会出具报告）
+node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/merged.json
 ```
 
 `collect` 结果对照：
@@ -39,6 +45,7 @@ node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/fi
 | `CALIBRATION_READY`（exit 0） | 导入 + 校准均达标（`CALIBRATION_READY`） | 将报告交 A 复核署名后归档，S02 达成 |
 | `ARBITRATION_REQUIRED`（exit 2） | 存在双人分歧，已写 `disputes.json` | 由真实 arbiter 按协议处理，不得自动合并 |
 | `FORM_INCOMPLETE`（exit 1） | 有缺项/未同意/标签缺失 | 按列出的问题补齐后重跑 |
+| `merge` 报摘要不一致（exit 2） | 导出件来自旧盲包 | 重新 `prepare` / `page` 后按新页重填 |
 | 摘要不一致（exit 2） | 填写件来自旧盲包 | 重新 `prepare` 并重新填写 |
 
 ## 三、验收口径（M21 S02）
