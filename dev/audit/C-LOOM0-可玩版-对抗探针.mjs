@@ -120,4 +120,4 @@ await new Promise(r => inst3.server.close(r));
 
 const fails = results.filter(r => !r.verdict.startsWith('REJECTED_OK')).length;
 console.log(`\n=== SUMMARY: ${results.length} attacks, ${fails} unexpected ===`);
-process.exit(0);
+process.exit(fails ? 1 : 0);
