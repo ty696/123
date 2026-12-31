@@ -245,17 +245,20 @@ const add = (id, name, ok, detail, evidence = []) =>
     `M20 含 PROXY_ONLY_DISCLOSED/NO_CREDENTIALS=${required}；禁用宣称命中=${forbid.test(reports) || forbid.test(form)}；空表单 realHumanData=false`);
 }
 
-/* A21 C 端缺口如实保留、issues 裁定闭环 */
+/* A21 C 端交付落地与签收、issues 裁定闭环（C 交付前按缺口如实保留判定，交付后按落地签收判定） */
 {
-  const cReport = fs.existsSync(path.join(AUDIT, 'M0-M15-独立复算报告.md'));
+  const cReportPath = path.join(AUDIT, 'M0-M15-独立复算报告.md');
+  const cReport = fs.existsSync(cReportPath);
+  const cReportText = cReport ? (read(cReportPath) || '') : '';
+  const reportSigned = /署名[*\s]*[：:]\s*C\b/.test(cReportText);
   const list = read(path.join(HANDOFF, '上线补同步清单.md')) || '';
-  const pendingOk = list.includes('PENDING_C') && !/\*\*C_CATCHUP_SIGNED\*\*/.test(list);
+  const cSigned = /署名[：:]\s*C\b/.test(list) && /\*\*C_CATCHUP_SIGNED\*\*/.test(list);
   const issues = readJSON(path.join(HANDOFF, 'issues.json'));
   const issuesOk = Array.isArray(issues) && issues.length >= 1 &&
     issues.every(i => i && i.ruling && i.ruling.decision);
-  const ok = !cReport && pendingOk && issuesOk;
-  add('A21', 'C 端交付缺口如实保留与 issues 裁定闭合', ok,
-    `C 报告落盘=${cReport}（应为 false）；清单 PENDING_C=${list.includes('PENDING_C')} 未伪造 C 签收=${!/\*\*C_CATCHUP_SIGNED\*\*/.test(list)}；issues=${Array.isArray(issues) ? issues.length : 'invalid'} 全部含 A 裁定=${issuesOk}`);
+  const ok = cReport && reportSigned && cSigned && issuesOk;
+  add('A21', 'C 端交付落地、签收与 issues 裁定闭合', ok,
+    `C 报告落盘=${cReport} 报告署名 C=${reportSigned} 清单 C 正式签收=${cSigned}；issues=${Array.isArray(issues) ? issues.length : 'invalid'} 全部含 A 裁定=${issuesOk}`);
 }
 
 /* A22 同步门禁未降级（远端领先保护 / 空表单一致性 / 独立复算 / 全链核验） */
