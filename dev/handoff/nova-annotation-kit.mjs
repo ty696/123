@@ -8,6 +8,7 @@
  *   node handoff/nova-annotation-kit.mjs verify-form [--root <dir>] [--form <path>]
  *   node handoff/nova-annotation-kit.mjs page [--root <dir>] [--out-dir <dir>]
  *   node handoff/nova-annotation-kit.mjs merge --a <annotator-a.json> --b <annotator-b.json> [--out <merged.json>]
+ *   node handoff/nova-annotation-kit.mjs scores [--root <dir>] [--out <scores.json>]
  *   node handoff/nova-annotation-kit.mjs collect --form <filled.json> [--root <dir>] [--scores <scores.json>] [--out <report.json>]
  * 说明：collect 只在双标注者全部填完、同意、无分歧时才会经 M9 importAnnotations 导入；
  *       出现分歧输出 ARBITRATION_REQUIRED 并 exit 2，交由真实 arbiter 按协议处理。
@@ -105,7 +106,8 @@ async function cmdPrepare() {
     '- 盲态卷：`blind-sheet-annotator-a.md` / `blind-sheet-annotator-b.md`（只含 packetId 与文本，无金标、无 caseId 展示要求）',
     '- 标注页（推荐）：`annotate-annotator-a.html` / `annotate-annotator-b.html`（浏览器直接打开填写，各自导出 JSON）',
     '- 合并导出件：`node handoff/nova-annotation-kit.mjs merge --a <a.json> --b <b.json> --out .nova-annotation-exchange/merged.json`',
-    '- 导入：`node handoff/nova-annotation-kit.mjs collect --form <merged.json>`',
+    '- B 轨分数（离线代理）：`node handoff/nova-annotation-kit.mjs scores` → nova-b-track-scores.json',
+    '- 导入：`node handoff/nova-annotation-kit.mjs collect --form <merged.json> --scores nova-b-track-scores.json`',
     '- 红线：真人独立填写；分歧必须由真实 arbiter 处理；任何脚本不得代填或伪造 consent/collectedAt。',
     ''
   ].join('\n'));
@@ -361,6 +363,24 @@ async function cmdPage() {
   console.log(JSON.stringify({ OK: 'PAGES_READY', pages: out, note: '浏览器直接打开对应 HTML 填写；导出后用 merge 合并两位标注者，再 collect' }, null, 2));
 }
 
+async function cmdScores() {
+  const { suiteProxyScores } = await imp('eval/calibrationGate.js');
+  const d = await derive();
+  const all = suiteProxyScores(d.suite);
+  const scores = {};
+  for (const id of d.plan.selectedIds) {
+    if (typeof all[id] !== 'number') throw new Error('ANNOTATION_SCORES_INCOMPLETE');
+    scores[id] = all[id];
+  }
+  const outPath = path.resolve(opt('--out', path.join(OUT_DIR, 'nova-b-track-scores.json')));
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  writeIfChanged(outPath, JSON.stringify(scores, null, 2) + '\n');
+  console.log(JSON.stringify({
+    OK: 'SCORES_READY', count: Object.keys(scores).length, out: outPath,
+    note: 'B 轨离线代理分（offline-proxy-v1，按用例确定性派生），仅用于校准对拍；不代表真实 LLM Judge'
+  }, null, 2));
+}
+
 async function cmdMerge() {
   const aPath = opt('--a', null), bPath = opt('--b', null);
   if (!aPath || !bPath) { console.error('FAIL: 需要 --a <annotator-a.json> --b <annotator-b.json>'); process.exit(2); }
@@ -391,6 +411,7 @@ async function cmdMerge() {
 if (CMD === 'prepare') await cmdPrepare();
 else if (CMD === 'page') await cmdPage();
 else if (CMD === 'merge') await cmdMerge();
+else if (CMD === 'scores') await cmdScores();
 else if (CMD === 'verify-form') await cmdVerifyForm();
 else if (CMD === 'collect') await cmdCollect();
-else { console.log('用法: node handoff/nova-annotation-kit.mjs {prepare|verify-form|page|merge|collect} [--root <dir>] ...'); process.exit(2); }
+else { console.log('用法: node handoff/nova-annotation-kit.mjs {prepare|verify-form|page|merge|scores|collect} [--root <dir>] ...'); process.exit(2); }

@@ -33,8 +33,11 @@ node handoff/nova-annotation-kit.mjs verify-form
 # 1) 合并两位标注者的导出件（校验各自盲包摘要一致；缺失行保持空白）
 node handoff/nova-annotation-kit.mjs merge --a <a导出件.json> --b <b导出件.json> --out .nova-annotation-exchange/merged.json
 
-# 2) 提交导入（仅在全部行齐全、同意、无分歧时才会出具报告）
-node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/merged.json
+# 2) 派生 B 轨离线代理分（按用例确定性；仅用于校准对拍，不代表真实 LLM Judge）
+node handoff/nova-annotation-kit.mjs scores
+
+# 3) 提交导入（仅在全部行齐全、同意、无分歧时才会出具报告）
+node handoff/nova-annotation-kit.mjs collect --form .nova-annotation-exchange/merged.json --scores .nova-annotation-exchange/nova-b-track-scores.json
 ```
 
 `collect` 结果对照：
