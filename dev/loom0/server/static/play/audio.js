@@ -71,3 +71,25 @@ export function playAchievement() {
   const seq = [523.25, 659.25, 783.99, 1046.5];
   seq.forEach((freq, i) => tone({ sound: 'shimmer', freq, ms: 190, gain: 0.26 }, i * 0.09, 1));
 }
+
+/* 竞技场：连击音（随连击数升高音调） */
+export function playCombo(streak) {
+  if (!enabled) return;
+  const step = Math.min(Math.max(streak, 0), 5);
+  const freq = 620 + step * 95;
+  tone({ sound: 'shimmer', freq, ms: 130, gain: 0.24 }, 0, 1);
+  tone({ sound: 'shimmer', freq: freq * 1.5, ms: 110, gain: 0.18 }, 0.07, 1);
+}
+
+/* 竞技场：最后 10 秒滴答 */
+export function playTick() {
+  if (!enabled) return;
+  tone({ sound: 'phase-down', freq: 880, ms: 90, gain: 0.2 });
+}
+
+/* 竞技场：对决获胜号角 */
+export function playVictory() {
+  if (!enabled) return;
+  [392, 523.25, 659.25, 783.99].forEach((freq, i) =>
+    tone({ sound: 'shimmer', freq, ms: 200, gain: 0.28 }, i * 0.12, 1));
+}

@@ -847,3 +847,61 @@ body[data-theme="paper"] {
 body[data-theme="paper"] .gate-CNOT .cnot-tgt { fill: #ffffff; }
 body[data-theme="paper"] .ws-code { color: #9fe9ff; }
 body[data-theme="paper"] .rank-hero-copy h1 { background: var(--hero-grad); }
+
+/* ── v0.6 竞技场：HUD / 对决 / 结算 ── */
+.arena-btn { background: linear-gradient(135deg, var(--accent, #e4572e), var(--accent-2, #c33c54)); border-color: transparent; }
+.hero-actions .arena-btn { margin-left: 2px; }
+
+.arena-hud {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 8px 14px; margin: 0 0 10px;
+  background: var(--chip-bg, rgba(255, 255, 255, .04));
+  border: 1px solid var(--border, rgba(255, 255, 255, .12));
+  border-radius: 12px;
+}
+.hud-time { position: relative; flex: 1 1 180px; min-width: 150px; height: 22px; border-radius: 11px; overflow: hidden; background: rgba(127, 127, 127, .18); }
+.hud-time-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #34c98e, #7ad7a8); transition: width .25s linear; }
+.hud-time-bar.low { background: linear-gradient(90deg, #e4572e, #ff8a5c); }
+.hud-time-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+.hud-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hud-chip b { font-size: 15px; }
+
+.pk-banner {
+  padding: 8px 14px; margin: 0 0 10px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(195, 60, 84, .22), rgba(228, 87, 46, .16));
+  border: 1px solid rgba(228, 87, 46, .45); font-size: 14px;
+}
+
+.arena-block { text-align: left; margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--border, rgba(255, 255, 255, .12)); border-radius: 14px; background: var(--chip-bg, rgba(255, 255, 255, .04)); }
+.arena-head { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+.arena-block p { margin: 0 0 8px; color: var(--muted, rgba(255, 255, 255, .72)); font-size: 13.5px; line-height: 1.6; }
+.arena-best { font-size: 14px; margin-bottom: 10px; }
+.arena-best b { font-size: 18px; }
+.arena-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.arena-actions:last-child { margin-bottom: 0; }
+.pk-select { display: inline-flex; align-items: center; gap: 8px; }
+.pk-select select { padding: 8px 10px; border-radius: 10px; background: var(--modal-bg, inherit); color: inherit; border: 1px solid var(--border, rgba(255, 255, 255, .2)); }
+
+.pk-code-head { font-size: 13.5px; margin: 10px 0 6px; }
+.pk-actions { justify-content: center; }
+
+.pk-verdict { font-size: 22px; font-weight: 900; margin: 12px 0 8px; }
+.pk-verdict.win { color: #ffb347; }
+.pk-verdict.lose { color: var(--muted, rgba(255, 255, 255, .7)); }
+.pk-vs { display: flex; align-items: stretch; justify-content: center; gap: 10px; margin: 10px 0 6px; }
+.pk-side { flex: 1 1 0; max-width: 220px; padding: 10px; border-radius: 12px; border: 1px solid var(--border, rgba(255, 255, 255, .16)); background: var(--chip-bg, rgba(255, 255, 255, .04)); display: flex; flex-direction: column; gap: 2px; }
+.pk-side span { font-size: 12px; color: var(--muted, rgba(255, 255, 255, .65)); }
+.pk-side b { font-size: 20px; }
+.pk-side i { font-size: 12px; color: var(--muted, rgba(255, 255, 255, .65)); font-style: normal; }
+.pk-vs-x { align-self: center; font-weight: 900; color: var(--muted, rgba(255, 255, 255, .6)); }
+
+.arena-grid b { font-size: 26px; }
+.r-assist.ok { color: #ffb347; }
+
+@media (max-width: 640px) {
+  .arena-hud { gap: 8px; padding: 8px 10px; }
+  .hud-chips { gap: 6px; }
+  .pk-vs { flex-direction: column; }
+  .pk-vs-x { align-self: center; }
+  .pk-side { max-width: none; }
+}

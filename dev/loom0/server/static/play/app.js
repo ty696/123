@@ -9,10 +9,14 @@ import { api, STATIC_MODE } from './api.js';
 import { loadProgress, saveProgress, ensurePlayerId, isUnlocked, totalStars, clearedCount, recordClear } from './progress.js';
 import { renderStage, gateShort } from './stage.js';
 import { renderStateView, renderTargetView } from './state-view.js';
-import { setSound, playGateCue, playNamed, playAchievement } from './audio.js';
+import { setSound, playGateCue, playNamed, playAchievement, playCombo, playTick, playVictory } from './audio.js';
 import { renderRankScreen } from './rank.js';
 import { renderWorkshop, buildShare, parseShare, normalizeDraft, MAX_REF } from './workshop.js';
 import { evaluateAchievements, achievementList } from './achievements.js';
+import {
+  RUSH_SECONDS, RUSH_BONUS_S, RUSH_SKIP_S, RUSH_MAX_S, RUSH_SCORE_GOAL,
+  rushPool, rushPoints, pickRushLevel, pkEncode, pkDecode, pkCompare
+} from './arena.js';
 
 const TIER_NAMES = {
   1: '教学 · 分束', 2: '教学 · 干涉', 3: '进阶 · 同步',
@@ -43,6 +47,8 @@ const S = {
   },
   cur: null,
   timer: null,
+  arenaTick: null,
+  arenaUi: { pkCodeIn: '', pkErr: '' },
   navSeq: 0,
   levelCache: new Map()
 };
@@ -141,6 +147,24 @@ async function shareResult() {
   });
 }
 
+async function shareRush() {
+  const a = S.cur && S.cur.arena;
+  const score = a ? a.score : (S.progress.arena && S.progress.arena.best) || 0;
+  await doShare({
+    title: 'LOOM-0 · 量子竞技场',
+    text: '我在 LOOM-0 限时竞速拿了 ' + score + ' 分！120 秒连织量子态，连击越高分越狠。敢不敢来比我：',
+    url: location.href.split('#')[0]
+  });
+}
+
+async function sharePk(text) {
+  await doShare({
+    title: 'LOOM-0 · 好友对决',
+    text: String(text || '来 LOOM-0 和我对决一局量子织态，少门者胜：'),
+    url: location.href.split('#')[0]
+  });
+}
+
 function openAchievements() {
   const list = achievementList(S.progress, S.campaign.length || 30);
   const done = list.filter((a) => a.unlocked).length;
@@ -192,6 +216,7 @@ function computeIntroduces(levelId) {
 /* ── 首页 ── */
 function renderHome() {
   clearTimeout(S.timer);
+  stopArenaTick();
   S.screen = 'home';
   S.cur = null;
   const home = $('#screen-home');
@@ -202,7 +227,8 @@ function renderHome() {
   if (rank) rank.hidden = true;
   const wsHost = $('#screen-workshop');
   if (wsHost) wsHost.hidden = true;
-  $('#modal-root').innerHTML = '';
+  /* 注意：这里不清 #modal-root —— loadDaily/主题切换等异步重渲染不能顶掉打开中的弹窗；
+     弹窗关闭一律由导航动作显式 closeModal() 负责。 */
   const p = S.progress;
   const cleared = clearedCount(p);
   const stars = totalStars(p);
@@ -254,11 +280,13 @@ function renderHome() {
         <p>每一关给出一个目标稳定子态和三项预算：门数、相干、周期。选一道门，再点比特线，一步步把答案织出来。</p>
         <div class="hero-actions">
           <button class="btn primary" data-act="level" data-id="${continueId}">▶ ${cleared ? '继续第 ' + continueId + ' 关' : '从第 1 关开始'}</button>
+          <button class="btn arena-btn" data-act="arena">⚔ 竞技场</button>
           <button class="btn ghost" data-act="workshop">✦ 玩家工坊 · 造关</button>
         </div>
         <div class="hero-stats">
           <div class="stat"><b>${cleared}<i>/${total}</i></b><span>已通关</span></div>
           <div class="stat"><b>${stars}<i>/${total * 3}</i></b><span>累计星数</span></div>
+          <div class="stat"><b>${(p.arena && p.arena.best) || 0}<i> 分</i></b><span>竞速最佳</span></div>
           <div class="stat"><b>${esc(p.playerId)}</b><span>织者</span></div>
         </div>
       </div>
@@ -334,7 +362,7 @@ async function loadCampaign() {
 }
 
 /* ── 开局 ── */
-async function startLevelById(id, dailyCtx = null) {
+async function startLevelById(id, dailyCtx = null, arenaCtx = null) {
   const seq = ++S.navSeq;
   let level = null;
   if (dailyCtx && dailyCtx.level && dailyCtx.level.id === id) level = dailyCtx.level;
@@ -347,7 +375,7 @@ async function startLevelById(id, dailyCtx = null) {
     S.levelCache.set(id, level);
   }
   if (seq !== S.navSeq) return;
-  startLevel(level, dailyCtx);
+  startLevel(level, dailyCtx, false, arenaCtx);
 }
 
 function instrText(ins) {
@@ -378,8 +406,9 @@ function customTutorial(level) {
   };
 }
 
-function startLevel(level, dailyCtx = null, custom = false) {
+function startLevel(level, dailyCtx = null, custom = false, arenaCtx = null) {
   clearTimeout(S.timer);
+  stopArenaTick();
   const isCustom = !!custom;
   const firstTime = !isCustom && !(S.progress.levels[level.id] && S.progress.levels[level.id].cleared);
   const introduces = isCustom ? [] : computeIntroduces(level.id);
@@ -390,19 +419,24 @@ function startLevel(level, dailyCtx = null, custom = false) {
     custom: isCustom,
     tutorial,
     daily: dailyCtx ? { date: dailyCtx.date, meta: dailyCtx.meta } : null,
+    arena: arenaCtx && arenaCtx.rushState ? arenaCtx.rushState : null,
+    pk: arenaCtx && arenaCtx.pk ? arenaCtx.pk : null,
+    startedAt: Date.now(),
     instrs: [], undo: [], redo: [], viewStep: 0,
     tool: level.gateSet[0] || null, cnotControl: null,
     hintsShown: 0, assisted: false, solved: false, running: false, modalOpen: false,
     freshStep: null,
-    tab: (!isCustom && level.tier === 1 && firstTime) ? 'guide' : 'state',
+    tab: (!isCustom && !arenaCtx && level.tier === 1 && firstTime) ? 'guide' : 'state',
     targetLabels: stabilizerLabels(target),
     overToastAt: -1
   };
   S.screen = 'play';
   renderPlayShell();
   refreshPlay();
+  if (S.cur.arena) startArenaTick();
+  if (S.cur.pk) toast(S.cur.pk.role === 'challenger' ? `对决中：对手 ${S.cur.pk.opp.name} 用了 ${S.cur.pk.opp.gates} 道门。少门者胜！` : '对决创建中：织成后生成对决码发给好友。', 'hint');
   if (isCustom) toast('自制关卡：目标态由分享码里的参考解决定，通关不计入主线进度。', 'hint');
-  else if (level.tier === 1 && firstTime) toast('第一次织态？跟着右侧「引导」走三步，或直接点门开始。', 'hint');
+  else if (!S.cur.pk && level.tier === 1 && firstTime) toast('第一次织态？跟着右侧「引导」走三步，或直接点门开始。', 'hint');
 }
 
 function renderPlayShell() {
@@ -428,11 +462,24 @@ function renderPlayShell() {
         <div><h2>${esc(cur.custom ? lv.name : shortName(lv.name))}</h2><span class="sub">${subText}</span></div>
       </div>
       <div class="top-actions">
+        ${cur.arena || cur.pk ? '' : `
         <button class="btn ghost" data-act="hint" id="btn-hint">提示 <b>${cur.hintsShown}/3</b></button>
-        <button class="btn ghost" data-act="solution">参考解</button>
+        <button class="btn ghost" data-act="solution">参考解</button>`}
         <button class="btn ghost" id="btn-sound-play" data-act="toggle-sound">${soundOn ? '♪ 开' : '♪ 关'}</button>
       </div>
     </header>
+    ${cur.arena ? `
+    <div class="arena-hud" id="arena-hud">
+      <div class="hud-time"><div class="hud-time-bar" id="hud-time-bar"></div><span class="hud-time-text" id="hud-time-text">--</span></div>
+      <div class="hud-chips">
+        <span class="chip hud-chip">分数 <b id="hud-score">0</b></span>
+        <span class="chip hud-chip">连击 <b id="hud-streak">×1.0</b></span>
+        <span class="chip hud-chip">织成 <b id="hud-solved">0</b></span>
+        <button class="btn ghost" data-act="arena-skip">跳过 −${RUSH_SKIP_S}s</button>
+        <button class="btn ghost" data-act="arena-quit">结束竞速</button>
+      </div>
+    </div>` : cur.pk && cur.pk.role === 'challenger' ? `
+    <div class="pk-banner">🥊 对决中 · 对手 <b>${esc(cur.pk.opp.name)}</b>：${cur.pk.opp.gates} 门 · ${cur.pk.opp.stars}★ · ${(cur.pk.opp.ms / 1000).toFixed(1)}s — 少门者胜</div>` : ''}
     <div class="game-grid">
       <section class="panel stage-panel">
         <div class="stage-head">
@@ -456,8 +503,7 @@ function renderPlayShell() {
         <div class="tabs" id="insp-tabs"></div>
         <div class="insp-body" id="insp-body"></div>
       </aside>
-    </div>
-    <div id="modal-root"></div>`;
+    </div>`;
 }
 
 /* ── 渲染（刷新局部） ── */
@@ -578,6 +624,7 @@ function refreshPlay() {
   $('#insp-body').innerHTML = inspectorHtml(cur, m);
   const hb = $('#btn-hint');
   if (hb) hb.innerHTML = `提示 <b>${cur.hintsShown}/3</b>`;
+  if (cur.arena) updateArenaHud();
 }
 
 /* ── 编辑动作 ── */
@@ -701,6 +748,7 @@ function resetLevel() {
 function hint() {
   const cur = S.cur;
   if (!cur) return;
+  if (cur.arena || cur.pk) { toast('竞技模式禁用提示，公平比拼', 'warn'); return; }
   cur.tab = 'guide';
   if (cur.hintsShown >= cur.tutorial.hints.length) {
     refreshPlay();
@@ -716,6 +764,7 @@ function hint() {
 function useSolution() {
   const cur = S.cur;
   if (!cur || cur.running) return;
+  if (cur.arena || cur.pk) { toast('竞技模式禁用参考解，公平比拼', 'warn'); return; }
   const ref = cur.level.proof.reference.instrs.map((x) => ({ ...x }));
   cur.undo.push(cur.instrs.slice());
   cur.redo = [];
@@ -790,8 +839,11 @@ function finishLevel(m) {
   } else {
     saved = recordClear(S.progress, lv.id, { gates: m.gates, coherence: m.coherence, depth: m.depth, stars, assisted: cur.assisted });
   }
-  cur.result = { stars, gates: m.gates, par };
+  cur.result = { stars, gates: m.gates, par, ms: Math.max(0, Date.now() - (cur.startedAt || Date.now())) };
+  cur.metrics = m;
   if (!cur.custom && stars === 3 && !cur.assisted && m.gates === par) bumpStat('parClears');
+  if (cur.arena) { rushAdvance(stars); return; }
+  if (cur.pk) { showPkResult(m, par, stars, saved); checkAchievements(); return; }
   playNamed('success');
   showResultModal(m, par, stars, saved);
   checkAchievements();
@@ -849,8 +901,9 @@ async function retryLevel() {
   if (!cur) return;
   const lv = cur.level;
   const daily = cur.daily ? { date: cur.daily.date, meta: cur.daily.meta, level: lv } : null;
+  const pk = cur.pk ? { ...cur.pk } : null;
   closeModal();
-  startLevel(lv, daily);
+  startLevel(lv, daily, false, pk ? { pk } : null);
 }
 
 async function nextLevel() {
@@ -902,9 +955,255 @@ async function submitScore() {
   }
 }
 
+/* ── 竞技场：限时竞速（Puzzle Rush）+ 好友对决 ── */
+function stopArenaTick() {
+  if (S.arenaTick) { clearInterval(S.arenaTick); S.arenaTick = null; }
+}
+
+function updateArenaHud() {
+  const a = S.cur && S.cur.arena;
+  if (!a) return;
+  const remainS = Math.max(0, Math.ceil((a.endsAt - Date.now()) / 1000));
+  const bar = $('#hud-time-bar'), txt = $('#hud-time-text');
+  if (bar) {
+    bar.style.width = Math.min(100, (remainS / RUSH_SECONDS) * 100) + '%';
+    bar.classList.toggle('low', remainS <= 10);
+  }
+  if (txt) txt.textContent = remainS + 's';
+  const score = $('#hud-score');
+  if (score) score.textContent = a.score;
+  const streak = $('#hud-streak');
+  if (streak) streak.textContent = '×' + rushPoints({ stars: 3, streak: a.streak }).mult.toFixed(1);
+  const solved = $('#hud-solved');
+  if (solved) solved.textContent = a.solved;
+}
+
+function startArenaTick() {
+  stopArenaTick();
+  S.arenaTick = setInterval(() => {
+    const cur = S.cur;
+    if (!cur || !cur.arena || cur.arena.over || S.screen !== 'play') { stopArenaTick(); return; }
+    updateArenaHud();
+    const a = cur.arena;
+    const remainS = Math.ceil((a.endsAt - Date.now()) / 1000);
+    if (remainS <= 10 && remainS >= 1 && remainS !== a.lastTick) {
+      a.lastTick = remainS;
+      playTick();
+    }
+    if (remainS <= 0) endRush('time');
+  }, 250);
+}
+
+async function openArenaRush() {
+  if (!S.campaign.length) await loadCampaign();
+  const pool = rushPool(S.progress, S.campaign, isUnlocked);
+  if (!pool.length) { toast('关卡还没载入好，稍等一下再试', 'warn'); return; }
+  if (pool.length <= 2) toast('竞速池里只有 ' + pool.length + ' 关：多通关几关主线，竞速会越来越刺激', 'hint');
+  const now = Date.now();
+  const st = {
+    pool, score: 0, streak: 0, solved: 0, bestCombo: 0,
+    endsAt: now + RUSH_SECONDS * 1000, capAt: now + RUSH_MAX_S * 1000, lastTick: -1
+  };
+  const lv = pickRushLevel(pool, 0);
+  if (!lv) { toast('竞速关卡池为空', 'err'); return; }
+  return startLevelById(lv.id, null, { rushState: st });
+}
+
+function rushAdvance(stars) {
+  const cur = S.cur;
+  const a = cur.arena;
+  const { points, mult } = rushPoints({ stars, streak: a.streak });
+  a.streak += 1;
+  a.solved += 1;
+  a.bestCombo = Math.max(a.bestCombo, a.streak);
+  a.score += points;
+  a.endsAt = Math.min(a.endsAt + RUSH_BONUS_S * 1000, a.capAt);
+  playCombo(a.streak);
+  toast('✓ 织成 +' + points + '（连击 ×' + mult.toFixed(1) + '）· 加时 +' + RUSH_BONUS_S + 's', 'ok');
+  const next = pickRushLevel(a.pool, cur.level.id);
+  if (!next) { endRush('empty'); return; }
+  return startLevelById(next.id, null, { rushState: a });
+}
+
+function skipRushLevel() {
+  const cur = S.cur;
+  if (!cur || !cur.arena || cur.arena.over) return;
+  cur.arena.streak = 0;
+  cur.arena.endsAt -= RUSH_SKIP_S * 1000;
+  if (cur.arena.endsAt <= Date.now()) { endRush('time'); return; }
+  toast('已跳过：连击清零，−' + RUSH_SKIP_S + ' 秒', 'warn');
+  const next = pickRushLevel(cur.arena.pool, cur.level.id);
+  if (next) return startLevelById(next.id, null, { rushState: cur.arena });
+}
+
+function endRush(reason) {
+  stopArenaTick();
+  const cur = S.cur;
+  if (!cur || !cur.arena || cur.arena.over) return;
+  const a = cur.arena;
+  a.over = true;
+  const p = S.progress;
+  p.arena = p.arena || { best: 0, games: 0, bestCombo: 0 };
+  const prevBest = p.arena.best || 0;
+  const isRecord = a.score > prevBest;
+  p.arena.best = Math.max(prevBest, a.score);
+  p.arena.games = (p.arena.games || 0) + 1;
+  p.arena.bestCombo = Math.max(p.arena.bestCombo || 0, a.bestCombo);
+  bumpStat('arenaGames');
+  saveProgress(S.progress);
+  if (isRecord && a.score > 0) playVictory();
+  else playNamed(reason === 'quit' ? 'fail' : 'success');
+  showRushEndModal(a, reason, isRecord, prevBest);
+  checkAchievements();
+}
+
+function showRushEndModal(a, reason, isRecord, prevBest) {
+  const cur = S.cur;
+  if (!cur) return;
+  cur.modalOpen = true;
+  $('#modal-root').innerHTML = `<div class="modal-backdrop">
+    <div class="modal result arena-end" role="dialog" aria-modal="true" aria-label="竞速结束">
+      <div class="r-kicker">${reason === 'time' ? 'TIME UP · 时间到' : reason === 'quit' ? '竞速结束' : '竞速池已织完'}</div>
+      <h2>${a.score} 分${isRecord && a.score > 0 ? ' 🎉 新纪录！' : ''}</h2>
+      <div class="r-grid arena-grid">
+        <div><span>织成关卡</span><b>${a.solved}</b><i>关</i></div>
+        <div><span>最高连击</span><b>×${a.bestCombo}</b><i>连击</i></div>
+        <div><span>本机最佳</span><b>${Math.max(prevBest, a.score)}</b><i>分</i></div>
+      </div>
+      ${a.score >= RUSH_SCORE_GOAL ? `<div class="r-assist ok">突破 ${RUSH_SCORE_GOAL} 分大关！</div>` : ''}
+      ${a.solved === 0 ? '<div class="r-assist">竞速池取自已解锁关卡：多通关几关主线，竞速会更刺激。</div>' : ''}
+      <div class="r-actions">
+        <button class="btn primary" data-act="arena-again">再来一局</button>
+        <button class="btn" data-act="arena-share">⤴ 分享战绩</button>
+        <button class="btn ghost" data-act="home">回首页</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function openArenaMenu() {
+  if (!S.campaign.length) await loadCampaign();
+  const p = S.progress;
+  const root = $('#modal-root');
+  if (!root) return;
+  const pool = S.campaign.filter((l) => isUnlocked(p, l.id));
+  const opts = pool.map((l) => `<option value="${l.id}">${String(l.id).padStart(2, '0')} ${esc(shortName(l.name))}</option>`).join('');
+  root.innerHTML = `<div class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="量子竞技场">
+      <div class="r-kicker">ARENA</div>
+      <h2>⚔ 量子竞技场</h2>
+      <section class="arena-block">
+        <div class="arena-head">⚡ 限时竞速</div>
+        <p>${RUSH_SECONDS} 秒内连续织态：织成一关 +${RUSH_BONUS_S} 秒，连击越高分越狠（最高 ×3）；跳过 −${RUSH_SKIP_S} 秒并清空连击。提示与参考解在竞技中禁用。</p>
+        <div class="arena-best">本机最佳 <b>${(p.arena && p.arena.best) || 0}</b> 分 · 已竞速 ${(p.arena && p.arena.games) || 0} 局</div>
+        <div class="arena-actions"><button class="btn primary" data-act="arena-rush">开始竞速</button></div>
+      </section>
+      <section class="arena-block">
+        <div class="arena-head">🥊 好友对决</div>
+        <p>同一关卡比门数：把对决码发给好友，好友应战后同题对战，门数少者胜（平门数比用时）。选你已通关的关更公平。</p>
+        <div class="arena-actions">
+          <label class="pk-select">选关 <select id="pk-level">${opts || '<option value="">（先解锁关卡）</option>'}</select></label>
+          <button class="btn" data-act="pk-create"${pool.length ? '' : ' disabled'}>创建对决码</button>
+        </div>
+        <textarea id="pk-code-in" class="ws-code mono" rows="2" placeholder="粘贴好友的对决码（LOOM-PK1. 开头）" aria-label="对决码输入框">${esc(S.arenaUi.pkCodeIn)}</textarea>
+        <div class="arena-actions"><button class="btn primary" data-act="pk-accept"${pool.length ? '' : ' disabled'}>应战</button></div>
+        ${S.arenaUi.pkErr ? `<div class="ws-err">${esc(S.arenaUi.pkErr)}</div>` : ''}
+      </section>
+      <div class="r-actions"><button class="btn ghost" data-act="close-modal">返回</button></div>
+    </div>
+  </div>`;
+}
+
+async function createPkChallenge() {
+  const sel = $('#pk-level');
+  const id = Number(sel && sel.value) || 0;
+  if (!id) { toast('先选一关', 'warn'); return; }
+  closeModal();
+  await startLevelById(id, null, { pk: { role: 'issuer' } });
+}
+
+async function acceptPk() {
+  const ta = $('#pk-code-in');
+  const r = pkDecode(ta ? ta.value : '');
+  if (!r.ok) { S.arenaUi.pkErr = r.error; openArenaMenu(); return; }
+  if (!S.campaign.length) await loadCampaign();
+  if (!S.campaign.some((l) => l.id === r.opp.levelId)) {
+    S.arenaUi.pkErr = '对手挑战的关卡不在主线 30 关内，码可能被改过。';
+    openArenaMenu();
+    return;
+  }
+  S.arenaUi.pkCodeIn = '';
+  S.arenaUi.pkErr = '';
+  closeModal();
+  await startLevelById(r.opp.levelId, null, { pk: { role: 'challenger', opp: r.opp } });
+}
+
+function showPkResult(m, par, stars, saved) {
+  const cur = S.cur, lv = cur.level;
+  cur.modalOpen = true;
+  const r = cur.result;
+  const root = $('#modal-root');
+  const isIssuer = cur.pk.role === 'issuer';
+  let verdictHtml = '';
+  let codeHtml = '';
+  if (isIssuer) {
+    const code = pkEncode({ levelId: lv.id, name: S.progress.playerId, gates: r.gates, stars: r.stars, ms: r.ms });
+    cur.pk.code = code;
+    codeHtml = `
+      <div class="pk-code-head">对决码已生成 · 发给好友，让他在「⚔ 竞技场 → 应战」粘贴：</div>
+      <textarea id="pk-code-out" class="ws-code mono" readonly rows="2" aria-label="对决码">${esc(code)}</textarea>
+      <div class="r-actions pk-actions">
+        <button class="btn" data-act="pk-copy">复制对决码</button>
+        <button class="btn" data-act="pk-share">⤴ 发给好友</button>
+      </div>`;
+  } else {
+    const verdict = pkCompare({ gates: r.gates, ms: r.ms }, cur.pk.opp);
+    const p = S.progress;
+    p.stats = p.stats || {};
+    p.stats.pkGames = (p.stats.pkGames || 0) + 1;
+    if (verdict === 'win') p.stats.pkWins = (p.stats.pkWins || 0) + 1;
+    saveProgress(p);
+    if (verdict === 'win') playVictory(); else playNamed('fail');
+    verdictHtml = `<div class="pk-verdict ${verdict}">${verdict === 'win' ? '🏆 你赢了！' : verdict === 'lose' ? '💪 惜败，回敬一码再战？' : '🤝 平手'}</div>
+      <div class="pk-vs">
+        <div class="pk-side me"><span>${esc(S.progress.playerId)}</span><b>${r.gates} 门</b><i>${(r.ms / 1000).toFixed(1)}s · ${r.stars}★</i></div>
+        <div class="pk-vs-x">VS</div>
+        <div class="pk-side opp"><span>${esc(cur.pk.opp.name)}</span><b>${cur.pk.opp.gates} 门</b><i>${(cur.pk.opp.ms / 1000).toFixed(1)}s · ${cur.pk.opp.stars}★</i></div>
+      </div>
+      <div class="r-actions pk-actions"><button class="btn" data-act="pk-rematch">⤴ 回敬一码</button></div>`;
+  }
+  root.innerHTML = `<div class="modal-backdrop">
+    <div class="modal result pk-end" role="dialog" aria-modal="true" aria-label="对决结果">
+      <div class="r-kicker">PK · ${esc(shortName(lv.name))}</div>
+      <h2>${r.stars} 星 · ${r.gates} 道门</h2>
+      <div class="r-grid">
+        <div><span>门数</span><b>${m.gates}</b><i>par ${par}</i></div>
+        <div><span>用时</span><b>${(r.ms / 1000).toFixed(1)}s</b><i>自开局</i></div>
+        <div><span>相干</span><b>${m.coherence}</b><i>预算 ${lv.budget.coherence}</i></div>
+      </div>
+      ${saved && saved.improved ? '<div class="r-assist">刷新本关最佳记录</div>' : ''}
+      ${verdictHtml}
+      ${codeHtml}
+      <div class="r-actions">
+        <button class="btn primary" data-act="retry">再玩一次</button>
+        <button class="btn ghost" data-act="home">回首页</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pkRematch() {
+  const cur = S.cur;
+  if (!cur || !cur.result) return;
+  const r = cur.result;
+  cur.pk = { role: 'issuer' };
+  showPkResult(cur.metrics || { gates: r.gates, coherence: 0, depth: 0 }, r.par, r.stars, null);
+}
+
 /* ── 玩家工坊（自制关卡 / 分享码 / 社区） ── */
 function openWorkshop() {
   clearTimeout(S.timer);
+  stopArenaTick();
   S.screen = 'workshop';
   S.cur = null;
   $('#screen-home').hidden = true;
@@ -1073,6 +1372,7 @@ function copyText(text) {
 /* ── 排行榜 ── */
 async function openRank(tab = 'daily', levelId = 0) {
   clearTimeout(S.timer);
+  stopArenaTick();
   S.screen = 'rank';
   S.cur = null;
   S.rank.tab = tab === 'level' ? 'level' : 'daily';
@@ -1246,6 +1546,29 @@ async function onGlobalClick(e) {
       case 'cycle-theme': cycleTheme(); break;
       case 'share-game': await shareGame(); break;
       case 'share-result': await shareResult(); break;
+      case 'arena': closeModal(); openArenaMenu(); break;
+      case 'arena-rush': closeModal(); openArenaRush(); break;
+      case 'arena-again': closeModal(); openArenaRush(); break;
+      case 'arena-skip': skipRushLevel(); break;
+      case 'arena-quit': endRush('quit'); break;
+      case 'arena-share': await shareRush(); break;
+      case 'pk-create': await createPkChallenge(); break;
+      case 'pk-accept': await acceptPk(); break;
+      case 'pk-rematch': pkRematch(); break;
+      case 'pk-copy': {
+        const c = S.cur;
+        if (c && c.pk && c.pk.code) {
+          copyText(c.pk.code).then((ok) => toast(ok ? '对决码已复制' : '复制失败：请长按/手动复制', ok ? 'ok' : 'warn'));
+        }
+        break;
+      }
+      case 'pk-share': {
+        const c = S.cur;
+        if (c && c.pk && c.pk.code) {
+          await sharePk('我发起了 LOOM-0 量子对决！把这条对决码粘贴进游戏首页「⚔ 竞技场 → 好友对决 → 应战」： ' + c.pk.code);
+        }
+        break;
+      }
       default: break;
     }
     return;
@@ -1355,6 +1678,7 @@ function boot() {
     const w = S.workshop;
     if (t.id === 'ws-name') w.name = t.value.slice(0, 40);
     else if (t.id === 'ws-code-in') { w.codeIn = t.value; w.importErr = ''; }
+    else if (t.id === 'pk-code-in') { S.arenaUi.pkCodeIn = t.value; S.arenaUi.pkErr = ''; }
     else if (t.id === 'ws-author') w.publish.author = t.value.slice(0, 24);
     else if (t.id === 'ws-title') w.publish.title = t.value.slice(0, 40);
     else if (t.id === 'ws-tags') w.publish.tags = t.value.slice(0, 80);

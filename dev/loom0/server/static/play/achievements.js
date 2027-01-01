@@ -14,7 +14,9 @@ export const ACHIEVEMENTS = [
   { id: 'daily-1', icon: '🗓️', name: '日织一日', desc: '完成一次每日挑战' },
   { id: 'daily-7', icon: '📅', name: '七日之约', desc: '在 7 个不同日期完成每日挑战' },
   { id: 'workshop-1', icon: '🛠️', name: '造关者', desc: '在玩家工坊生成第一个分享码' },
-  { id: 'board-1', icon: '🏆', name: '榜上有名', desc: '首次把成绩写入排行榜' }
+  { id: 'board-1', icon: '🏆', name: '榜上有名', desc: '首次把成绩写入排行榜' },
+  { id: 'rush-500', icon: '⚔️', name: '竞速新星', desc: '单局限时竞速拿到 500 分以上' },
+  { id: 'pk-win', icon: '🥊', name: '对决首胜', desc: '在好友对决中赢下一个对手' }
 ];
 
 function chapterCleared(p, tier) {
@@ -44,7 +46,9 @@ export function evaluateAchievements(p, totalLevels = 30) {
     'daily-1': dailyDates.length >= 1,
     'daily-7': dailyDates.length >= 7,
     'workshop-1': (stats.shareCodes || 0) >= 1,
-    'board-1': (stats.boardSubmits || 0) >= 1
+    'board-1': (stats.boardSubmits || 0) >= 1,
+    'rush-500': !!(p.arena && p.arena.best >= 500),
+    'pk-win': (stats.pkWins || 0) >= 1
   };
   const now = new Date().toISOString();
   const newly = [];

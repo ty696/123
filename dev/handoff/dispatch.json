@@ -1,7 +1,7 @@
 {
  "version": "loom0-dispatch-1.0.0",
  "by": "A",
- "updatedAt": "2026-12-31 19:43",
+ "updatedAt": "2027-01-01 09:07",
  "note": "A 协调者机器可读派单。人类可读叙述见 handoff/任务派发板.md；本文件只放可自动验收的卡片，状态由 handoff/coordinator.mjs 按磁盘实况派生，不手填。",
  "cards": [
   {
@@ -348,6 +348,29 @@
     "边界：内核 9 文件零改动（archscan 0 违例）；npm test M0-M19 全绿；结论落 audit/E-LOOM0-手感打磨包-验收.md 并署名 E"
    ],
    "verify": "node handoff/coordinator.mjs verify T-21"
+  },
+  {
+   "id": "T-22",
+   "owner": "E",
+   "title": "LOOM-0 竞技玩法包独立验收（限时竞速 / 对决码 / 连击计分 / 成就 15 / 缓存 v6-v3）",
+   "kind": "deliverable",
+   "done": [
+    {
+     "kind": "anyFile",
+     "dir": "audit",
+     "prefix": "E-LOOM0-竞技玩法包",
+     "ext": ".md"
+    }
+   ],
+   "howto": [
+    "竞速：120s 倒计时/织成 +6s/+分/连击倍数 ×1→×3/跳过 −15s 清连击/时间到结算；本机最佳分落库并在首页显示；竞速池仅含已解锁关卡",
+    "对决：对决码 LOOM-PK1. 前缀、中文昵称不乱码；应战方同题对战，门数少者胜、平门数比用时；胜负面板 + 回敬一码；pkGames/pkWins 落库",
+    "公平性：竞速与对决中提示/参考解按钮隐藏且逻辑禁用；普通关卡不受影响",
+    "成就：rush-500 与 pk-win 触发正确，面板 15 卡；重复触发不重复弹",
+    "缓存：运行版 loom0-play-v6、静态版 loom0-play-static-v3，预缓存 33 项含 arena.js，旧缓存清理",
+    "边界：内核 9 文件零改动（archscan 0 违例）；npm test M0-M19 全绿；结论落 audit/E-LOOM0-竞技玩法包-验收.md 并署名 E"
+   ],
+   "verify": "node handoff/coordinator.mjs verify T-22"
   }
  ]
 }

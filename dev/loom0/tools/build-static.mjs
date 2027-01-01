@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLAY_SRC = path.join(ROOT, 'server', 'static', 'play');
 const KERNEL_SRC = path.join(ROOT, 'src');
 const CAMPAIGN = path.join(ROOT, 'data', 'campaign.json');
-const STATIC_CACHE_VERSION = 'loom0-play-static-v2';
+const STATIC_CACHE_VERSION = 'loom0-play-static-v3';
 
 function fail(msg) { console.error('build-static: ' + msg); process.exit(2); }
 
