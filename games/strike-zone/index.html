@@ -1638,8 +1638,12 @@
               <input id="optVolume" max="100" min="0" type="range" value="80"></label>
             <label id="optTouchSensLabel"><!--pnid:E42TD3LIRG6ahsEI9f4HxT-->触控灵敏度
               <input id="optTouchSens" max="250" min="30" type="range" value="100"></label>
+            <label>开镜灵敏度
+              <input id="optAdsSens" max="250" min="20" type="range" value="55"></label>
             <label>辅助瞄准
               <input id="optAssist" type="checkbox"></label>
+            <label>准星自动开火
+              <input id="optAutoFire" type="checkbox"></label>
             <span><!--pnid:qD6kNoo0PRin78JM3I61JS-->拾取医疗 / 护甲 / 补给箱，油桶可引爆</span>
             <button class="btn ghost" id="btnLayoutEntry" type="button"><!--pnid:a0bIsKPCRUR4GRQshUEduY-->
               🎮 自定义按键排版（手机）
@@ -33019,7 +33023,7 @@
             rand(0.8, 1.25) *
             (e.buffed ? 1.25 : 1) *
             (G.phase === 4 ? 1.18 : 1);
-          damagePlayer(dmg, e.pos);
+          damagePlayer(dmg, e.pos, e);
         } else if (d < 9) {
           noiseHit(0.09, 5200, "bandpass", 0.14, end, 0.1, 1800); // 子弹擦过
         }
@@ -33617,6 +33621,7 @@
           dP < radius + 0.8 &&
           hasLOS(pos, V3(G.pos.x, G.pos.y + 1.2, G.pos.z))
         ) {
+          G.deathBy = null; // 爆炸致死不归因给上一次开枪者
           damagePlayer(
             (fromPlayer ? 34 : 52) *
               clamp(1.15 - dP / (radius + 0.8), 0.15, 1.05),
@@ -33752,13 +33757,19 @@
         }
         updateSlots();
       }
-      function damagePlayer(dmg, fromPos) {
+      function damagePlayer(dmg, fromPos, attacker) {
         if (G.state !== "play" || G.hp <= 0) return;
         var absorbed = Math.min(G.ap, dmg * 0.62);
         G.ap -= absorbed;
         var hpDmg = dmg - absorbed;
         G.hp -= hpDmg;
         G.lastHurt = G.time;
+        if (attacker && attacker.T) {
+          G.deathBy = {
+            label: attacker.T.label + "「" + attacker.T.call + "」",
+            dist: Math.round(dist2d(attacker.pos.x, attacker.pos.z, G.pos.x, G.pos.z)),
+          };
+        }
         G.intensity = clamp(G.intensity + 0.28, 0, 1);
         G.shake = Math.min(1, G.shake + 0.34);
         $("dmgVin").style.opacity = clamp(0.35 + hpDmg / 38, 0, 1);
@@ -33784,7 +33795,16 @@
         updateHUD(true);
         if (G.hp <= 0) {
           G.hp = 0;
-          endGame(false, "你在街区中倒下了。");
+          var advice =
+            G.level === 2
+              ? "看到红色激光立即横移进掩体，再用狙反制。"
+              : "贴掩体下蹲能躲掉大部分火力，脱战 5 秒血量会自动回复。";
+          endGame(
+            false,
+            G.deathBy
+              ? "你被 " + G.deathBy.label + " 在 " + G.deathBy.dist + " 米外击倒。" + advice
+              : "你在街区中倒下了。" + advice,
+          );
         }
       }
       /* 辅助瞄准：准星附近小锥角内找最近可见敌人，返回吸附方向 */
@@ -34098,8 +34118,8 @@
           name: "封锁路口",
           sub: "黄昏 · 教学清剿",
           objective: "clear",
-          quota: 8,
-          maxAlive: 4,
+          quota: 6,
+          maxAlive: 3,
           comp: ["assault", "assault", "assault", "assault", "medic"],
           brief:
             "恐怖分子封锁了十字路口。清剿 8 名敌人，熟悉移动、掩体与五段武器——受伤后武器会自动升级火力。",
@@ -34746,9 +34766,29 @@
           } else if (defuseDevice) defuseDevice.group.visible = false;
           banner("第 " + (G.level + 1) + " 关 · " + L.name);
           feed("<span class='sys'>" + L.brief + "</span>");
-          setTimeout(function () {
-            if (G.state === "play") showToast("💡 " + L.tip);
-          }, 1600);
+          G.deathBy = null;
+          if (G.level === 0 && !progress.tutoredL1) {
+            // 新手分步引导（仅首次）：节奏对齐 CODM/PUBG 教学关
+            [
+              [900, "👆 左侧摇杆移动 · 右屏滑动转视角"],
+              [7000, "🔥 按住开火键滑动可边打边转 · 准星变红就开枪"],
+              [14000, "🛑 贴近掩体下蹲 · 脱战 5 秒自动回血"],
+            ].forEach(function (s) {
+              setTimeout(function () {
+                if (G.state === "play") showToast("💡 " + s[1]);
+              }, s[0]);
+            });
+            progress.tutoredL1 = true;
+            saveProgress();
+          } else if (G.level === 0) {
+            setTimeout(function () {
+              if (G.state === "play") showToast("💡 准星变红 = 敌人已锁定");
+            }, 1600);
+          } else {
+            setTimeout(function () {
+              if (G.state === "play") showToast("💡 " + L.tip);
+            }, 1600);
+          }
         } else {
           G.objective = null;
           applyLight("dusk");
@@ -34957,10 +34997,10 @@
         }
         if (G.objective === "clear") {
           var remaining = G.quota - G.quotaKilled - alive;
-          if (alive < L.maxAlive && remaining > 0) {
-            spawnEnemy(pick(L.comp));
-            G.spawnT = rand(0.8, 1.6);
-          } else G.spawnT = 0.5;
+        if (alive < L.maxAlive && remaining > 0) {
+          spawnEnemy(pick(L.comp));
+          G.spawnT = G.level === 0 ? rand(1.8, 2.8) : rand(0.8, 1.6);
+        } else G.spawnT = 0.5;
           if (G.quotaKilled >= G.quota && alive === 0)
             endGame(true, "区域已清剿干净，干得漂亮。");
         } else if (G.objective === "hold") {
@@ -35035,7 +35075,7 @@
           dy = ev.clientY - lookDrag.y;
           lookDrag = { x: ev.clientX, y: ev.clientY };
         } else return;
-        var sens = 0.0021 * (G.ads > 0.5 ? 0.55 : 1);
+        var sens = 0.0021 * (G.ads > 0.5 ? G.adsSensMul : 1);
         G.yaw -= dx * sens;
         G.pitch = clamp(G.pitch - dy * sens, -1.45, 1.45);
         vmSwayX = clamp(vmSwayX - dx * 0.00045, -0.045, 0.045);
@@ -35208,7 +35248,7 @@
               lookLast = { x: t.clientX, y: t.clientY };
               if (G.state !== "play") continue;
               var sens =
-                0.0042 * (touchLayout ? touchLayout.sens : 1) * (G.ads > 0.5 ? 0.55 : 1);
+                0.0042 * (touchLayout ? touchLayout.sens : 1) * (G.ads > 0.5 ? G.adsSensMul : 1);
               G.yaw -= dx * sens;
               G.pitch = clamp(G.pitch - dy * sens, -1.45, 1.45);
               vmSwayX = clamp(vmSwayX - dx * 0.0006, -0.045, 0.045);
@@ -35289,7 +35329,7 @@
               var sens =
                 0.0042 *
                 (touchLayout ? touchLayout.sens : 1) *
-                (G.ads > 0.5 ? 0.55 : 1);
+                (G.ads > 0.5 ? G.adsSensMul : 1);
               G.yaw -= dx * sens;
               G.pitch = clamp(G.pitch - dy * sens, -1.45, 1.45);
               vmSwayX = clamp(vmSwayX - dx * 0.0006, -0.045, 0.045);
@@ -35551,6 +35591,49 @@
           showToast("辅助瞄准：" + (G.assist ? "开（准星变红=可命中）" : "关"));
         });
       })();
+      (function () {
+        var ADS_KEY = "sz_ads_sens";
+        try {
+          var v = parseInt(localStorage.getItem(ADS_KEY), 10);
+          G.adsSensMul = v > 0 ? v / 100 : 0.55;
+        } catch (e) {
+          G.adsSensMul = 0.55;
+        }
+        var el = $("optAdsSens");
+        if (el) {
+          el.value = Math.round(G.adsSensMul * 100);
+          el.addEventListener("input", function () {
+            G.adsSensMul = parseInt(this.value, 10) / 100;
+            try {
+              localStorage.setItem(ADS_KEY, this.value);
+            } catch (e) {}
+          });
+          el.addEventListener("change", function () {
+            showToast("开镜灵敏度 " + this.value + "%");
+          });
+        }
+      })();
+      (function () {
+        var AF_KEY = "sz_auto_fire";
+        try {
+          G.autoFire = localStorage.getItem(AF_KEY) === "1";
+        } catch (e) {
+          G.autoFire = false;
+        }
+        var el = $("optAutoFire");
+        if (!el) return;
+        el.checked = G.autoFire;
+        el.addEventListener("change", function () {
+          G.autoFire = this.checked;
+          try {
+            localStorage.setItem(AF_KEY, G.autoFire ? "1" : "0");
+          } catch (e) {}
+          showToast(
+            "准星自动开火：" +
+              (G.autoFire ? "开（准星锁定敌人即自动射击）" : "关"),
+          );
+        });
+      })();
 
       /* ---------------- 画质 ---------------- */
       var QUALITY_NAMES = ["低", "中", "高"];
@@ -35713,16 +35796,16 @@
         var gap = 6 + speedNorm * 13 + (G.firing ? 7 : 0) - G.ads * 4;
         $("cross").style.setProperty("--gap", Math.max(2, gap) + "px");
         $("cross").style.opacity = G.weapon === 3 && G.ads > 0.72 ? 0 : 1;
-        // 辅助瞄准：敌人进入吸附锥角时准星变红提示
+        // 辅助瞄准：敌人进入吸附锥角时准星变红提示；开「自动开火」则锁定即射击
         if (G.assist && G.state === "play") {
           G.assistT = (G.assistT || 0) - dt;
           if (G.assistT <= 0) {
             G.assistT = 0.1;
             var adir = V3(0, 0, -1).applyQuaternion(camera.quaternion);
-            $("cross").classList.toggle(
-              "onTarget",
-              !!findAssist(camera.position, adir),
-            );
+            var locked = !!findAssist(camera.position, adir);
+            $("cross").classList.toggle("onTarget", locked);
+            if (locked && G.autoFire && G.weapon !== 4 && G.hp > 0)
+              playerShoot(); // 实际射速仍由 fireCd / 换弹状态约束
           }
         } else $("cross").classList.remove("onTarget");
         // 低血心跳 + 红屏脉冲
