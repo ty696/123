@@ -3,7 +3,7 @@
  * 策略：导航 network-first 回落缓存的 index；API GET network-first 并缓存成功响应；静态资源 cache-first。
  * 版本：资源或策略变更时递增 CACHE_VERSION。
  */
-const CACHE_VERSION = 'loom0-play-static-v2';
+const CACHE_VERSION = 'loom0-play-static-v3';
 const SHELL_CACHE = CACHE_VERSION + '-shell';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 const SCOPE = new URL('./', self.location.href).href;
@@ -14,6 +14,7 @@ const PRECACHE = [
   './achievements.js',
   './api.js',
   './app.js',
+  './arena.js',
   './audio.js',
   './icons/icon-192.png',
   './icons/icon-512.png',

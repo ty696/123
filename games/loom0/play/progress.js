@@ -13,7 +13,8 @@ export function defaultProgress() {
   return {
     version: 1, playerId: '', sound: true, unlockAll: false, theme: 'deep', lastLevelId: 1,
     levels: {}, daily: {}, achievements: {},
-    stats: { shareCodes: 0, boardSubmits: 0, parClears: 0 }
+    arena: { best: 0, games: 0, bestCombo: 0 },
+    stats: { shareCodes: 0, boardSubmits: 0, parClears: 0, arenaGames: 0, pkGames: 0, pkWins: 0 }
   };
 }
 
@@ -27,6 +28,7 @@ export function loadProgress() {
       levels: { ...(d.levels || {}) },
       daily: { ...(d.daily || {}) },
       achievements: { ...(d.achievements || {}) },
+      arena: { ...base.arena, ...(d.arena || {}) },
       stats: { ...base.stats, ...(d.stats || {}) }
     };
   } catch {
