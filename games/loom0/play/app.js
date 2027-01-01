@@ -994,7 +994,8 @@ function startArenaTick() {
   }, 250);
 }
 
-function openArenaRush() {
+async function openArenaRush() {
+  if (!S.campaign.length) await loadCampaign();
   const pool = rushPool(S.progress, S.campaign, isUnlocked);
   if (!pool.length) { toast('关卡还没载入好，稍等一下再试', 'warn'); return; }
   if (pool.length <= 2) toast('竞速池里只有 ' + pool.length + ' 关：多通关几关主线，竞速会越来越刺激', 'hint');
@@ -1080,7 +1081,8 @@ function showRushEndModal(a, reason, isRecord, prevBest) {
   </div>`;
 }
 
-function openArenaMenu() {
+async function openArenaMenu() {
+  if (!S.campaign.length) await loadCampaign();
   const p = S.progress;
   const root = $('#modal-root');
   if (!root) return;
