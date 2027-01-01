@@ -227,7 +227,8 @@ function renderHome() {
   if (rank) rank.hidden = true;
   const wsHost = $('#screen-workshop');
   if (wsHost) wsHost.hidden = true;
-  $('#modal-root').innerHTML = '';
+  /* 注意：这里不清 #modal-root —— loadDaily/主题切换等异步重渲染不能顶掉打开中的弹窗；
+     弹窗关闭一律由导航动作显式 closeModal() 负责。 */
   const p = S.progress;
   const cleared = clearedCount(p);
   const stars = totalStars(p);
