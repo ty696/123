@@ -286,6 +286,16 @@
         background: var(--amber);
         box-shadow: 0 0 6px var(--amber);
       }
+      #cross.onTarget .cl {
+        background: #ff8172;
+        box-shadow:
+          0 0 7px rgba(255, 95, 65, 0.95),
+          0 0 2px #000;
+      }
+      #cross.onTarget #crossDot {
+        background: #ff5a44;
+        box-shadow: 0 0 9px #ff5a44;
+      }
       #hitmark {
         position: absolute;
         left: 50%;
@@ -1613,7 +1623,7 @@
             <div><b><!--pnid:UfNC6wEn1dFRHtxzQnhIHt-->Ctrl / C</b><!--pnid:rRsMKFfgePRyFkACJY6488-->下蹲躲掩体 · R 换弹</div>
             <div><b><!--pnid:CtVreMXR1uJ0pvSXQLaF6c-->G / F / Q</b><!--pnid:q2HDtnN8QzpP3KaOEzfHaj-->手雷 · 闪光弹 · 烟雾弹</div>
             <div><b><!--pnid:Nzp4sfMkr1qFVdB8XRHFS7-->N</b><!--pnid:sXnqWGRfsUyoggFlFxocBN-->夜视仪 · M 静音 · P 暂停</div>
-            <div><b><!--pnid:DioLtBB3nEruflqogZeIoL-->手机</b><!--pnid:awynwO0wYXPcCsqtWN1OBX-->横屏游玩 · 左摇杆移动 · 右滑瞄准 · 按钮开火 · 可自定义按键排版</div>
+            <div><b><!--pnid:DioLtBB3nEruflqogZeIoL-->手机</b><!--pnid:awynwO0wYXPcCsqtWN1OBX-->横屏游玩 · 左摇杆移动 · 右滑瞄准 · 按住开火键滑动可边打边转视角 · 准星变红=目标已锁定 · 可自定义按键排版</div>
             <div><b><!--pnid:cr33udlUvGt9THPv2KlfNF-->双人对战</b><!--pnid:16ZLWyMAIU1AYshwQvGH4M-->P1：W A S D 移动 · Q/E 转向 · 空格开火 · Shift 疾跑 · R 换弹　|　P2：↑↓←→ 移动 · ，/。 转向 · 回车开火 · 右Shift 疾跑 · / 换弹</div>
           </div>
           <div class="opts">
@@ -1628,6 +1638,8 @@
               <input id="optVolume" max="100" min="0" type="range" value="80"></label>
             <label id="optTouchSensLabel"><!--pnid:E42TD3LIRG6ahsEI9f4HxT-->触控灵敏度
               <input id="optTouchSens" max="250" min="30" type="range" value="100"></label>
+            <label>辅助瞄准
+              <input id="optAssist" type="checkbox"></label>
             <span><!--pnid:qD6kNoo0PRin78JM3I61JS-->拾取医疗 / 护甲 / 补给箱，油桶可引爆</span>
             <button class="btn ghost" id="btnLayoutEntry" type="button"><!--pnid:a0bIsKPCRUR4GRQshUEduY-->
               🎮 自定义按键排版（手机）
@@ -32888,7 +32900,7 @@
               : "★ 指挥官「棋手」入场 · 优先击杀 ★",
           );
         }
-        if (Math.random() < 0.55) sayLine(e, pick(T.lines));
+        if (Math.random() < 0.28) sayLine(e, pick(T.lines));
         return e;
       }
       function aliveEnemies() {
@@ -33082,7 +33094,7 @@
         e.lineT -= dt;
         if (e.lineT <= 0) {
           e.lineT = rand(7, 15);
-          if (Math.random() < 0.5) sayLine(e, pick(T.lines));
+          if (Math.random() < 0.22) sayLine(e, pick(T.lines));
         }
         var toPlayer = V3(G.pos.x - e.pos.x, 0, G.pos.z - e.pos.z);
         var distP = Math.hypot(toPlayer.x, toPlayer.z);
@@ -33408,7 +33420,7 @@
             gained +
             "</span>",
         );
-        sayLine(e, e.T.death, true);
+        if (Math.random() < 0.3) sayLine(e, e.T.death);
         burst(
           hitPos || V3(e.pos.x, 1.3, e.pos.z),
           18,
@@ -33775,6 +33787,26 @@
           endGame(false, "你在街区中倒下了。");
         }
       }
+      /* 辅助瞄准：准星附近小锥角内找最近可见敌人，返回吸附方向 */
+      function findAssist(origin, dir) {
+        var best = null,
+          bestAng = G.ads > 0.5 ? 0.06 : 0.105; // 锥角约 6°/3.4°
+        enemies.forEach(function (e) {
+          if (!e.alive) return;
+          var c = V3(e.pos.x, e.pos.y + 1.05 * e.scale, e.pos.z);
+          var v = _tv1.subVectors(c, origin);
+          var d = v.length();
+          if (d < 1.2 || d > 90) return;
+          v.divideScalar(d);
+          var ang = Math.acos(clamp(v.dot(dir), -1, 1));
+          if (ang > bestAng) return;
+          var wh = rayWorld(origin, v, d);
+          if (wh && wh.t < d - 0.45) return; // 视线被掩体挡住则不吸附
+          bestAng = ang;
+          best = v.clone();
+        });
+        return best;
+      }
       function playerShoot() {
         var w = WEAPONS[G.weapon];
         if (G.fireCd > 0 || G.reloading > 0) return;
@@ -33803,6 +33835,10 @@
         dir.y += rand(-spread, spread);
         dir.z += rand(-spread, spread);
         dir.normalize();
+        if (G.assist) {
+          var ad = findAssist(origin, dir);
+          if (ad) dir.lerp(ad, 0.8).normalize();
+        }
         var mz = muzzleWorld();
         if (G.weapon === 4) {
           knifeSwing = 1;
@@ -34372,9 +34408,13 @@
           b.style.opacity = 0;
         }, 2100);
       }
+      var lastSayT = 0;
       function sayLine(e, text, force) {
+        var now = performance.now();
+        if (!force && now - lastSayT < 4200) return; // 字幕节流：非关键台词至少间隔 4.2 秒
         var d = dist2d(e.pos.x, e.pos.z, G.pos.x, G.pos.z);
         if (!force && d > 46) return;
+        lastSayT = now;
         var sub = $("subtitle");
         sub.innerHTML = "<b>" + e.T.label + "「" + e.T.call + "」</b> " + text;
         sub.style.opacity = 1;
@@ -35221,6 +35261,52 @@
             G.firing = false;
           },
         );
+        /* 开火键上滑动可同时转视角：按住开火拖动即可边打边转 */
+        var fireDrag = { id: null, x: 0, y: 0 };
+        $("btnFire").addEventListener(
+          "touchstart",
+          function (ev) {
+            var t = ev.changedTouches[0];
+            fireDrag.id = t.identifier;
+            fireDrag.x = t.clientX;
+            fireDrag.y = t.clientY;
+          },
+          { passive: false },
+        );
+        $("btnFire").addEventListener(
+          "touchmove",
+          function (ev) {
+            ev.preventDefault();
+            if (layoutEditing) return;
+            for (var i = 0; i < ev.changedTouches.length; i++) {
+              var t = ev.changedTouches[i];
+              if (t.identifier !== fireDrag.id || fireDrag.x === null) continue;
+              var dx = t.clientX - fireDrag.x,
+                dy = t.clientY - fireDrag.y;
+              fireDrag.x = t.clientX;
+              fireDrag.y = t.clientY;
+              if (G.state !== "play") continue;
+              var sens =
+                0.0042 *
+                (touchLayout ? touchLayout.sens : 1) *
+                (G.ads > 0.5 ? 0.55 : 1);
+              G.yaw -= dx * sens;
+              G.pitch = clamp(G.pitch - dy * sens, -1.45, 1.45);
+              vmSwayX = clamp(vmSwayX - dx * 0.0006, -0.045, 0.045);
+            }
+          },
+          { passive: false },
+        );
+        function fireDragEnd(ev) {
+          for (var i = 0; i < ev.changedTouches.length; i++) {
+            if (ev.changedTouches[i].identifier === fireDrag.id) {
+              fireDrag.id = null;
+              fireDrag.x = fireDrag.y = 0;
+            }
+          }
+        }
+        $("btnFire").addEventListener("touchend", fireDragEnd);
+        $("btnFire").addEventListener("touchcancel", fireDragEnd);
         tbtn("btnScopeT", function () {
           G.adsHeld = !G.adsHeld;
           $("btnScopeT").classList.toggle("active", G.adsHeld);
@@ -35444,6 +35530,28 @@
       bindLayoutDrag();
       loadTouchLayout();
 
+      /* ---------------- 辅助瞄准开关 ---------------- */
+      var ASSIST_KEY = "sz_aim_assist";
+      try {
+        var _av = localStorage.getItem(ASSIST_KEY);
+        G.assist = _av === null ? isTouch : _av === "1";
+      } catch (e) {
+        G.assist = isTouch;
+      }
+      (function () {
+        var el = $("optAssist");
+        if (!el) return;
+        el.checked = G.assist;
+        el.addEventListener("change", function () {
+          G.assist = this.checked;
+          try {
+            localStorage.setItem(ASSIST_KEY, G.assist ? "1" : "0");
+          } catch (e) {}
+          $("cross").classList.remove("onTarget");
+          showToast("辅助瞄准：" + (G.assist ? "开（准星变红=可命中）" : "关"));
+        });
+      })();
+
       /* ---------------- 画质 ---------------- */
       var QUALITY_NAMES = ["低", "中", "高"];
       function applyQuality(level) {
@@ -35605,6 +35713,18 @@
         var gap = 6 + speedNorm * 13 + (G.firing ? 7 : 0) - G.ads * 4;
         $("cross").style.setProperty("--gap", Math.max(2, gap) + "px");
         $("cross").style.opacity = G.weapon === 3 && G.ads > 0.72 ? 0 : 1;
+        // 辅助瞄准：敌人进入吸附锥角时准星变红提示
+        if (G.assist && G.state === "play") {
+          G.assistT = (G.assistT || 0) - dt;
+          if (G.assistT <= 0) {
+            G.assistT = 0.1;
+            var adir = V3(0, 0, -1).applyQuaternion(camera.quaternion);
+            $("cross").classList.toggle(
+              "onTarget",
+              !!findAssist(camera.position, adir),
+            );
+          }
+        } else $("cross").classList.remove("onTarget");
         // 低血心跳 + 红屏脉冲
         var low = G.hp < 32;
         $("lowVin").style.opacity = low

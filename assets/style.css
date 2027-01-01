@@ -32,6 +32,8 @@ h1,h2,h3,h4{margin:0;line-height:1.28;letter-spacing:-.02em}
 .btn-ghost:hover{border-color:var(--gold);color:var(--gold-dark)}
 .btn-jade{background:var(--jade);color:#fff}
 .btn-jade:hover{background:var(--jade-dark)}
+.btn-hair{background:var(--coral);color:#fff;box-shadow:0 8px 20px rgba(216,115,87,.32)}
+.btn-hair:hover{background:#c05f3f;transform:translateY(-1px)}
 .btn-sm{padding:8px 15px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
