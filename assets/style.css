@@ -356,6 +356,9 @@ section[id]{scroll-margin-top:84px}
 .nav a:hover{color:#e6c58f}
 .nav a.nav-hot{color:#e6c58f}
 .nav a.nav-hot::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#63d6a4;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 4px rgba(99,214,164,.16)}
+/* 导航「美发用品」：珊瑚红高亮 + 同款彩点 */
+.nav a.nav-hair{color:#f2a08a;font-weight:600}
+.nav a.nav-hair::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff8a65;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 4px rgba(255,138,101,.18)}
 .nav-actions .btn-ghost{color:#fff;border-color:rgba(255,255,255,.2)}
 .nav-actions .btn-ghost:hover{border-color:#e6c58f;color:#e6c58f}
 .menu-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
@@ -462,6 +465,9 @@ footer{padding:52px 0 28px}
 .product-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .product-img{position:relative;width:100%;aspect-ratio:1/1;background:#fafaf7;overflow:hidden}
 .product-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.35s ease}
+/* 主推产品板块：竖版实拍图完整显示不裁切 */
+.product-img.fit-contain{aspect-ratio:auto;height:210px}
+.product-img.fit-contain img{object-fit:contain;padding:8px}
 .product-card:hover .product-img img{transform:scale(1.04)}
 .product-img .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#b6ad9c;letter-spacing:.06em}
 .product-info{padding:12px 13px 14px;display:flex;flex-direction:column;flex:1}
