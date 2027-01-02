@@ -1623,7 +1623,7 @@
             <div><b><!--pnid:UfNC6wEn1dFRHtxzQnhIHt-->Ctrl / C</b><!--pnid:rRsMKFfgePRyFkACJY6488-->下蹲躲掩体 · R 换弹</div>
             <div><b><!--pnid:CtVreMXR1uJ0pvSXQLaF6c-->G / F / Q</b><!--pnid:q2HDtnN8QzpP3KaOEzfHaj-->手雷 · 闪光弹 · 烟雾弹</div>
             <div><b><!--pnid:Nzp4sfMkr1qFVdB8XRHFS7-->N</b><!--pnid:sXnqWGRfsUyoggFlFxocBN-->夜视仪 · M 静音 · P 暂停</div>
-            <div><b><!--pnid:DioLtBB3nEruflqogZeIoL-->手机</b><!--pnid:awynwO0wYXPcCsqtWN1OBX-->横屏游玩 · 左摇杆移动 · 右滑瞄准 · 按住开火键滑动可边打边转视角 · 准星变红=目标已锁定 · 可自定义按键排版</div>
+            <div><b><!--pnid:DioLtBB3nEruflqogZeIoL-->手机</b><!--pnid:awynwO0wYXPcCsqtWN1OBX-->横屏游玩 · 左摇杆移动 · 右滑瞄准 · 按住开火键滑动可边打边转视角 · 准星变红=目标已锁定 · 陀螺仪瞄准可选（倾斜手机转视角） · 可自定义按键排版</div>
             <div><b><!--pnid:cr33udlUvGt9THPv2KlfNF-->双人对战</b><!--pnid:16ZLWyMAIU1AYshwQvGH4M-->P1：W A S D 移动 · Q/E 转向 · 空格开火 · Shift 疾跑 · R 换弹　|　P2：↑↓←→ 移动 · ，/。 转向 · 回车开火 · 右Shift 疾跑 · / 换弹</div>
           </div>
           <div class="opts">
@@ -1644,6 +1644,14 @@
               <input id="optAssist" type="checkbox"></label>
             <label>准星自动开火
               <input id="optAutoFire" type="checkbox"></label>
+            <label>陀螺仪瞄准
+              <select id="optGyro">
+                <option value="off">关</option>
+                <option value="on">总是开</option>
+                <option value="ads">仅开镜</option>
+              </select></label>
+            <label>陀螺仪灵敏度
+              <input id="optGyroSens" max="250" min="20" type="range" value="100"></label>
             <span><!--pnid:qD6kNoo0PRin78JM3I61JS-->拾取医疗 / 护甲 / 补给箱，油桶可引爆</span>
             <button class="btn ghost" id="btnLayoutEntry" type="button"><!--pnid:a0bIsKPCRUR4GRQshUEduY-->
               🎮 自定义按键排版（手机）
@@ -35633,6 +35641,140 @@
               (G.autoFire ? "开（准星锁定敌人即自动射击）" : "关"),
           );
         });
+      })();
+      /* ---------------- 陀螺仪瞄准（CODM 式：关/总是开/仅开镜） ---------------- */
+      (function () {
+        var MODE_KEY = "sz_gyro_mode",
+          SENS_KEY = "sz_gyro_sens";
+        try {
+          G.gyro = localStorage.getItem(MODE_KEY) || "off";
+        } catch (e) {
+          G.gyro = "off";
+        }
+        if (G.gyro !== "on" && G.gyro !== "ads") G.gyro = "off";
+        try {
+          var s = parseInt(localStorage.getItem(SENS_KEY), 10);
+          G.gyroSens = s > 0 ? s / 100 : 1;
+        } catch (e) {
+          G.gyroSens = 1;
+        }
+        function wrapPi(a) {
+          while (a > Math.PI) a -= 2 * Math.PI;
+          while (a < -Math.PI) a += 2 * Math.PI;
+          return a;
+        }
+        // 与 three.js DeviceOrientationControls 相同的姿态公式：
+        // 设备朝向 → 视角四元数（后置摄像头方向），横竖屏/横屏反向都正确
+        var _zee = V3(0, 0, 1),
+          _eul = new THREE.Euler(),
+          _q0 = new THREE.Quaternion(),
+          _q1 = new THREE.Quaternion(
+            -Math.sqrt(0.5),
+            0,
+            0,
+            Math.sqrt(0.5),
+          ),
+          _qCur = new THREE.Quaternion(),
+          _eCur = new THREE.Euler();
+        var lastYawE = null,
+          lastPitchE = null;
+        function onOrientation(ev) {
+          if (
+            !isTouch ||
+            ev.alpha === null ||
+            ev.beta === null ||
+            ev.gamma === null
+          )
+            return;
+          if (G.state !== "play") {
+            lastYawE = null;
+            return;
+          }
+          if (G.gyro === "off" || (G.gyro === "ads" && G.ads < 0.5)) {
+            lastYawE = null; // 切入/切出时重置基准，避免跳视角
+            return;
+          }
+          var orient =
+            (((screen.orientation && screen.orientation.angle) ||
+              window.orientation ||
+              0) *
+              Math.PI) /
+            180;
+          _eul.set(
+            (ev.beta * Math.PI) / 180,
+            (ev.alpha * Math.PI) / 180,
+            (-ev.gamma * Math.PI) / 180,
+            "YXZ",
+          );
+          _qCur.setFromEuler(_eul);
+          _qCur.multiply(_q1);
+          _q0.setFromAxisAngle(_zee, -orient);
+          _qCur.multiply(_q0);
+          _eCur.setFromQuaternion(_qCur, "YXZ");
+          var dy = wrapPi(_eCur.y),
+            dp = wrapPi(_eCur.x);
+          if (lastYawE !== null) {
+            var s = 1.0 * G.gyroSens;
+            G.yaw += wrapPi(dy - lastYawE) * s;
+            G.pitch = clamp(G.pitch + wrapPi(dp - lastPitchE) * s, -1.45, 1.45);
+          }
+          lastYawE = dy;
+          lastPitchE = dp;
+        }
+        window.addEventListener("deviceorientation", onOrientation);
+        var sel = $("optGyro"),
+          sl = $("optGyroSens");
+        if (!sel) return;
+        if (!isTouch) {
+          // 桌面端没有陀螺仪，隐藏这两项
+          sel.parentNode.style.display = "none";
+          if (sl) sl.parentNode.style.display = "none";
+        }
+        sel.value = G.gyro;
+        if (sl) sl.value = Math.round(G.gyroSens * 100);
+        sel.addEventListener("change", function () {
+          var v = this.value;
+          function apply() {
+            G.gyro = v;
+            try {
+              localStorage.setItem(MODE_KEY, v);
+            } catch (e) {}
+            showToast(
+              "陀螺仪：" +
+                (v === "off"
+                  ? "关"
+                  : v === "ads"
+                    ? "仅开镜时生效"
+                    : "开（倾斜手机即可转视角）"),
+            );
+          }
+          if (v !== "off" && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) {
+            // iOS 13+：必须在用户手势里请求权限
+            DeviceOrientationEvent.requestPermission()
+              .then(function (res) {
+                if (res === "granted") apply();
+                else {
+                  showToast("陀螺仪权限被拒绝，可在系统设置中开启");
+                  sel.value = "off";
+                }
+              })
+              .catch(function () {
+                showToast("此设备不支持陀螺仪");
+                sel.value = "off";
+              });
+          } else apply();
+        });
+        if (sl) {
+          sl.addEventListener("input", function () {
+            G.gyroSens = parseInt(this.value, 10) / 100;
+            try {
+              localStorage.setItem(SENS_KEY, this.value);
+            } catch (e) {}
+          });
+          sl.addEventListener("change", function () {
+            showToast("陀螺仪灵敏度 " + this.value + "%");
+          });
+        }
       })();
 
       /* ---------------- 画质 ---------------- */
