@@ -528,6 +528,7 @@ footer{padding:52px 0 28px}
 .sz-frame img{filter:saturate(1.05)}
 .sz-badge{position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.5px;background:linear-gradient(135deg,#e4572e,#c33c54);color:#fff;box-shadow:0 6px 16px rgba(228,87,46,.45);line-height:1.4}
 .hero-duo .pc-frame + .pc-cap{margin-bottom:14px}
+.hero-duo .pc-frame img{height:300px;object-fit:cover}
 @media (max-width:760px){
   .game-block-head{grid-template-columns:auto 1fr;gap:10px}
   .game-block-head .btn{grid-column:1/-1;justify-self:start}
