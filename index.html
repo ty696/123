@@ -27,7 +27,7 @@
       <a href="#brands">品牌文化</a>
       <a href="#ai">AI 工作台</a>
       <a href="#contact">门店联系</a>
-      <a href="games/" class="nav-hot">AI 游戏实验室</a>
+      <a href="#gamelab" class="nav-hot">科技游戏开发</a>
     </nav>
     <div class="nav-actions">
       <a class="btn btn-primary btn-sm" href="#catalog">浏览商品目录</a>
@@ -48,7 +48,7 @@
         <div class="hero-btns">
           <a class="btn btn-primary" href="#catalog">浏览商品目录 · 119 款</a>
           <a class="btn btn-hair" href="#" onclick="AIChat.open('我想咨询批发进货，主推哪些品牌？');return false">💬 AI 客服 · 选品咨询</a>
-          <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.28)" href="games/">🎮 AI 游戏实验室 →</a>
+          <a class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.28)" href="#gamelab">🎮 科技游戏开发 →</a>
         </div>
         <div class="hero-stats">
           <div><b>119</b><span>款在售单品</span></div>
@@ -123,22 +123,6 @@
     </div>
   </section>
 
-  <!-- 副线：AI 游戏实验室入口 -->
-  <section class="shop-ribbon">
-    <div class="wrap ribbon-inner">
-      <div>
-        <span class="eyebrow">Game Lab · 自研副线作品</span>
-        <h2>AI 游戏实验室 · 两款自研游戏在线玩</h2>
-        <p style="margin:8px 0 0;font-size:13.5px;color:rgba(255,255,255,.72)">STRIKE ZONE 6D 城市反恐枪战 × LOOM-0 量子织机——浏览器打开即玩，无需下载。</p>
-      </div>
-      <div class="ribbon-links">
-        <a class="btn btn-dark btn-sm" href="games/">进游戏实验室</a>
-        <a class="btn btn-ghost btn-sm" href="games/strike-zone/">▶ 直接开战</a>
-        <a class="btn btn-ghost btn-sm" href="#catalog">我是来进货的 →</a>
-      </div>
-    </div>
-  </section>
-
   <section class="section" id="diag">
     <div class="wrap">
       <div class="sec-head">
@@ -205,6 +189,44 @@
       </div>
       <div style="margin-top:26px"><h4 style="font-size:15px;margin-bottom:12px">全部合作品牌（完整保留）</h4><div class="chip-row" id="brandWall"></div></div>
       <div class="declaration"><h4>⚠ 郑重声明</h4><p id="declText"></p></div>
+    </div>
+  </section>
+
+  <!-- 科技游戏开发板块：两款自研游戏 -->
+  <section class="section section-alt" id="gamelab">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Tech · Game Dev</span><h2>科技游戏开发 · 两款自研作品</h2><p>用 AI 辅助研发的原创游戏，浏览器打开即玩、无需下载、进度存本机。电脑键鼠与手机横屏摇杆双端支持。</p></div>
+        <a class="btn btn-primary" href="games/">进入 AI 游戏实验室 →</a>
+      </div>
+      <div class="gamelab-grid">
+        <article class="gl-card">
+          <a class="pc-frame sz-frame" href="games/strike-zone/" aria-label="打开 STRIKE ZONE 开始战斗">
+            <img src="assets/strike-preview.jpg" alt="STRIKE ZONE 6D 城市反恐精英枪战" width="1280" height="780" loading="lazy">
+            <span class="sz-badge" aria-hidden="true">NEW · v8</span>
+            <span class="pc-play">▶ 点这里开战</span>
+          </a>
+          <div class="gl-info">
+            <h3>01 · STRIKE ZONE <small>6D 城市反恐精英枪战</small></h3>
+            <p>6 关剧情战役（三星评价解锁下一关）· 180 秒连杀冲榜 · 同屏双人 1v1。M4A1 / 重机枪 / 沙漠之鹰 / 军刀四种武器，手雷·闪光·烟雾战术装备，六种敌兵 AI，爆头与连杀计分。</p>
+            <div class="gl-tags"><span>第一人称射击</span><span>手机辅助瞄准</span><span>陀螺仪瞄准</span><span>双人同屏</span></div>
+            <div class="gl-btns"><a class="btn btn-primary btn-sm" href="games/strike-zone/">▶ 立即开战</a><a class="btn btn-ghost btn-sm" href="games/#strike">查看详细介绍</a></div>
+          </div>
+        </article>
+        <article class="gl-card">
+          <a class="pc-frame" href="games/loom0/play/" aria-label="打开 LOOM-0 量子织机开始游戏">
+            <img src="assets/loom0-preview.jpg" alt="LOOM-0 量子织机游戏界面" width="1280" height="780" loading="lazy">
+            <span class="pc-play">▶ 点这里玩</span>
+          </a>
+          <div class="gl-info">
+            <h3>02 · LOOM-0 <small>量子织机 · 稳定子解谜</small></h3>
+            <p>30 关稳定子量子解谜 · 120 秒限时竞速 Puzzle Rush · 好友对决码异步 1v1。真实量子态可视化、每日挑战、玩家工坊造关分享，离线也能玩。</p>
+            <div class="gl-tags"><span>量子解谜</span><span>限时竞速</span><span>每日挑战</span><span>工坊造关</span></div>
+            <div class="gl-btns"><a class="btn btn-primary btn-sm" href="games/loom0/play/">▶ 在线试玩</a><a class="btn btn-ghost btn-sm" href="games/#loom0">查看详细介绍</a></div>
+          </div>
+        </article>
+      </div>
+      <div class="game-note">🎮 这两款游戏由 AI 辅助全程研发（策划、代码、测试、迭代都在对话里完成），后续会持续更新新玩法。美发用品进货的老板请无视本板块，直接看上面的 <a href="#catalog">119 款商品目录</a>。</div>
     </div>
   </section>
 
@@ -359,7 +381,7 @@
   <div class="wrap">
     <div class="foot-grid">
       <div><h4>君子兰美发用品</h4><p style="margin:0">曲靖市麒麟区君子兰美容美发用品销售部<br>实体门店专供 · 批发价面议</p></div>
-      <div><h4>快速导航</h4><p style="margin:0"><a href="#featured">主推产品</a> · <a href="#catalog">商品目录</a> · <a href="#brands">品牌文化</a> · <a href="#ai">AI 智能体工作台</a><br><a href="#contact">门店联系</a> · <a href="games/">AI 游戏实验室</a></p></div>
+      <div><h4>快速导航</h4><p style="margin:0"><a href="#featured">主推产品</a> · <a href="#catalog">商品目录</a> · <a href="#brands">品牌文化</a> · <a href="#ai">AI 智能体工作台</a><br><a href="#gamelab">科技游戏开发</a> · <a href="#contact">门店联系</a><br><a href="games/">AI 游戏实验室（完整版）</a></p></div>
       <div><h4>在线服务</h4><p style="margin:0"><a href="#" onclick="AIChat.open();return false">24h AI 客服</a> · <a href="mailto:x109206727@outlook.com">邮件咨询</a><br><a href="games/strike-zone/">▶ 开战 STRIKE ZONE</a> · <a href="games/loom0/play/">▶ 在线玩 LOOM-0</a></p></div>
     </div>
     <div class="foot-bottom"><span>© 2026 君子兰美发用品 · myjzl.com · v4 改版（美发主业回归主页 · 游戏独立实验室页）</span><span>AI 生成内容仅供辅助，价格与合作以门店人工确认为准</span></div>
